@@ -63,8 +63,9 @@ button{font-family:inherit}
 .menu .btn{max-width:none}
 
 /* 1 · Photo */
-.ecran{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:16vh 16px 9vh;color:#fff;background:#0E1726 url(/art-panne.webp) 82% 20%/cover no-repeat}
-.ecran::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,23,38,.55),rgba(14,23,38,0) 42%,rgba(14,23,38,0) 60%,rgba(14,23,38,.6))}
+.ecran{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:16vh 16px 9vh;color:#fff;background:#0E1726;overflow:hidden;isolation:isolate}
+.fond{position:absolute!important;inset:0;z-index:-1;background:url(/art-panne.webp) 82% 20%/cover no-repeat;animation:zoom 9s cubic-bezier(.2,.6,.2,1) both}
+.fond::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,23,38,.55),rgba(14,23,38,0) 42%,rgba(14,23,38,0) 60%,rgba(14,23,38,.6))}
 .ecran>*{position:relative}
 h1{font-size:clamp(34px,5.2vw,60px);font-weight:900;letter-spacing:-.045em;line-height:1;margin:0}
 h1 em{font-style:italic}
@@ -160,7 +161,29 @@ h1 em{font-style:italic}
 .fini{justify-content:center;text-align:center}
 .fini .coche{display:flex;width:96px;height:96px;margin:0 auto 22px;border-radius:50%;background:var(--vert);color:#fff;align-items:center;justify-content:center;font-size:46px;font-weight:900}
 @media(max-width:700px){.gestes{grid-template-columns:1fr 1fr}.etape{padding-top:3vh}}
-@media(prefers-reduced-motion:reduce){.etape,.couche,.suit,.progres i{transition:none}}
+/* Animations */
+@keyframes zoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes monte{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes rebond{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes trace{to{stroke-dashoffset:0}}
+.mot{display:inline-block;animation:monte .8s cubic-bezier(.2,.7,.2,1) both}
+.apparait{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.apparait.vu{opacity:1;transform:none}
+.btn,.carte,.compte button,.grille button{transition:transform .15s,box-shadow .15s,background .15s}
+.btn:active:not(:disabled),.carte:active,.compte button:active:not(:disabled){transform:scale(.97)}
+@media(hover:hover){.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 24px -12px rgba(26,94,219,.8)}.carte:hover{transform:translateY(-2px)}.gestes li:hover svg{transform:translateY(-3px) rotate(-4deg)}}
+.gestes svg{transition:transform .25s}
+.grille button[aria-pressed="true"]{animation:rebond .35s}
+.compte output.bouge{animation:rebond .3s}
+.fini.vue .coche{animation:pop .55s cubic-bezier(.2,.8,.3,1.2) both}
+.coche svg{width:48px;height:48px;fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30}
+.fini.vue .coche svg{animation:trace .45s .35s ease-out forwards}
+@media(prefers-reduced-motion:reduce){
+  .etape,.couche,.suit,.progres i,.apparait,.btn,.carte,.gestes svg{transition:none}
+  .fond,.mot,.grille button,.compte output,.fini .coche,.coche svg{animation:none!important}
+  .apparait{opacity:1;transform:none}.coche svg{stroke-dashoffset:0}
+}
 </style>
 </head>
 <body>
@@ -188,8 +211,9 @@ h1 em{font-style:italic}
 
 <main>
   <section class="ecran">
-    <h1>Un air propre.<br><em>Sans odeur.</em></h1>
-    <div style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <div class="fond" aria-hidden="true"></div>
+    <h1><span class="mot">Un air propre.</span><br><em class="mot" style="animation-delay:.25s">Sans odeur.</em></h1>
+    <div class="mot" style="width:100%;display:flex;flex-direction:column;align-items:center;animation-delay:.55s">
       <a class="btn" href="#reserver" data-reserver>Faire nettoyer ma clim</a>
       <p class="des">Dès 89 € · payé après</p>
     </div>
@@ -301,7 +325,7 @@ h1 em{font-style:italic}
     </div></section>
 
     <section class="etape fini" data-e="fini"><div class="cadre" style="justify-content:center;text-align:center">
-      <div class="coche">✓</div>
+      <div class="coche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <h2 class="q">C’est noté.</h2>
       <p class="aide">On vous appelle pour confirmer.</p>
       <div class="suite" style="margin-top:0"><button type="button" class="btn" id="finOk">Fermer</button></div>
@@ -408,7 +432,7 @@ h1 em{font-style:italic}
 
   // Nombre
   function majN() {
-    $('n').textContent = d.n;
+    var o = $('n'); o.textContent = d.n; o.classList.remove('bouge'); void o.offsetWidth; o.classList.add('bouge');
     f.querySelector('[data-d="-1"]').disabled = d.n <= 1;
     f.querySelector('[data-d="1"]').disabled = d.n >= 15;
     var p = prix(d.formule || 'pass', d.n);
@@ -493,6 +517,19 @@ h1 em{font-style:italic}
       })
       .catch(function () { err.textContent = 'Pas de connexion. Appelez le 06 63 79 87 56.'; err.hidden = false; btn.disabled = false; });
   });
+
+  // Apparition en douceur au défilement (4 gestes, garanties, questions)
+  var aAnimer = document.querySelectorAll('.methode .titre, .gestes li, .garanties, .methode .btn, .faq .titre, .faq details');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var ioA = new IntersectionObserver(function (es) {
+      es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('vu'); ioA.unobserve(x.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    aAnimer.forEach(function (el, i) {
+      el.classList.add('apparait');
+      if (el.matches('.gestes li, .faq details')) el.style.transitionDelay = (Array.prototype.indexOf.call(el.parentNode.children, el) * 90) + 'ms';
+      ioA.observe(el);
+    });
+  }
 
   // Bouton qui suit : visible une fois la photo passée
   var suit = $('suit');
