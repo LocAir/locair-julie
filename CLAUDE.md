@@ -277,7 +277,10 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
 - Page en « mode Musk » (01/12/2026, demandé par le propriétaire) :
   2 écrans seulement (photo plein écran + 1 bouton, puis réserver).
   Formulaire : formule (les 2 prix sont dans les 2 boutons), nombre,
-  adresse, nom, téléphone. Jour, heure et parfum se fixent au téléphone.
+  calendrier façon Airbnb (dès demain, 3 mois à l'avance, tous les jours)
+  + créneau Matin 9h–12h / Après-midi 14h–17h / Soir 17h–19h (ajouté le
+  01/12/2026), adresse, nom, téléphone. Loc'Air rappelle pour confirmer ;
+  le parfum se choisit sur place.
   Pas d'e-mail ni de bloc conciergerie (numéro en haut).
   Enrichie le 01/12/2026 (accord du propriétaire) : menu hamburger
   (liens du site + « Appeler »), « À fond, sans dégât » (4 gestes +
