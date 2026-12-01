@@ -60,16 +60,17 @@ module.exports = async (req, res) => {
   } else {
     const formule = b.formule === 'pass' ? 'pass' : 'ponctuel';
     const n = Math.max(1, Math.min(15, parseInt(b.splits, 10) || 1));
-    const parfum = PARFUMS.includes(b.parfum) ? b.parfum : 'Sans parfum';
+    const parfum = PARFUMS.includes(b.parfum) ? b.parfum : 'à choisir sur place';
     const soucis = (Array.isArray(b.soucis) ? b.soucis : []).filter((s) => SOUCIS.includes(s));
     const secteur = SECTEURS.includes(b.secteur) ? b.secteur : '';
     const creneau = CRENEAUX.includes(b.creneau) ? b.creneau : '';
     const date = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : '';
     const nom = clip(b.nom, 120);
     const adresse = clip(b.adresse, 200);
-    if (!nom || !adresse || !date) return res.status(400).json({ ok: false, error: 'Il manque une information.' });
+    if (!nom || !adresse) return res.status(400).json({ ok: false, error: 'Il manque une information.' });
     const p = prix(formule, n);
-    const dateFr = new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    // Date facultative : la page minimale la fixe au téléphone.
+    const dateFr = date ? new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : 'à fixer au téléphone';
     const nomFormule = formule === 'pass' ? 'Pass Sérénité' : 'Nettoyage ponctuel';
     const montant = formule === 'pass' ? `${p.aujourdhui} € la 1re visite, puis ${p.mois} €/mois` : `${p.aujourdhui} €`;
     sujet = `Nettoyage clim — ${nom} · ${dateFr}`;

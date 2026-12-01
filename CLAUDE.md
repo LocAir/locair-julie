@@ -274,11 +274,13 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
   sans engagement. Panne : −50 % sur un climatiseur mobile Loc'Air
   (appliqué à la main ; à trancher avec le plancher Click & Collect).
 - Parfums : agrumes, lavande, mandarine, sans parfum.
-- Page en « mode minimal » (01/12/2026, demandé par le propriétaire) :
-  3 écrans seulement (photo plein écran, 2 prix, réserver). Formulaire :
-  formule, nombre, parfum, adresse, nom, téléphone, date. Pas d'e-mail,
-  de créneau ni de FAQ (l'heure se fixe au téléphone). Conciergeries :
-  une ligne avec le numéro. Ne rien rajouter sans raison.
+- Page en « mode Musk » (01/12/2026, demandé par le propriétaire) :
+  2 écrans seulement (photo plein écran + 1 bouton, puis réserver).
+  Formulaire : formule (les 2 prix sont dans les 2 boutons), nombre,
+  adresse, nom, téléphone. Jour, heure et parfum se fixent au téléphone.
+  Pas d'e-mail, de FAQ ni de bloc conciergerie (numéro en haut).
+  Avant d'ajouter quoi que ce soit : « sans ça, le client réserve-t-il
+  moins ? » Sinon, on n'ajoute pas.
 
 ## Tarification dynamique (Click & Collect)
 
