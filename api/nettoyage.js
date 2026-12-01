@@ -34,7 +34,8 @@ module.exports = async (req, res) => {
   const tel = clip(b.tel, 30);
   const email = clip(b.email, 160);
   if (tel.replace(/\D/g, '').length < 9) return res.status(400).json({ ok: false, error: 'Vérifiez votre téléphone.' });
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ ok: false, error: 'Vérifiez votre e-mail.' });
+  // E-mail facultatif (la page minimale ne le demande plus), mais vérifié s'il est donné.
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ ok: false, error: 'Vérifiez votre e-mail.' });
 
   const supabase = getSupabase();
   try {
@@ -66,7 +67,7 @@ module.exports = async (req, res) => {
     const date = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : '';
     const nom = clip(b.nom, 120);
     const adresse = clip(b.adresse, 200);
-    if (!nom || !adresse || !secteur || !date) return res.status(400).json({ ok: false, error: 'Il manque une information.' });
+    if (!nom || !adresse || !date) return res.status(400).json({ ok: false, error: 'Il manque une information.' });
     const p = prix(formule, n);
     const dateFr = new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
     const nomFormule = formule === 'pass' ? 'Pass Sérénité' : 'Nettoyage ponctuel';
@@ -75,15 +76,15 @@ module.exports = async (req, res) => {
     titre = 'Demande de nettoyage de climatiseur';
     lignes = ligne('Formule', `${nomFormule} · ${n} split${n > 1 ? 's' : ''}`) + ligne('Montant', montant)
       + ligne('Parfum', esc(parfum)) + ligne('Souci', esc(soucis.join(', ') || 'Entretien'))
-      + ligne('Date', `${esc(dateFr)} · ${esc(creneau)}`) + ligne('Adresse', `${esc(adresse)}, ${esc(secteur)}`)
-      + ligne('Nom', esc(nom)) + ligne('Téléphone', telLien) + ligne('E-mail', esc(email));
+      + ligne('Date', `${esc(dateFr)}${creneau ? ` · ${esc(creneau)}` : ''}`) + ligne('Adresse', `${esc(adresse)}${secteur ? `, ${esc(secteur)}` : ''}`)
+      + ligne('Nom', esc(nom)) + ligne('Téléphone', telLien) + ligne('E-mail', esc(email || '—'));
     push = { title: `🧼 Nettoyage — ${nom}`, body: `${n} split${n > 1 ? 's' : ''} · ${dateFr} · ${tel}` };
   }
 
   const r = await sendBrevoEmail({
     to: process.env.CONTACT_EMAIL || 'contact@locair.fr',
     subject: sujet,
-    replyTo: email,
+    replyTo: email || undefined,
     html: `<div style="font-family:Arial,sans-serif;color:#0E1726;max-width:560px">
 <h2 style="color:#1A5EDB;margin:0 0 8px">${titre}</h2>
 <p style="margin:0 0 8px">À rappeler pour confirmer le créneau. Paiement après l’intervention.</p>
