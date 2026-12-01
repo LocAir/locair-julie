@@ -286,6 +286,9 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
   Barre d'avancement, bouton Retour, le « retour » du téléphone ferme le
   parcours. Loc'Air rappelle pour confirmer ; le parfum se choisit sur
   place. Pas d'e-mail demandé.
+- Photo du haut (01/12/2026) : `nettoyage-hero.webp` (ordinateur) et
+  `nettoyage-hero-m.webp` (téléphone), tirées de la « Brochure commerciale »
+  Canva ; photo claire, donc titre en encre et logo bleu.
 - Animations (01/12/2026) : zoom lent de la photo, titre et bouton qui
   montent, blocs qui apparaissent au défilement, boutons qui s'enfoncent,
   jour choisi qui rebondit, coche finale qui se dessine. Tout est coupé
