@@ -279,7 +279,9 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
   dit » (3 signes), « À fond, sans dégât » (4 gestes, 3 garanties),
   « Les prix » (2 cartes ; le bouton ouvre la réservation avec la formule
   déjà choisie), « Comment ça se passe » (3 étapes), « Où on intervient »
-  (villes Nice → Cannes), 3 questions. « À fond, sans dégât » en vert
+  (villes Nice → Cannes), 3 questions, puis un dernier appel (bandeau
+  sombre « Prêt pour un air propre ? » + bouton). Sur ordinateur, le titre
+  du haut est à gauche (la clim de la photo reste visible). « À fond, sans dégât » en vert
   (vision respectueuse de l'environnement : vapeur d'eau, produits à base
   d'eau, sans javel ni solvant ; n'écrire que ce qui est vrai). Menu hamburger, bouton qui suit sur
   téléphone, fiche Google (schema.org).
