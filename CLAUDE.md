@@ -286,6 +286,10 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
   Barre d'avancement, bouton Retour, le « retour » du téléphone ferme le
   parcours. Loc'Air rappelle pour confirmer ; le parfum se choisit sur
   place. Pas d'e-mail demandé.
+- Animations (01/12/2026) : zoom lent de la photo, titre et bouton qui
+  montent, blocs qui apparaissent au défilement, boutons qui s'enfoncent,
+  jour choisi qui rebondit, coche finale qui se dessine. Tout est coupé
+  si le téléphone demande « réduire les animations ».
 - Avant d'ajouter quoi que ce soit : « sans ça, le client réserve-t-il
   moins ? » Sinon, on n'ajoute pas.
 
