@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nettoyage de climatiseur à domicile — Nice, Antibes, Cannes | Loc’Air</title>
+<meta name="description" content="Nettoyage complet de votre climatiseur chez vous : vapeur, désinfection, parfum au choix, photos avant/après. Paiement après l’intervention. Nice, Antibes, Cannes.">
+<meta name="theme-color" content="#1A5EDB">
+<link rel="canonical" href="https://www.locair.fr/nettoyage-climatiseur">
+<meta property="og:title" content="Nettoyage de climatiseur à domicile | Loc’Air">
+<meta property="og:description" content="Un air propre, sans odeur. Vapeur, désinfection, parfum au choix. Paiement après l’intervention.">
+<meta property="og:url" content="https://www.locair.fr/nettoyage-climatiseur">
+<meta property="og:image" content="https://www.locair.fr/hero-ete.webp">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;0,9..40,900;1,9..40,900&display=swap">
+<link rel="stylesheet" href="/locair-design.css">
+<!-- Page « Nettoyage de climatiseur » (service à domicile sur les clims fixes).
+     Les demandes partent à Loc’Air par api/nettoyage.js (email + notification) ;
+     rien n’est payé en ligne. Prix : voir CLAUDE.md, « Nettoyage de climatiseur ».
+     Les mêmes prix sont recalculés dans api/nettoyage.js : changer les deux. -->
+<style>
+:root{--vif:#1A5EDB;--vif-d:#0D3FA0;--vif-c:#EFF4FD;--ink:#0E1726;--ink-2:#4B5873;--line:#E3E9F4;--mist:#F4F7FC;--paper:#fff;--ok:#0F7A3D;--ok-c:#EAF6EF;--err:#B42318}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#E8EFFD;--ink-2:#9DB0D0;--line:#1F3354;--mist:#07101F;--paper:#101E35;--vif-c:#132A52;--ok-c:#0F2A1C}}
+:root[data-theme="dark"]{--ink:#E8EFFD;--ink-2:#9DB0D0;--line:#1F3354;--mist:#07101F;--paper:#101E35;--vif-c:#132A52;--ok-c:#0F2A1C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mist);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.nt-wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.nt-hero{background:linear-gradient(135deg,#1A5EDB,#0D3FA0);color:#fff;text-align:center;padding:56px 16px 60px}
+.nt-hero h1{font-size:clamp(34px,7vw,58px);font-weight:900;letter-spacing:-.04em;line-height:1.02;margin:0 0 14px;text-wrap:balance}
+.nt-hero h1 em{font-style:italic}
+.nt-hero p{font-size:clamp(16px,2.4vw,19px);line-height:1.45;margin:0 auto 26px;max-width:560px;opacity:.92}
+.nt-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:26px}
+.nt-pills span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:100px;padding:7px 14px;font-size:14px;font-weight:700}
+.nt-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:100px;font:800 17px 'DM Sans',sans-serif;min-height:54px;padding:0 28px;cursor:pointer;text-decoration:none}
+.nt-btn.blanc{background:#fff;color:var(--vif-d);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.nt-btn.bleu{background:var(--vif);color:#fff;width:100%}
+.nt-btn:disabled{opacity:.6;cursor:default}
+section.nt{padding:56px 0}
+.nt h2{font-size:clamp(26px,4.4vw,38px);font-weight:900;letter-spacing:-.035em;line-height:1.08;margin:0 0 24px;text-align:center;text-wrap:balance}
+.nt-etapes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;list-style:none;margin:0;padding:0}
+.nt-etapes li{background:var(--paper);border-radius:20px;padding:20px;box-shadow:0 1px 2px rgba(11,30,68,.05),0 12px 32px -18px rgba(11,30,68,.22)}
+.nt-etapes i{display:flex;width:34px;height:34px;border-radius:50%;background:var(--vif);color:#fff;font-style:normal;font-weight:900;align-items:center;justify-content:center;margin-bottom:12px}
+.nt-etapes b{display:block;font-size:17px;font-weight:800;margin-bottom:4px}
+.nt-etapes span{color:var(--ink-2);font-size:15px;line-height:1.45}
+.nt-prix{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:820px;margin:0 auto}
+.nt-carte{background:var(--paper);border-radius:22px;padding:24px;box-shadow:0 1px 2px rgba(11,30,68,.05),0 12px 32px -16px rgba(11,30,68,.22);border:2px solid transparent}
+.nt-carte.top{border-color:var(--vif)}
+.nt-tag{display:inline-block;background:var(--vif-c);color:var(--vif);font-weight:800;font-size:13px;border-radius:100px;padding:5px 12px;margin-bottom:10px}
+.nt-carte h3{font-size:20px;font-weight:900;margin:0 0 6px;letter-spacing:-.02em}
+.nt-montant{font-size:40px;font-weight:900;color:var(--vif);letter-spacing:-.04em;line-height:1;margin:8px 0 4px}
+.nt-montant small{font-size:15px;font-weight:700;color:var(--ink-2);letter-spacing:0}
+.nt-carte ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;font-size:15px;line-height:1.4}
+.nt-carte li::before{content:"✓ ";color:var(--vif);font-weight:900}
+.nt-form{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+.nt-bloc{background:var(--paper);border-radius:22px;padding:22px;box-shadow:0 1px 2px rgba(11,30,68,.05),0 12px 32px -18px rgba(11,30,68,.22);margin-bottom:16px}
+.nt-bloc h3{font-size:18px;font-weight:900;margin:0 0 14px;letter-spacing:-.02em}
+.nt-choix{display:flex;flex-wrap:wrap;gap:8px}
+.nt-choix label{cursor:pointer}
+.nt-choix input{position:absolute;opacity:0;pointer-events:none}
+.nt-choix span{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:100px;border:1.5px solid var(--line);background:var(--paper);font-weight:700;font-size:15px}
+.nt-choix input:checked+span{background:var(--vif);border-color:var(--vif);color:#fff}
+.nt-choix input:focus-visible+span{box-shadow:0 0 0 3px rgba(26,94,219,.3)}
+.nt-compte{display:flex;align-items:center;gap:10px}
+.nt-compte button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:900 22px 'DM Sans',sans-serif;cursor:pointer}
+.nt-compte output{min-width:36px;text-align:center;font-size:24px;font-weight:900}
+.nt-champs{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.nt-champs .plein{grid-column:1/-1}
+.nt label.t{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+.nt input.c,.nt select{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:500 16px 'DM Sans',sans-serif;color:var(--ink);background:var(--paper)}
+.nt input.c:focus,.nt select:focus{outline:none;border-color:var(--vif);box-shadow:0 0 0 3px rgba(26,94,219,.18)}
+.nt-recap{position:sticky;top:84px;background:var(--ink);color:#fff;border-radius:22px;padding:22px}
+:root[data-theme="dark"] .nt-recap{background:#0D3FA0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nt-recap{background:#0D3FA0}}
+.nt-recap .l{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:6px 0;color:rgba(255,255,255,.75)}
+.nt-recap .l b{color:#fff;text-align:right}
+.nt-total{font-size:44px;font-weight:900;letter-spacing:-.04em;margin:14px 0 2px}
+.nt-sous{font-size:14px;color:rgba(255,255,255,.75);margin:0 0 16px;line-height:1.4}
+.nt-msg{border-radius:14px;padding:12px 14px;font-size:15px;margin:12px 0 0;background:#FDECEA;color:var(--err)}
+.nt-fini{text-align:center;padding:40px 22px}
+.nt-fini .rond{width:84px;height:84px;border-radius:50%;background:var(--vif);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;color:#fff;font-size:42px;font-weight:900}
+.nt-fini h3{font-size:28px;margin:0 0 8px}
+.nt-fini p{color:var(--ink-2);font-size:16px;margin:0}
+.nt-pro{background:var(--vif-c);border-radius:26px;padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.nt-pro h2{text-align:left;margin-bottom:12px}
+.nt-pro p{color:var(--ink-2);font-size:17px;line-height:1.5;margin:0}
+.nt-faq{max-width:720px;margin:0 auto;display:grid;gap:10px}
+.nt-faq details{background:var(--paper);border-radius:18px;padding:18px 20px}
+.nt-faq summary{font-weight:800;font-size:16px;cursor:pointer}
+.nt-faq p{color:var(--ink-2);font-size:15px;line-height:1.55;margin:10px 0 0}
+.piege{position:absolute;left:-9999px}
+@media(max-width:900px){.nt-etapes{grid-template-columns:1fr 1fr}.nt-form{grid-template-columns:1fr}.nt-recap{position:static}.nt-pro{grid-template-columns:1fr}}
+@media(max-width:560px){.nt-etapes,.nt-prix,.nt-champs{grid-template-columns:1fr}.nt-hero{padding:40px 16px 44px}section.nt{padding:40px 0}}
+</style>
+</head>
+<body class="nt">
+
+<header class="ld-navbar">
+  <div class="ld-nav-inner">
+    <a href="/" class="ld-logo">Loc<em>’Air</em></a>
+    <ul class="ld-nav-links">
+      <li><a href="/">Accueil</a></li>
+      <li><a href="/catalogue">Catalogue</a></li>
+      <li><a href="/portasplit">PortaSplit</a></li>
+      <li><a href="/nettoyage-climatiseur" style="color:var(--blue);">Nettoyage clim</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul>
+    <div class="ld-nav-ctas"><a href="#reserver" class="ld-btn-primary">Réserver</a></div>
+    <button class="ld-burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<div class="nt-hero">
+  <h1>Un air propre.<br><em>Sans odeur.</em></h1>
+  <p>On nettoie votre climatiseur chez vous, à fond. Et vous choisissez son parfum.</p>
+  <a href="#reserver" class="nt-btn blanc">Réserver mon nettoyage →</a>
+  <div class="nt-pills">
+    <span>Zéro goutte sur vos murs</span>
+    <span>Photos avant / après</span>
+    <span>Payé après l’intervention</span>
+  </div>
+</div>
+
+<main>
+  <section class="nt">
+    <div class="nt-wrap">
+      <h2>Ce qu’on fait</h2>
+      <ol class="nt-etapes">
+        <li><i>1</i><b>Vapeur</b><span>Turbine, filtres et grille nettoyés à la vapeur.</span></li>
+        <li><i>2</i><b>Désinfection</b><span>Produit à base d’eau, sans javel ni solvant.</span></li>
+        <li><i>3</i><b>Anti-fuite</b><span>Bac et tuyau d’eau débouchés et vérifiés.</span></li>
+        <li><i>4</i><b>Parfum</b><span>Agrumes, lavande, mandarine ou sans parfum.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="nt" style="padding-top:0">
+    <div class="nt-wrap">
+      <h2>Les prix</h2>
+      <div class="nt-prix">
+        <div class="nt-carte">
+          <span class="nt-tag">Une fois</span>
+          <h3>Nettoyage ponctuel</h3>
+          <div class="nt-montant">169 € <small>le 1er climatiseur</small></div>
+          <ul><li>129 € chaque climatiseur en plus</li><li>Parfum au choix</li><li>Photos avant / après</li></ul>
+        </div>
+        <div class="nt-carte top">
+          <span class="nt-tag">Le plus choisi</span>
+          <h3>Pass Sérénité</h3>
+          <div class="nt-montant">89 € <small>puis 19 €/mois</small></div>
+          <ul><li>2 nettoyages par an</li><li>Panne : −50 % sur un climatiseur mobile Loc’Air</li><li>Intervention prioritaire</li><li>Sans engagement</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="nt" id="reserver" style="padding-top:0">
+    <div class="nt-wrap">
+      <h2>Réserver</h2>
+      <form id="f" class="nt-form" novalidate>
+        <div>
+          <div class="nt-bloc">
+            <h3>Formule</h3>
+            <div class="nt-choix">
+              <label><input type="radio" name="formule" value="pass" checked><span>Pass Sérénité</span></label>
+              <label><input type="radio" name="formule" value="ponctuel"><span>Une fois</span></label>
+            </div>
+            <label class="t" id="l-n">Combien de climatiseurs ?</label>
+            <div class="nt-compte" role="group" aria-labelledby="l-n">
+              <button type="button" data-d="-1" aria-label="Un de moins">−</button>
+              <output id="n">1</output>
+              <button type="button" data-d="1" aria-label="Un de plus">+</button>
+            </div>
+          </div>
+
+          <div class="nt-bloc">
+            <h3>Parfum</h3>
+            <div class="nt-choix">
+              <label><input type="radio" name="parfum" value="Agrumes" checked><span>🍋 Agrumes</span></label>
+              <label><input type="radio" name="parfum" value="Lavande"><span>🌿 Lavande</span></label>
+              <label><input type="radio" name="parfum" value="Mandarine"><span>🍊 Mandarine</span></label>
+              <label><input type="radio" name="parfum" value="Sans parfum"><span>💧 Sans parfum</span></label>
+            </div>
+            <label class="t">Un souci ? <span style="font-weight:500;color:var(--ink-2)">(facultatif)</span></label>
+            <div class="nt-choix">
+              <label><input type="checkbox" name="soucis" value="Mauvaise odeur"><span>Mauvaise odeur</span></label>
+              <label><input type="checkbox" name="soucis" value="Manque de froid ou de chaud"><span>Souffle moins fort</span></label>
+              <label><input type="checkbox" name="soucis" value="Fuite d’eau"><span>Fuite d’eau</span></label>
+            </div>
+          </div>
+
+          <div class="nt-bloc">
+            <h3>Quand et où</h3>
+            <div class="nt-champs">
+              <div><label class="t" for="date">Date</label><input class="c" type="date" id="date" name="date" required></div>
+              <div><label class="t" for="creneau">Créneau</label>
+                <select id="creneau" name="creneau"><option>Matin (9h–12h)</option><option>Après-midi (14h–17h)</option><option>Fin de journée (17h–19h)</option></select></div>
+              <div class="plein"><label class="t" for="secteur">Ville</label>
+                <select id="secteur" name="secteur"><option>Nice</option><option>Saint-Laurent-du-Var / Cagnes-sur-Mer</option><option>Villeneuve-Loubet / Biot</option><option>Antibes / Juan-les-Pins</option><option>Cannes / Le Cannet</option></select></div>
+              <div class="plein"><label class="t" for="adresse">Adresse</label><input class="c" id="adresse" name="adresse" autocomplete="street-address" maxlength="200" placeholder="Rue, bâtiment, étage" required></div>
+              <div class="plein"><label class="t" for="nom">Nom</label><input class="c" id="nom" name="nom" autocomplete="name" maxlength="120" required></div>
+              <div><label class="t" for="tel">Téléphone</label><input class="c" type="tel" id="tel" name="tel" autocomplete="tel" maxlength="30" required></div>
+              <div><label class="t" for="email">E-mail</label><input class="c" type="email" id="email" name="email" autocomplete="email" maxlength="160" required></div>
+            </div>
+            <input class="piege" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+          </div>
+        </div>
+
+        <aside class="nt-recap" aria-live="polite">
+          <div class="l"><span>Formule</span><b id="r-f">Pass Sérénité</b></div>
+          <div class="l"><span>Climatiseurs</span><b id="r-n">1</b></div>
+          <div class="l"><span>Parfum</span><b id="r-p">Agrumes</b></div>
+          <div class="nt-total" id="r-t">89 €</div>
+          <p class="nt-sous" id="r-s">puis 19 €/mois · sans engagement</p>
+          <button class="nt-btn bleu" id="go" type="submit">Envoyer ma demande</button>
+          <div id="err" class="nt-msg" hidden></div>
+          <p class="nt-sous" style="margin:14px 0 0;text-align:center">On vous appelle pour confirmer.<br>Rien à payer maintenant.</p>
+        </aside>
+      </form>
+      <div id="fini" class="nt-bloc nt-fini" hidden>
+        <div class="rond">✓</div>
+        <h3>C’est noté !</h3>
+        <p>On vous appelle pour confirmer le créneau.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="nt" id="pro" style="padding-top:0">
+    <div class="nt-wrap">
+      <div class="nt-pro">
+        <div>
+          <h2>Conciergeries et gestionnaires</h2>
+          <p>Tous vos logements nettoyés, un rapport photo par logement. Et si une clim lâche en plein séjour : un climatiseur mobile à −50 %.</p>
+        </div>
+        <form id="fp" class="nt-bloc" style="margin:0" novalidate>
+          <h3>Recevoir un devis</h3>
+          <label class="t" for="societe">Société</label><input class="c" id="societe" name="societe" autocomplete="organization" maxlength="120" required>
+          <label class="t" for="parc">Logements</label>
+          <select id="parc" name="parc"><option>1 à 4 logements</option><option selected>5 à 14 logements</option><option>15 à 30 logements</option><option>Plus de 30 logements</option></select>
+          <label class="t" for="ptel">Téléphone</label><input class="c" type="tel" id="ptel" name="tel" autocomplete="tel" maxlength="30" required>
+          <label class="t" for="pemail">E-mail</label><input class="c" type="email" id="pemail" name="email" autocomplete="email" maxlength="160" required>
+          <input class="piege" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="nt-btn bleu" type="submit" style="margin-top:18px">Recevoir mon devis</button>
+          <div class="nt-msg" hidden></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="nt" style="padding-top:0">
+    <div class="nt-wrap">
+      <h2>Questions</h2>
+      <div class="nt-faq">
+        <details><summary>Les produits sont-ils sans danger ?</summary><p>Oui. Produits à base d’eau, faits pour les climatiseurs, sans javel ni solvant. Vous préférez rien du tout ? Choisissez « Sans parfum ».</p></details>
+        <details><summary>Ça va mouiller mon mur ?</summary><p>Non. On entoure le climatiseur d’une bâche qui récupère toute l’eau.</p></details>
+        <details><summary>Comment marche le Pass Sérénité ?</summary><p>89 € le 1er nettoyage, puis 19 €/mois. Deux nettoyages par an (printemps et automne). Si votre clim tombe en panne : −50 % sur un climatiseur mobile Loc’Air, le temps de la réparation. Vous arrêtez quand vous voulez.</p></details>
+        <details><summary>Vous rechargez le gaz ?</summary><p>Non. Souvent, le manque de froid vient d’une clim sale ou bouchée, et le nettoyage règle le souci. Si c’est le gaz, on vous le dit et on vous oriente vers un frigoriste.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ld-footer">
+  <div class="ld-footer-inner">
+    <div class="ld-footer-brand">
+      <div class="ld-footer-logo">Loc<em>’Air</em></div>
+      <p>Location et entretien de climatiseurs sur la Côte d’Azur.</p>
+    </div>
+    <div>
+      <div class="ld-footer-col-title">Services</div>
+      <ul class="ld-footer-links">
+        <li><a href="/catalogue">Climatiseurs</a></li>
+        <li><a href="/portasplit">PortaSplit</a></li>
+        <li><a href="/installation-split">Installation split</a></li>
+        <li><a href="/nettoyage-climatiseur">Nettoyage clim</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ld-footer-col-title">Contact</div>
+      <ul class="ld-footer-links">
+        <li><a href="tel:+33663798756">06 63 79 87 56</a></li>
+        <li><a href="/contact">Nous écrire</a></li>
+        <li><a href="/cgv">CGV</a></li>
+        <li><a href="/mentions-legales">Mentions légales</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ld-footer-bottom"><span>© 2026 Loc’Air — Côte d’Azur</span></div>
+</footer>
+
+<script>
+(function () {
+  // Mêmes prix que api/nettoyage.js (fonction prix).
+  function prix(formule, n) {
+    if (formule === 'pass') return { auj: 89 + (n - 1) * 59, mois: 19 + Math.max(0, n - 2) * 7 };
+    return { auj: 169 + (n - 1) * 129, mois: 0 };
+  }
+  var f = document.getElementById('f'), n = 1, $ = function (id) { return document.getElementById(id); };
+  var val = function (name) { var e = f.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : ''; };
+
+  function maj() {
+    var fo = val('formule'), p = prix(fo, n);
+    $('n').textContent = n; $('r-n').textContent = n;
+    $('r-f').textContent = fo === 'pass' ? 'Pass Sérénité' : 'Une fois';
+    $('r-p').textContent = val('parfum');
+    $('r-t').textContent = p.auj + ' €';
+    $('r-s').textContent = fo === 'pass' ? 'puis ' + p.mois + ' €/mois · sans engagement' : 'payé après l’intervention';
+  }
+  f.querySelectorAll('[data-d]').forEach(function (b) {
+    b.addEventListener('click', function () { n = Math.max(1, Math.min(15, n + Number(b.dataset.d))); maj(); });
+  });
+  f.addEventListener('change', maj);
+
+  var d = $('date'), demain = new Date(Date.now() + 864e5);
+  var iso = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  d.min = iso(demain); d.value = iso(demain);
+  maj();
+
+  function envoyer(form, data, btn, err, fin) {
+    var manque = Array.prototype.find.call(form.querySelectorAll('[required]'), function (i) { return !i.value.trim(); });
+    if (manque) { err.textContent = 'Il manque une information.'; err.hidden = false; manque.focus(); return; }
+    err.hidden = true; btn.disabled = true;
+    fetch('/api/nettoyage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        if (j && j.ok) return fin();
+        err.textContent = (j && j.error) || 'L’envoi n’a pas marché. Appelez le 06 63 79 87 56.'; err.hidden = false; btn.disabled = false;
+      })
+      .catch(function () { err.textContent = 'Pas de connexion. Appelez le 06 63 79 87 56.'; err.hidden = false; btn.disabled = false; });
+  }
+
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var g = function (id) { return $(id).value.trim(); };
+    envoyer(f, {
+      type: 'particulier', formule: val('formule'), splits: n, parfum: val('parfum'),
+      soucis: Array.prototype.map.call(f.querySelectorAll('input[name="soucis"]:checked'), function (i) { return i.value; }),
+      date: g('date'), creneau: g('creneau'), secteur: g('secteur'), adresse: g('adresse'),
+      nom: g('nom'), tel: g('tel'), email: g('email'), site_web: f.site_web.value
+    }, $('go'), $('err'), function () { f.hidden = true; $('fini').hidden = false; $('fini').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  });
+
+  var fp = $('fp');
+  fp.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = fp.querySelector('button'), err = fp.querySelector('.nt-msg');
+    envoyer(fp, { type: 'pro', societe: $('societe').value.trim(), parc: $('parc').value, tel: $('ptel').value.trim(), email: $('pemail').value.trim(), site_web: fp.site_web.value },
+      btn, err, function () { fp.innerHTML = '<div class="nt-fini" style="padding:20px 0"><div class="rond">✓</div><h3>Merci !</h3><p>On vous appelle avec votre devis.</p></div>'; });
+  });
+})();
+</script>
+<script src="/locair-nav.js" defer></script>
+</body>
+</html>

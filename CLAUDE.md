@@ -261,6 +261,21 @@ Toujours partir du problème, pas de la machine.
   jusqu'à environ 15 m² par appareil.
 - PortaSplit : jusqu'à environ 42 m² par appareil.
 
+## Nettoyage de climatiseur (01/12/2026)
+
+Page `nettoyage-climatiseur.html` (clims fixes, chez le client). Rien n'est
+payé en ligne : la demande part par email + notification admin
+(`api/nettoyage.js`), Loc'Air rappelle et confirme le créneau ; paiement
+après l'intervention. Prix donnés par le propriétaire (à changer dans la
+page ET dans `api/nettoyage.js`, fonction `prix`) :
+- Une fois : 169 € le 1er climatiseur, 129 € chaque climatiseur en plus.
+- Pass Sérénité : 89 € la 1re visite (+59 € par climatiseur en plus), puis
+  19 €/mois (+7 €/mois par climatiseur au-delà de 2), 2 nettoyages par an,
+  sans engagement. Panne : −50 % sur un climatiseur mobile Loc'Air
+  (appliqué à la main ; à trancher avec le plancher Click & Collect).
+- Parfums : agrumes, lavande, mandarine, sans parfum.
+- Conciergeries : formulaire « Recevoir un devis » sur la même page.
+
 ## Tarification dynamique (Click & Collect)
 
 Réglages et barrières dans `api/_lib/tarifDynamique.js` (seul endroit où
