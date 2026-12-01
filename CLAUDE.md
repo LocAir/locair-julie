@@ -278,7 +278,12 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
   2 écrans seulement (photo plein écran + 1 bouton, puis réserver).
   Formulaire : formule (les 2 prix sont dans les 2 boutons), nombre,
   adresse, nom, téléphone. Jour, heure et parfum se fixent au téléphone.
-  Pas d'e-mail, de FAQ ni de bloc conciergerie (numéro en haut).
+  Pas d'e-mail ni de bloc conciergerie (numéro en haut).
+  Enrichie le 01/12/2026 (accord du propriétaire) : menu hamburger
+  (liens du site + « Appeler »), « À fond, sans dégât » (4 gestes +
+  3 garanties) entre la photo et le formulaire, 3 questions en bas,
+  bouton « Faire nettoyer ma clim · dès 89 € » qui suit sur téléphone
+  (caché quand « Envoyer » est à l'écran), fiche Google (schema.org).
   Avant d'ajouter quoi que ce soit : « sans ça, le client réserve-t-il
   moins ? » Sinon, on n'ajoute pas.
 
