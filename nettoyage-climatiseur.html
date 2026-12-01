@@ -327,7 +327,7 @@ h1 em{font-style:italic}
     <section class="etape fini" data-e="fini"><div class="cadre" style="justify-content:center;text-align:center">
       <div class="coche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <h2 class="q">C’est noté.</h2>
-      <p class="aide">On vous appelle pour confirmer.</p>
+      <p class="aide">On vous appelle pour confirmer.<br><span id="smsOk" hidden>Un SMS de confirmation arrive.</span></p>
       <div class="suite" style="margin-top:0"><button type="button" class="btn" id="finOk">Fermer</button></div>
     </div></section>
   </form>
@@ -350,6 +350,7 @@ h1 em{font-style:italic}
   function couche(el, o) {
     if (o) dernierFocus = document.activeElement;
     el.classList.toggle('ouvert', o);
+    ['main', '.haut', '.pied', '#suit'].forEach(function (q) { var x = document.querySelector(q); if (x) x.toggleAttribute('inert', !!document.querySelector('.couche.ouvert')); });
     document.body.classList.toggle('fige', !!document.querySelector('.couche.ouvert'));
     if (!o && dernierFocus) dernierFocus.focus();
   }
@@ -362,6 +363,11 @@ h1 em{font-style:italic}
   var ORDRE = ['formule', 'nombre', 'jour', 'creneau', 'adresse', 'nom', 'tel', 'recap'];
   var d = { formule: '', n: 1, jour: '', creneau: '', adresse: '', nom: '', tel: '' };
   var resa = $('resa'), f = $('f'), ici = 0, envoye = false;
+  // Un client qui revient n'a pas à tout retaper (gardé seulement sur son téléphone).
+  try {
+    var m = JSON.parse(localStorage.getItem('locair_nettoyage') || '{}');
+    ['adresse', 'nom', 'tel'].forEach(function (k) { if (typeof m[k] === 'string') $(k).value = m[k]; });
+  } catch (e) {}
   var ecran = function (nom) { return f.querySelector('[data-e="' + nom + '"]'); };
 
   function aller(i) {
@@ -409,6 +415,16 @@ h1 em{font-style:italic}
   // Bouton « retour » du téléphone : ferme le parcours au lieu de quitter la page.
   window.addEventListener('popstate', function () { fermer(true); couche(menu, false); });
   document.addEventListener('keydown', function (e) {
+    var ouverte = document.querySelector('.couche.ouvert');
+    if (e.key === 'Tab' && ouverte) {
+      var zone = ouverte.id === 'resa' ? [].slice.call(ouverte.querySelectorAll('.barre button')).concat([].slice.call(ouverte.querySelectorAll('.etape.vue button, .etape.vue input.c'))) : [].slice.call(ouverte.querySelectorAll('a, button'));
+      zone = zone.filter(function (x) { return !x.disabled && x.offsetParent !== null; });
+      if (zone.length) {
+        var i = zone.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); zone[zone.length - 1].focus(); }
+        else if (!e.shiftKey && (i === -1 || i === zone.length - 1)) { e.preventDefault(); zone[0].focus(); }
+      }
+    }
     if (e.key !== 'Escape') return;
     if (resa.classList.contains('ouvert')) fermer(); else couche(menu, false);
   });
@@ -512,7 +528,7 @@ h1 em{font-style:italic}
     }) })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) {
-        if (j && j.ok) { envoye = true; aller(-1); suit.remove(); document.querySelectorAll('[data-reserver]').forEach(function (a) { a.textContent = 'Demande envoyée ✓'; a.removeAttribute('href'); }); return; }
+        if (j && j.ok) { try { localStorage.setItem('locair_nettoyage', JSON.stringify({ adresse: d.adresse, nom: d.nom, tel: d.tel })); } catch (e) {} $('smsOk').hidden = !j.sms; envoye = true; aller(-1); suit.remove(); document.querySelectorAll('[data-reserver]').forEach(function (a) { a.textContent = 'Demande envoyée ✓'; a.removeAttribute('href'); }); return; }
         err.textContent = (j && j.error) || 'L’envoi n’a pas marché. Appelez le 06 63 79 87 56.'; err.hidden = false; btn.disabled = false;
       })
       .catch(function () { err.textContent = 'Pas de connexion. Appelez le 06 63 79 87 56.'; err.hidden = false; btn.disabled = false; });
