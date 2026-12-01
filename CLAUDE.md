@@ -275,8 +275,11 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
   (appliqué à la main ; à trancher avec le plancher Click & Collect).
 - Parfums : agrumes, lavande, mandarine, sans parfum.
 - Page en « mode Musk » (01/12/2026, demandé par le propriétaire) :
-  photo plein écran + 1 bouton, « À fond, sans dégât » (4 gestes,
-  3 garanties), 3 questions, menu hamburger, bouton qui suit sur
+  photo plein écran + 1 bouton, puis dans l'ordre : « Votre clim vous le
+  dit » (3 signes), « À fond, sans dégât » (4 gestes, 3 garanties),
+  « Les prix » (2 cartes ; le bouton ouvre la réservation avec la formule
+  déjà choisie), « Comment ça se passe » (3 étapes), « Où on intervient »
+  (villes Nice → Cannes), 3 questions. Menu hamburger, bouton qui suit sur
   téléphone, fiche Google (schema.org).
 - **Réservation « 1 page, 1 pensée »** (01/12/2026) : parcours plein écran,
   une question par écran : formule (89 € / 169 €) → nombre → jour
