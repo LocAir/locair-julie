@@ -5,7 +5,7 @@
 // Les prix sont recalculés ici (jamais repris de la page) — voir CLAUDE.md,
 // « Nettoyage de climatiseur ».
 const { getSupabase } = require('./_lib/supabase');
-const { sendBrevoEmail } = require('./_lib/brevo');
+const { sendBrevoEmail, sendBrevoSms } = require('./_lib/brevo');
 const { pushToAdmin } = require('./_lib/push');
 const { getClientIp, isRateLimited, recordFailedAttempt } = require('./_lib/ratelimit');
 
@@ -45,7 +45,7 @@ module.exports = async (req, res) => {
   } catch (_e) { /* ne jamais perdre une demande pour un souci de limitation */ }
 
   const telLien = `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a>`;
-  let sujet, titre, lignes, push;
+  let sujet, titre, lignes, push, sms = '';
 
   if (pro) {
     const societe = clip(b.societe, 120);
@@ -81,6 +81,10 @@ module.exports = async (req, res) => {
       + ligne('Parfum', esc(parfum)) + ligne('Souci', esc(soucis.join(', ') || 'Entretien'))
       + ligne('Date', `${esc(dateFr)}${creneau ? ` · ${esc(creneau)}` : ''}`) + ligne('Adresse', `${esc(adresse)}${secteur ? `, ${esc(secteur)}` : ''}`)
       + ligne('Nom', esc(nom)) + ligne('Téléphone', telLien) + ligne('E-mail', esc(email || '—'));
+    // SMS de confirmation au client (le rappel de Loc'Air confirme le créneau).
+    const jourCourt = date ? new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+    const heure = creneau.replace(/^.*\((.*)\)$/, '$1');
+    sms = `Loc'Air : demande de nettoyage reçue${jourCourt ? ` pour le ${jourCourt}${heure ? ` (${heure})` : ''}` : ''}. On vous appelle pour confirmer. Rien à payer avant le nettoyage. 06 63 79 87 56`;
     push = { title: `🧼 Nettoyage — ${nom}`, body: `${n} split${n > 1 ? 's' : ''} · ${dateFr} · ${tel}` };
   }
 
@@ -97,7 +101,9 @@ module.exports = async (req, res) => {
   });
   pushToAdmin(supabase, { ...push, tag: `nettoyage-${Date.now()}` }).catch(() => {});
   if (!r.ok) return res.status(502).json({ ok: false, error: 'L’envoi n’a pas marché. Appelez le 06 63 79 87 56.' });
-  return res.status(200).json({ ok: true });
+  let smsOk = false;
+  if (sms) { try { smsOk = !!(await sendBrevoSms({ to: tel, content: sms })).ok; } catch (_e) { /* le SMS ne bloque jamais la demande */ } }
+  return res.status(200).json({ ok: true, sms: smsOk });
 };
 
 module.exports.prix = prix;
