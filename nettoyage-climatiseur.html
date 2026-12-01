@@ -20,117 +20,147 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Service","name":"Nettoyage de climatiseur à domicile","serviceType":"Nettoyage et désinfection de climatiseur","areaServed":["Nice","Antibes","Juan-les-Pins","Cannes","Cagnes-sur-Mer","Saint-Laurent-du-Var"],"provider":{"@type":"LocalBusiness","name":"Loc'Air","telephone":"+33663798756","url":"https://www.locair.fr"},"offers":[{"@type":"Offer","name":"Pass Sérénité (1re visite)","price":"89","priceCurrency":"EUR"},{"@type":"Offer","name":"Nettoyage ponctuel","price":"169","priceCurrency":"EUR"}]}
 </script>
-<!-- Page « Nettoyage de climatiseur », mode minimal (boucle « Musk ») :
-     2 écrans (photo, réserver), 3 cases (adresse, nom, téléphone). Date,
-     heure et parfum se règlent au téléphone. Demandes → api/nettoyage.js
+<!-- Page « Nettoyage de climatiseur ». Réservation = parcours plein écran,
+     « 1 page, 1 pensée » : une question par écran (formule, nombre, jour,
+     créneau, adresse, nom, téléphone, récap). Demandes → api/nettoyage.js
      (email + notification), rien n’est payé en ligne. Prix : CLAUDE.md
      « Nettoyage de climatiseur », recalculés dans api/nettoyage.js. -->
 <style>
-:root{--vif:#1A5EDB;--ink:#0E1726;--ink-2:#4B5873;--line:#E3E9F4;--mist:#F4F7FC;--paper:#fff;--err:#D92D20}
+:root{--vif:#1A5EDB;--ink:#0E1726;--ink-2:#4B5873;--line:#E3E9F4;--mist:#F4F7FC;--paper:#fff;--err:#D92D20;--vert:#12B76A}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#E8EFFD;--ink-2:#9DB0D0;--line:#1F3354;--mist:#07101F;--paper:#101E35}}
 :root[data-theme="dark"]{--ink:#E8EFFD;--ink-2:#9DB0D0;--line:#1F3354;--mist:#07101F;--paper:#101E35}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--mist);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body.fige{overflow:hidden}
+button{font-family:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.piege{position:absolute;left:-9999px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;max-width:360px;border:0;border-radius:100px;font:700 17px 'DM Sans',sans-serif;min-height:56px;cursor:pointer;text-decoration:none;background:var(--vif);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.rond{width:44px;height:44px;border:0;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font:500 24px/1 'DM Sans',sans-serif}
+
+/* Haut de page */
 .haut{position:absolute;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:20px max(16px,env(safe-area-inset-left));color:#fff}
 .haut a{color:#fff;text-decoration:none}
 .logo{font-weight:900;font-size:24px;letter-spacing:-.04em}.logo em{font-style:italic}
 .tel{font-weight:700;font-size:15px}
 .droite{display:flex;align-items:center;gap:14px}
-/* Menu hamburger */
-.burger{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
+.burger{background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);flex-direction:column;gap:5px}
 .burger i{display:block;width:18px;height:2px;border-radius:2px;background:#fff}
-.menu{position:fixed;inset:0;z-index:50;background:#0E1726;color:#fff;display:flex;flex-direction:column;padding:20px max(16px,env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
-.menu.ouvert{opacity:1;visibility:visible}
+
+/* Couches plein écran (menu, réservation) */
+.couche{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.couche.ouvert{opacity:1;visibility:visible}
+.menu{background:#0E1726;color:#fff;padding:20px max(16px,env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom))}
 .menu .tete{display:flex;justify-content:space-between;align-items:center}
 .menu .tete a{color:#fff;text-decoration:none}
-.fermer{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font:500 26px/1 'DM Sans',sans-serif;cursor:pointer}
+.menu .rond{background:rgba(255,255,255,.12);color:#fff}
 .menu nav{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;max-width:520px;width:100%;margin:0 auto}
 .menu nav a{color:#fff;text-decoration:none;font-size:clamp(28px,6vw,40px);font-weight:900;letter-spacing:-.04em;padding:8px 0;opacity:.55;transition:opacity .15s}
 .menu nav a:hover,.menu nav a[aria-current]{opacity:1}
 .menu .bas{max-width:520px;width:100%;margin:0 auto}
-.menu .bas .btn{max-width:none}
-body.fige{overflow:hidden}
+.menu .btn{max-width:none}
 
+/* 1 · Photo */
 .ecran{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:16vh 16px 9vh;color:#fff;background:#0E1726 url(/art-panne.webp) 82% 20%/cover no-repeat}
 .ecran::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,23,38,.55),rgba(14,23,38,0) 42%,rgba(14,23,38,0) 60%,rgba(14,23,38,.6))}
 .ecran>*{position:relative}
-h1{font-size:clamp(46px,8vw,92px);font-weight:900;letter-spacing:-.055em;line-height:.95;margin:0}
+h1{font-size:clamp(34px,5.2vw,60px);font-weight:900;letter-spacing:-.045em;line-height:1;margin:0}
 h1 em{font-style:italic}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;max-width:360px;border:0;border-radius:100px;font:700 17px 'DM Sans',sans-serif;min-height:56px;cursor:pointer;text-decoration:none;background:var(--vif);color:#fff}
-.btn:disabled{opacity:.55;cursor:default}
 .des{margin:14px 0 0;font-size:15px;font-weight:500;opacity:.9}
 
-.resa{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:10vh 16px}
-.resa form,.fini{width:100%;max-width:480px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.seg label{cursor:pointer}
-.seg input{position:absolute;opacity:0;pointer-events:none}
-.seg span{display:block;text-align:center;padding:18px 10px;border-radius:20px;border:1.5px solid var(--line);background:var(--paper)}
-.seg b{display:block;font-size:34px;font-weight:900;letter-spacing:-.05em;line-height:1}
-.seg small{display:block;font-size:14px;font-weight:700;margin-top:6px;color:var(--ink-2)}
-.seg input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.seg input:focus-visible+span{outline:3px solid rgba(26,94,219,.4)}
-.ligne{display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:8px 8px 8px 18px;margin-bottom:12px;font-weight:700}
-.compte{display:flex;align-items:center;gap:6px}
-.compte button{width:42px;height:42px;border-radius:50%;border:0;background:var(--mist);color:var(--ink);font:900 20px 'DM Sans',sans-serif;cursor:pointer}
-.compte output{min-width:30px;text-align:center;font-size:20px;font-weight:900}
-.cal{background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:18px 16px 14px;margin-bottom:12px}
+/* 2 · Méthode */
+.methode{padding:96px 16px;max-width:1000px;margin:0 auto;text-align:center}
+.titre{font-size:clamp(32px,5vw,52px);font-weight:900;letter-spacing:-.05em;line-height:1;margin:0 0 36px}
+.gestes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;list-style:none;margin:0;padding:0}
+.gestes li{border:1.5px solid var(--line);background:var(--paper);border-radius:20px;padding:26px 16px 22px}
+.gestes svg{width:40px;height:40px;stroke:var(--vif);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:12px}
+.gestes b{display:block;font-size:18px;font-weight:900;letter-spacing:-.02em}
+.gestes span{display:block;font-size:14px;color:var(--ink-2);margin-top:4px;line-height:1.4}
+.garanties{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;margin:26px 0 36px;font-weight:700;font-size:15px}
+.garanties span::before{content:"✓";color:var(--vert);font-weight:900;margin-right:6px}
+.methode .btn{margin:0 auto}
+
+/* 3 · Questions */
+.faq{max-width:592px;margin:0 auto;padding:0 16px 96px;text-align:center}
+.faq details{border:1.5px solid var(--line);background:var(--paper);border-radius:20px;padding:18px 20px;margin-bottom:10px;text-align:left}
+.faq summary{font-weight:800;font-size:16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:22px;line-height:1;color:var(--vif);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{color:var(--ink-2);font-size:15px;line-height:1.55;margin:10px 0 0}
+.pied{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:13px;color:var(--ink-2);padding:24px 16px 40px;border-top:1px solid var(--line);max-width:1000px;margin:0 auto}
+.pied a{color:inherit;text-decoration:none;white-space:nowrap}
+
+/* Bouton qui suit (téléphone) */
+.suit{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;max-width:none;box-shadow:0 12px 30px -10px rgba(14,23,38,.5);transform:translateY(140%);transition:transform .25s}
+.suit.on{transform:none}
+@media(min-width:760px){.suit{display:none}}
+
+/* Parcours de réservation : 1 écran = 1 question */
+.resa{background:var(--mist);color:var(--ink)}
+.barre{display:flex;align-items:center;gap:14px;padding:14px 16px;width:100%;max-width:552px;margin:0 auto}
+.barre .rond{background:var(--paper);color:var(--ink);border:1.5px solid var(--line)}
+.barre .rond:disabled{visibility:hidden}
+.progres{flex:1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.progres i{display:block;height:100%;width:0;background:var(--ink);border-radius:4px;transition:width .3s}
+.etapes{flex:1;position:relative;overflow:hidden}
+.etape{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;padding:6vh 16px calc(24px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .25s,transform .25s,visibility .25s}
+.etape.vue{opacity:1;visibility:visible;transform:none}
+.etape.avant{transform:translateX(-24px)}
+.cadre{width:100%;max-width:520px;margin:0 auto;flex:1;display:flex;flex-direction:column}
+.q{font-size:clamp(32px,6vw,48px);font-weight:900;letter-spacing:-.05em;line-height:1.02;margin:0 0 8px}
+.aide{color:var(--ink-2);font-size:16px;margin:0 0 28px;line-height:1.45}
+.suite{margin-top:auto;padding-top:24px}
+@media(min-width:760px){.etape{padding-top:10vh}.suite{margin-top:0;padding-top:32px}}
+.suite .btn{max-width:none}
+/* Choix en grandes cartes */
+.cartes{display:grid;gap:12px}
+.carte{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:20px;padding:22px 22px;cursor:pointer}
+.carte b{display:block;font-size:20px;font-weight:900;letter-spacing:-.02em}
+.carte small{display:block;font-size:15px;color:var(--ink-2);margin-top:4px;line-height:1.4}
+.carte strong{font-size:34px;font-weight:900;letter-spacing:-.05em;white-space:nowrap}
+.carte[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.carte:focus-visible,.grille button:focus-visible,.compte button:focus-visible{outline:3px solid rgba(26,94,219,.4)}
+/* Compteur */
+.compte{display:flex;align-items:center;justify-content:center;gap:28px;margin:6vh 0 0}
+.compte button{width:64px;height:64px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:500 30px 'DM Sans',sans-serif;cursor:pointer}
+.compte button:disabled{opacity:.3}
+.compte output{min-width:90px;text-align:center;font-size:88px;font-weight:900;letter-spacing:-.06em;line-height:1}
+.prix-n{text-align:center;color:var(--ink-2);font-size:16px;margin:18px 0 0}
+/* Calendrier */
+.cal{background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:18px 16px 14px}
 .cal-t{display:flex;align-items:center;justify-content:space-between;margin:0 4px 12px}
 .cal-t b{font-size:17px;font-weight:900;text-transform:capitalize}
 .cal-t button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:700 18px 'DM Sans',sans-serif;cursor:pointer}
 .cal-t button:disabled{opacity:.3;cursor:default}
 .grille{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
 .grille span{font-size:12px;font-weight:700;color:var(--ink-2);padding:4px 0 8px}
-.grille button{aspect-ratio:1;width:100%;max-width:46px;margin:0 auto;border:0;border-radius:50%;background:none;color:var(--ink);font:700 15px 'DM Sans',sans-serif;cursor:pointer}
+.grille button{aspect-ratio:1;width:100%;max-width:48px;margin:0 auto;border:0;border-radius:50%;background:none;color:var(--ink);font:700 15px 'DM Sans',sans-serif;cursor:pointer}
 .grille button:hover:not(:disabled){box-shadow:inset 0 0 0 1.5px var(--ink)}
 .grille button:disabled{color:var(--line);text-decoration:line-through;cursor:default}
 .grille button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.grille button:focus-visible{outline:3px solid rgba(26,94,219,.4)}
-.creneaux{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
-.creneaux button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;padding:12px 4px;cursor:pointer;font:700 14px 'DM Sans',sans-serif}
-.creneaux button small{display:block;font-weight:500;font-size:13px;color:var(--ink-2);margin-top:2px}
-.creneaux button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.choix-jour{font-size:14px;font-weight:700;color:var(--ink-2);margin:12px 4px 0;min-height:18px}
-.c{display:block;width:100%;min-height:54px;border:1.5px solid var(--line);border-radius:18px;padding:14px 18px;font:500 16px 'DM Sans',sans-serif;color:var(--ink);background:var(--paper);margin-bottom:12px}
-.c:focus{outline:none;border-color:var(--vif);box-shadow:0 0 0 3px rgba(26,94,219,.18)}
-.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:20px 4px 14px}
-.total span{color:var(--ink-2);font-size:14px;line-height:1.4}
-.total b{font-size:34px;font-weight:900;letter-spacing:-.04em;white-space:nowrap}
-.resa .btn{max-width:none}
-.note{text-align:center;color:var(--ink-2);font-size:14px;margin:14px 0 0}
+/* Champs */
+.c{display:block;width:100%;min-height:64px;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:10px 2px;font:700 24px 'DM Sans',sans-serif;color:var(--ink);background:transparent}
+.c::placeholder{color:var(--line)}
+.c:focus{outline:none;border-color:var(--ink)}
+/* Récap */
+.recap{background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:6px 20px}
+.recap button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:14px 0;text-align:left;cursor:pointer;font-size:15px}
+.recap button:last-child{border-bottom:0}
+.recap span{color:var(--ink-2)}
+.recap b{font-weight:700;text-align:right}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 4px}
+.total em{font-style:normal;font-weight:700;font-size:16px}
+.total b{font-size:40px;font-weight:900;letter-spacing:-.05em}
+.detail{color:var(--ink-2);font-size:14px;margin:0 4px;line-height:1.45}
+.note{text-align:center;color:var(--ink-2);font-size:14px;margin:12px 0 0}
 .msg{border-radius:14px;padding:12px 14px;font-size:15px;margin:12px 0 0;background:#FDECEA;color:var(--err)}
-.fini{text-align:center}
-.fini b{display:flex;width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:var(--ink);color:var(--paper);align-items:center;justify-content:center;font-size:40px}
-.fini h2{font-size:40px;font-weight:900;letter-spacing:-.04em;margin:0 0 8px}
-.fini p{color:var(--ink-2);font-size:17px;margin:0}
-.piege{position:absolute;left:-9999px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.pied{text-align:center;font-size:13px;color:var(--ink-2);padding:0 16px 32px}
-.pied a{color:inherit;text-decoration:none;margin:0 6px}
-/* Méthode : 4 gestes */
-.methode{padding:12vh 16px 4vh;max-width:1000px;margin:0 auto;text-align:center}
-.methode h2,.faq h2{font-size:clamp(32px,5vw,52px);font-weight:900;letter-spacing:-.05em;line-height:1;margin:0 0 36px}
-.gestes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;list-style:none;margin:0;padding:0}
-.gestes li{background:var(--paper);border-radius:24px;padding:26px 16px 22px}
-.gestes svg{width:40px;height:40px;stroke:var(--vif);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:12px}
-.gestes b{display:block;font-size:18px;font-weight:900;letter-spacing:-.02em}
-.gestes span{display:block;font-size:14px;color:var(--ink-2);margin-top:4px;line-height:1.4}
-.garanties{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;margin:26px 0 0;font-weight:700;font-size:15px}
-.garanties span::before{content:"✓";color:#12B76A;font-weight:900;margin-right:6px}
-/* Questions */
-.faq{max-width:640px;margin:0 auto;padding:4vh 16px 10vh;text-align:center}
-.faq details{background:var(--paper);border-radius:18px;padding:18px 20px;margin-bottom:10px;text-align:left}
-.faq summary{font-weight:800;font-size:16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font-size:22px;line-height:1;color:var(--vif);transition:transform .2s}
-.faq details[open] summary::after{transform:rotate(45deg)}
-.faq p{color:var(--ink-2);font-size:15px;line-height:1.55;margin:10px 0 0}
-/* Bouton qui suit (téléphone) */
-.suit{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;max-width:none;box-shadow:0 12px 30px -10px rgba(14,23,38,.5);transform:translateY(140%);transition:transform .25s}
-.suit.on{transform:none}
-@media(min-width:760px){.suit{display:none}}
-@media(max-width:700px){.gestes{grid-template-columns:1fr 1fr}}
+.fini{justify-content:center;text-align:center}
+.fini .coche{display:flex;width:96px;height:96px;margin:0 auto 22px;border-radius:50%;background:var(--vert);color:#fff;align-items:center;justify-content:center;font-size:46px;font-weight:900}
+@media(max-width:700px){.gestes{grid-template-columns:1fr 1fr}.etape{padding-top:3vh}}
+@media(prefers-reduced-motion:reduce){.etape,.couche,.suit,.progres i{transition:none}}
 </style>
 </head>
 <body>
@@ -139,12 +169,12 @@ h1 em{font-style:italic}
   <a class="logo" href="/">Loc<em>’Air</em></a>
   <div class="droite">
     <a class="tel" href="tel:+33663798756">06 63 79 87 56</a>
-    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+    <button class="rond burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
   </div>
 </header>
 
-<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
-  <div class="tete"><a class="logo" href="/">Loc<em>’Air</em></a><button class="fermer" id="fermer" type="button" aria-label="Fermer le menu">×</button></div>
+<div class="couche menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="tete"><a class="logo" href="/">Loc<em>’Air</em></a><button class="rond" id="fermerMenu" type="button" aria-label="Fermer le menu">×</button></div>
   <nav>
     <a href="/catalogue">Louer un climatiseur</a>
     <a href="/click-and-collect">Click &amp; Collect</a>
@@ -160,13 +190,13 @@ h1 em{font-style:italic}
   <section class="ecran">
     <h1>Un air propre.<br><em>Sans odeur.</em></h1>
     <div style="width:100%;display:flex;flex-direction:column;align-items:center">
-      <a class="btn" href="#reserver">Faire nettoyer ma clim</a>
+      <a class="btn" href="#reserver" data-reserver>Faire nettoyer ma clim</a>
       <p class="des">Dès 89 € · payé après</p>
     </div>
   </section>
 
   <section class="methode" aria-labelledby="t-m">
-    <h2 id="t-m">À fond, sans dégât.</h2>
+    <h2 class="titre" id="t-m">À fond, sans dégât.</h2>
     <ol class="gestes">
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4c-1 1.5 1 2.5 0 4M12 3c-1 1.5 1 2.5 0 4M16 4c-1 1.5 1 2.5 0 4"/><rect x="3" y="11" width="18" height="9" rx="2"/><path d="M7 15h10"/></svg><b>Vapeur</b><span>Filtres, turbine, grille.</span></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><b>Désinfection</b><span>À base d’eau. Sans javel.</span></li>
@@ -174,164 +204,298 @@ h1 em{font-style:italic}
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-3-7-6-7-10a7 7 0 0 1 14 0c0 4-3 7-7 10z"/><path d="M12 8v6M9 11h6"/></svg><b>Parfum</b><span>Agrumes, lavande, mandarine ou rien.</span></li>
     </ol>
     <div class="garanties"><span>Zéro goutte au mur</span><span>Photos avant / après</span><span>Payé après</span></div>
+    <a class="btn" href="#reserver" data-reserver>Réserver · dès 89 €</a>
   </section>
 
-  <section class="resa" id="reserver">
-    <form id="f" novalidate>
-      <div class="seg" role="radiogroup" aria-label="Formule">
-        <label><input type="radio" name="formule" value="pass" checked><span><b>89 €</b><small>Pass Sérénité</small></span></label>
-        <label><input type="radio" name="formule" value="ponctuel"><span><b>169 €</b><small>Une fois</small></span></label>
-      </div>
-      <div class="ligne"><span id="l-n">Climatiseurs</span>
-        <div class="compte" role="group" aria-labelledby="l-n">
-          <button type="button" data-d="-1" aria-label="Un de moins">−</button>
-          <output id="n">1</output>
-          <button type="button" data-d="1" aria-label="Un de plus">+</button>
-        </div>
-      </div>
-      <div class="cal" id="cal" role="group" aria-label="Jour et créneau">
-        <div class="cal-t"><button type="button" id="moisAv" aria-label="Mois précédent">‹</button><b id="mois" aria-live="polite"></b><button type="button" id="moisAp" aria-label="Mois suivant">›</button></div>
-        <div class="grille" id="grille"></div>
-        <div class="creneaux" id="creneaux">
-          <button type="button" data-c="Matin (9h–12h)" aria-pressed="false">Matin<small>9h–12h</small></button>
-          <button type="button" data-c="Après-midi (14h–17h)" aria-pressed="false">Après-midi<small>14h–17h</small></button>
-          <button type="button" data-c="Fin de journée (17h–19h)" aria-pressed="false">Soir<small>17h–19h</small></button>
-        </div>
-        <p class="choix-jour" id="choixJour">Choisissez un jour.</p>
-      </div>
-      <label class="sr" for="adresse">Adresse</label>
-      <input class="c" id="adresse" autocomplete="street-address" maxlength="200" placeholder="Adresse" required>
-      <label class="sr" for="nom">Nom</label>
-      <input class="c" id="nom" autocomplete="name" maxlength="120" placeholder="Nom" required>
-      <label class="sr" for="tel">Téléphone</label>
-      <input class="c" type="tel" id="tel" autocomplete="tel" maxlength="30" placeholder="Téléphone" required>
-      <input class="piege" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="total" aria-live="polite"><span id="r-s"></span><b id="r-t">89 €</b></div>
-      <button class="btn" id="go" type="submit">Envoyer</button>
-      <div id="err" class="msg" hidden></div>
-      <p class="note">On vous rappelle pour confirmer.</p>
-    </form>
-    <div id="fini" class="fini" hidden>
-      <b>✓</b>
-      <h2>C’est noté.</h2>
-      <p>On vous rappelle.</p>
-    </div>
-  </section>
   <section class="faq" aria-labelledby="t-q">
-    <h2 id="t-q">Questions</h2>
+    <h2 class="titre" id="t-q">Questions</h2>
     <details><summary>C’est sans danger ?</summary><p>Oui. Produits à base d’eau, faits pour les climatiseurs, sans javel ni solvant. Enfants et animaux : choisissez « sans parfum ».</p></details>
     <details><summary>Je paie quand ?</summary><p>Après le nettoyage. Rien à payer en ligne. Le Pass : 89 € à la 1re visite, puis 19 €/mois, sans engagement.</p></details>
     <details><summary>Et si c’est le gaz ?</summary><p>On ne recharge pas le gaz. Si c’est ça, on vous le dit et on vous oriente vers un frigoriste. Avec le Pass : −50 % sur un climatiseur mobile en attendant.</p></details>
   </section>
 </main>
-<a class="btn suit" id="suit" href="#reserver">Faire nettoyer ma clim · dès 89 €</a>
 
-<footer class="pied">© Loc’Air · <a href="/">Accueil</a><a href="/cgv">CGV</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a></footer>
+<footer class="pied"><span>© Loc’Air</span><a href="/">Accueil</a><a href="/cgv">CGV</a><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a></footer>
+<a class="btn suit" id="suit" href="#reserver" data-reserver>Faire nettoyer ma clim · dès 89 €</a>
+
+<!-- Réservation : 1 écran = 1 question -->
+<div class="couche resa" id="resa" role="dialog" aria-modal="true" aria-label="Réserver un nettoyage">
+  <div class="barre">
+    <button class="rond" id="retour" type="button" aria-label="Question précédente">‹</button>
+    <div class="progres" aria-hidden="true"><i id="progres"></i></div>
+    <button class="rond" id="fermerResa" type="button" aria-label="Fermer">×</button>
+  </div>
+  <form class="etapes" id="f" novalidate>
+    <input class="piege" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <section class="etape" data-e="formule"><div class="cadre">
+      <h2 class="q">Quelle formule&nbsp;?</h2>
+      <p class="aide">Payée après le nettoyage.</p>
+      <div class="cartes">
+        <button type="button" class="carte" data-formule="pass" aria-pressed="false"><span><b>Pass Sérénité</b><small>puis 19 €/mois · 2 nettoyages par an<br>Panne : −50 % sur un climatiseur mobile</small></span><strong>89 €</strong></button>
+        <button type="button" class="carte" data-formule="ponctuel" aria-pressed="false"><span><b>Une fois</b><small>129 € chaque climatiseur en plus</small></span><strong>169 €</strong></button>
+      </div>
+    </div></section>
+
+    <section class="etape" data-e="nombre"><div class="cadre">
+      <h2 class="q">Combien de climatiseurs&nbsp;?</h2>
+      <div class="compte" role="group" aria-label="Nombre de climatiseurs">
+        <button type="button" data-d="-1" aria-label="Un de moins">−</button>
+        <output id="n" aria-live="polite">1</output>
+        <button type="button" data-d="1" aria-label="Un de plus">+</button>
+      </div>
+      <p class="prix-n" id="prixN"></p>
+      <div class="suite"><button type="button" class="btn" data-suivant>Continuer</button></div>
+    </div></section>
+
+    <section class="etape" data-e="jour"><div class="cadre">
+      <h2 class="q">Quel jour&nbsp;?</h2>
+      <div class="cal">
+        <div class="cal-t"><button type="button" id="moisAv" aria-label="Mois précédent">‹</button><b id="mois" aria-live="polite"></b><button type="button" id="moisAp" aria-label="Mois suivant">›</button></div>
+        <div class="grille" id="grille"></div>
+      </div>
+    </div></section>
+
+    <section class="etape" data-e="creneau"><div class="cadre">
+      <h2 class="q">À quelle heure&nbsp;?</h2>
+      <p class="aide" id="rappelJour"></p>
+      <div class="cartes" id="creneaux">
+        <button type="button" class="carte" data-c="Matin (9h–12h)" aria-pressed="false"><b>Matin</b><strong style="font-size:22px">9h – 12h</strong></button>
+        <button type="button" class="carte" data-c="Après-midi (14h–17h)" aria-pressed="false"><b>Après-midi</b><strong style="font-size:22px">14h – 17h</strong></button>
+        <button type="button" class="carte" data-c="Fin de journée (17h–19h)" aria-pressed="false"><b>Soir</b><strong style="font-size:22px">17h – 19h</strong></button>
+      </div>
+    </div></section>
+
+    <section class="etape" data-e="adresse"><div class="cadre">
+      <label class="q" for="adresse">Votre adresse&nbsp;?</label>
+      <p class="aide">Ville et étage compris.</p>
+      <input class="c" id="adresse" autocomplete="street-address" maxlength="200" placeholder="12 rue de France, Nice, 3e" enterkeyhint="next">
+      <div class="suite"><button type="button" class="btn" data-suivant>Continuer</button></div>
+    </div></section>
+
+    <section class="etape" data-e="nom"><div class="cadre">
+      <label class="q" for="nom">Votre nom&nbsp;?</label>
+      <p class="aide">Pour vous accueillir.</p>
+      <input class="c" id="nom" autocomplete="name" maxlength="120" placeholder="Camille Martin" enterkeyhint="next">
+      <div class="suite"><button type="button" class="btn" data-suivant>Continuer</button></div>
+    </div></section>
+
+    <section class="etape" data-e="tel"><div class="cadre">
+      <label class="q" for="tel">Votre téléphone&nbsp;?</label>
+      <p class="aide">On vous appelle pour confirmer.</p>
+      <input class="c" type="tel" id="tel" autocomplete="tel" maxlength="30" placeholder="06 12 34 56 78" enterkeyhint="next">
+      <div class="suite"><button type="button" class="btn" data-suivant>Continuer</button></div>
+    </div></section>
+
+    <section class="etape" data-e="recap"><div class="cadre">
+      <h2 class="q">C’est bon&nbsp;?</h2>
+      <p class="aide">Touchez une ligne pour la changer.</p>
+      <div class="recap" id="recap"></div>
+      <div class="total"><em>Total</em><b id="r-t"></b></div>
+      <p class="detail" id="r-s"></p>
+      <div class="suite">
+        <button type="submit" class="btn" id="go">Envoyer</button>
+        <div id="err" class="msg" hidden></div>
+        <p class="note">Rien à payer maintenant.</p>
+      </div>
+    </div></section>
+
+    <section class="etape fini" data-e="fini"><div class="cadre" style="justify-content:center;text-align:center">
+      <div class="coche">✓</div>
+      <h2 class="q">C’est noté.</h2>
+      <p class="aide">On vous appelle pour confirmer.</p>
+      <div class="suite" style="margin-top:0"><button type="button" class="btn" id="finOk">Fermer</button></div>
+    </div></section>
+  </form>
+</div>
 
 <script>
 (function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var iso = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  var jourLong = function (k) { var t = new Date(k + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+
   // Mêmes prix que api/nettoyage.js (fonction prix).
   function prix(formule, n) {
     if (formule === 'pass') return { auj: 89 + (n - 1) * 59, mois: 19 + Math.max(0, n - 2) * 7 };
     return { auj: 169 + (n - 1) * 129, mois: 0 };
   }
-  var f = document.getElementById('f'), n = 1, $ = function (id) { return document.getElementById(id); };
-  var formule = function () { return f.querySelector('input[name="formule"]:checked').value; };
-  function maj() {
-    var fo = formule(), p = prix(fo, n);
-    $('n').textContent = n;
-    $('r-t').textContent = p.auj + ' €';
-    $('r-s').textContent = fo === 'pass'
-      ? 'puis ' + p.mois + ' €/mois · 2 nettoyages par an · panne : −50 % sur un climatiseur mobile'
-      : (n > 1 ? '169 € + 129 € par climatiseur en plus' : 'payé après le nettoyage');
+
+  // ---- Couches plein écran (menu, réservation)
+  var dernierFocus = null;
+  function couche(el, o) {
+    if (o) dernierFocus = document.activeElement;
+    el.classList.toggle('ouvert', o);
+    document.body.classList.toggle('fige', !!document.querySelector('.couche.ouvert'));
+    if (!o && dernierFocus) dernierFocus.focus();
+  }
+  var menu = $('menu'), burger = $('burger');
+  burger.addEventListener('click', function () { couche(menu, true); burger.setAttribute('aria-expanded', 'true'); $('fermerMenu').focus(); });
+  $('fermerMenu').addEventListener('click', function () { couche(menu, false); burger.setAttribute('aria-expanded', 'false'); });
+  menu.querySelectorAll('nav a').forEach(function (a) { a.addEventListener('click', function () { couche(menu, false); }); });
+
+  // ---- Parcours : une question par écran
+  var ORDRE = ['formule', 'nombre', 'jour', 'creneau', 'adresse', 'nom', 'tel', 'recap'];
+  var d = { formule: '', n: 1, jour: '', creneau: '', adresse: '', nom: '', tel: '' };
+  var resa = $('resa'), f = $('f'), ici = 0, envoye = false;
+  var ecran = function (nom) { return f.querySelector('[data-e="' + nom + '"]'); };
+
+  function aller(i) {
+    var ancien = ici; ici = i;
+    var nom = i < 0 ? 'fini' : ORDRE[i];
+    f.querySelectorAll('.etape').forEach(function (e) {
+      var vu = e.dataset.e === nom;
+      e.classList.toggle('vue', vu);
+      e.classList.toggle('avant', !vu && i > ancien);
+      e.setAttribute('aria-hidden', vu ? 'false' : 'true');
+    });
+    $('progres').style.width = (i < 0 ? 100 : (i / (ORDRE.length - 1)) * 100) + '%';
+    $('retour').disabled = i <= 0;
+    if (nom === 'nombre') majN();
+    if (nom === 'creneau') $('rappelJour').textContent = d.jour ? jourLong(d.jour) : '';
+    if (nom === 'recap') majRecap();
+    var champ = ecran(nom).querySelector('input.c');
+    setTimeout(function () { (champ || ecran(nom).querySelector('h2,label')).focus({ preventScroll: true }); }, 260);
+  }
+  function suivant() {
+    var nom = ORDRE[ici];
+    if (['adresse', 'nom', 'tel'].indexOf(nom) >= 0) {
+      var v = $(nom).value.trim();
+      if (nom === 'tel' ? v.replace(/\D/g, '').length < 9 : !v) { $(nom).focus(); $(nom).style.borderColor = 'var(--err)'; return; }
+      $(nom).style.borderColor = ''; d[nom] = v;
+    }
+    // Depuis le récap (une ligne changée), on y revient directement.
+    aller(retourRecap ? ORDRE.length - 1 : ici + 1); retourRecap = false;
+  }
+  var retourRecap = false;
+  function ouvrir() {
+    if (envoye) return;
+    couche(resa, true); aller(0);
+    try { history.pushState({ resa: 1 }, ''); } catch (e) {}
+  }
+  function fermer(parRetour) {
+    if (!resa.classList.contains('ouvert')) return;
+    couche(resa, false);
+    if (!parRetour && history.state && history.state.resa) history.back();
+  }
+  document.querySelectorAll('[data-reserver]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); ouvrir(); }); });
+  $('fermerResa').addEventListener('click', function () { fermer(); });
+  $('finOk').addEventListener('click', function () { fermer(); });
+  $('retour').addEventListener('click', function () { if (ici > 0) { retourRecap = false; aller(ici - 1); } });
+  // Bouton « retour » du téléphone : ferme le parcours au lieu de quitter la page.
+  window.addEventListener('popstate', function () { fermer(true); couche(menu, false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (resa.classList.contains('ouvert')) fermer(); else couche(menu, false);
+  });
+  f.querySelectorAll('[data-suivant]').forEach(function (b) { b.addEventListener('click', suivant); });
+  f.querySelectorAll('input.c').forEach(function (i) {
+    i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); suivant(); } });
+  });
+  if (location.hash === '#reserver') ouvrir();
+
+  // Formule : un toucher = on passe à la suite
+  f.querySelectorAll('[data-formule]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      d.formule = b.dataset.formule;
+      f.querySelectorAll('[data-formule]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      setTimeout(suivant, 180);
+    });
+  });
+
+  // Nombre
+  function majN() {
+    $('n').textContent = d.n;
+    f.querySelector('[data-d="-1"]').disabled = d.n <= 1;
+    f.querySelector('[data-d="1"]').disabled = d.n >= 15;
+    var p = prix(d.formule || 'pass', d.n);
+    $('prixN').textContent = p.auj + ' €' + (p.mois ? ' puis ' + p.mois + ' €/mois' : '');
   }
   f.querySelectorAll('[data-d]').forEach(function (b) {
-    b.addEventListener('click', function () { n = Math.max(1, Math.min(15, n + Number(b.dataset.d))); maj(); });
+    b.addEventListener('click', function () { d.n = Math.max(1, Math.min(15, d.n + Number(b.dataset.d))); majN(); });
   });
-  f.addEventListener('change', maj);
-  maj();
 
-  // Calendrier (style Airbnb) : à partir de demain, 3 mois à l'avance.
-  var jour = '', creneau = '';
+  // Jour : calendrier dès demain, 3 mois à l'avance
   var auj = new Date(); auj.setHours(0, 0, 0, 0);
   var premier = new Date(auj); premier.setDate(premier.getDate() + 1);
   var dernier = new Date(auj); dernier.setMonth(dernier.getMonth() + 3);
   var vue = new Date(premier.getFullYear(), premier.getMonth(), 1);
-  var iso = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
   function dessiner() {
     $('mois').textContent = vue.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
     $('moisAv').disabled = vue <= new Date(premier.getFullYear(), premier.getMonth(), 1);
     $('moisAp').disabled = vue >= new Date(dernier.getFullYear(), dernier.getMonth(), 1);
-    var h = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (d) { return '<span aria-hidden="true">' + d + '</span>'; }).join('');
+    var h = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (x) { return '<span aria-hidden="true">' + x + '</span>'; }).join('');
     var decal = (vue.getDay() + 6) % 7, nb = new Date(vue.getFullYear(), vue.getMonth() + 1, 0).getDate();
     for (var i = 0; i < decal; i++) h += '<i></i>';
-    for (var d = 1; d <= nb; d++) {
-      var x = new Date(vue.getFullYear(), vue.getMonth(), d), k = iso(x), off = x < premier || x > dernier;
-      h += '<button type="button" data-j="' + k + '"' + (off ? ' disabled' : '') + ' aria-pressed="' + (k === jour) + '" aria-label="' +
-        x.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + '">' + d + '</button>';
+    for (var j = 1; j <= nb; j++) {
+      var x = new Date(vue.getFullYear(), vue.getMonth(), j), k = iso(x), off = x < premier || x > dernier;
+      h += '<button type="button" data-j="' + k + '"' + (off ? ' disabled' : '') + ' aria-pressed="' + (k === d.jour) + '" aria-label="' + jourLong(k) + '">' + j + '</button>';
     }
     $('grille').innerHTML = h;
   }
-  function resume() {
-    if (!jour) { $('choixJour').textContent = 'Choisissez un jour.'; return; }
-    var t = new Date(jour + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-    $('choixJour').textContent = creneau ? t.charAt(0).toUpperCase() + t.slice(1) + ' · ' + creneau : 'Puis un créneau.';
-  }
   $('grille').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-j]'); if (!b || b.disabled) return;
-    jour = b.dataset.j; dessiner(); resume();
-  });
-  $('creneaux').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-c]'); if (!b) return;
-    creneau = b.dataset.c;
-    $('creneaux').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-    resume();
+    d.jour = b.dataset.j; dessiner(); setTimeout(suivant, 180);
   });
   $('moisAv').addEventListener('click', function () { vue.setMonth(vue.getMonth() - 1); dessiner(); });
   $('moisAp').addEventListener('click', function () { vue.setMonth(vue.getMonth() + 1); dessiner(); });
   dessiner();
 
-  // Menu hamburger
-  var menu = $('menu'), burger = $('burger');
-  function ouvrir(o) {
-    menu.classList.toggle('ouvert', o); document.body.classList.toggle('fige', o);
-    burger.setAttribute('aria-expanded', o ? 'true' : 'false');
-    (o ? $('fermer') : burger).focus();
-  }
-  burger.addEventListener('click', function () { ouvrir(true); });
-  $('fermer').addEventListener('click', function () { ouvrir(false); });
-  menu.querySelectorAll('nav a').forEach(function (a) { a.addEventListener('click', function () { ouvrir(false); }); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.classList.contains('ouvert')) ouvrir(false); });
+  // Créneau
+  $('creneaux').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-c]'); if (!b) return;
+    d.creneau = b.dataset.c;
+    $('creneaux').querySelectorAll('[data-c]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    setTimeout(suivant, 180);
+  });
 
-  // Bouton qui suit : visible après la photo, caché quand le formulaire est à l'écran.
-  var suit = $('suit'), vu = { ecran: true, resa: false };
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (x) { vu[x.target.id === 'go' ? 'resa' : 'ecran'] = x.isIntersecting; });
-      suit.classList.toggle('on', !vu.ecran && !vu.resa);
-    });
-    io.observe(document.querySelector('.ecran')); io.observe($('go'));
+  // Récap : chaque ligne ramène à sa question
+  function majRecap() {
+    var p = prix(d.formule, d.n), lignes = [
+      ['formule', 'Formule', d.formule === 'pass' ? 'Pass Sérénité' : 'Une fois'],
+      ['nombre', 'Climatiseurs', d.n],
+      ['jour', 'Jour', jourLong(d.jour)],
+      ['creneau', 'Heure', d.creneau.replace(/^.*\((.*)\)$/, '$1')],
+      ['adresse', 'Adresse', d.adresse],
+      ['nom', 'Nom', d.nom],
+      ['tel', 'Téléphone', d.tel]
+    ];
+    $('recap').innerHTML = lignes.map(function (l) {
+      return '<button type="button" data-aller="' + l[0] + '"><span>' + l[1] + '</span><b></b></button>';
+    }).join('');
+    $('recap').querySelectorAll('b').forEach(function (b, i) { b.textContent = lignes[i][2]; });
+    $('r-t').textContent = p.auj + ' €';
+    $('r-s').textContent = d.formule === 'pass'
+      ? 'Puis ' + p.mois + ' €/mois, sans engagement. 2 nettoyages par an. Panne : −50 % sur un climatiseur mobile.'
+      : 'Payé après le nettoyage.';
   }
+  $('recap').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-aller]'); if (!b) return;
+    retourRecap = true; aller(ORDRE.indexOf(b.dataset.aller));
+  });
 
+  // Envoi
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var btn = $('go'), err = $('err');
-    var manque = Array.prototype.find.call(f.querySelectorAll('[required]'), function (i) { return !i.value.trim(); });
-    if (!jour || !creneau) { err.textContent = jour ? 'Choisissez un créneau.' : 'Choisissez un jour.'; err.hidden = false; $('cal').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    if (manque) { err.textContent = 'Il manque une information.'; err.hidden = false; manque.focus(); return; }
     err.hidden = true; btn.disabled = true;
     fetch('/api/nettoyage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-      type: 'particulier', formule: formule(), splits: n, date: jour, creneau: creneau,
-      adresse: $('adresse').value.trim(), nom: $('nom').value.trim(), tel: $('tel').value.trim(),
-      site_web: f.site_web.value
+      type: 'particulier', formule: d.formule, splits: d.n, date: d.jour, creneau: d.creneau,
+      adresse: d.adresse, nom: d.nom, tel: d.tel, site_web: f.site_web.value
     }) })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) {
-        if (j && j.ok) { f.hidden = true; $('fini').hidden = false; suit.remove(); return; }
+        if (j && j.ok) { envoye = true; aller(-1); suit.remove(); document.querySelectorAll('[data-reserver]').forEach(function (a) { a.textContent = 'Demande envoyée ✓'; a.removeAttribute('href'); }); return; }
         err.textContent = (j && j.error) || 'L’envoi n’a pas marché. Appelez le 06 63 79 87 56.'; err.hidden = false; btn.disabled = false;
       })
       .catch(function () { err.textContent = 'Pas de connexion. Appelez le 06 63 79 87 56.'; err.hidden = false; btn.disabled = false; });
   });
+
+  // Bouton qui suit : visible une fois la photo passée
+  var suit = $('suit');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { suit.classList.toggle('on', !es[0].isIntersecting); }).observe(document.querySelector('.ecran'));
+  }
 })();
 </script>
 </body>
