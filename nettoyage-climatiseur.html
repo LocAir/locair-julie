@@ -392,7 +392,10 @@ h1 em{font-style:italic}
   f.querySelectorAll('input.c').forEach(function (i) {
     i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); suivant(); } });
   });
-  if (location.hash === '#reserver') ouvrir();
+  // La page s'ouvre toujours sur la page (photo), jamais directement sur le
+  // formulaire, même si le lien se termine par #reserver.
+  if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { couche(resa, false); couche(menu, false); } });
 
   // Formule : un toucher = on passe à la suite
   f.querySelectorAll('[data-formule]').forEach(function (b) {
