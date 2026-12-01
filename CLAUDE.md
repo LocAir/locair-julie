@@ -279,7 +279,9 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
   dit » (3 signes), « À fond, sans dégât » (4 gestes, 3 garanties),
   « Les prix » (2 cartes ; le bouton ouvre la réservation avec la formule
   déjà choisie), « Comment ça se passe » (3 étapes), « Où on intervient »
-  (villes Nice → Cannes), 3 questions. Menu hamburger, bouton qui suit sur
+  (villes Nice → Cannes), 3 questions. « À fond, sans dégât » en vert
+  (vision respectueuse de l'environnement : vapeur d'eau, produits à base
+  d'eau, sans javel ni solvant ; n'écrire que ce qui est vrai). Menu hamburger, bouton qui suit sur
   téléphone, fiche Google (schema.org).
 - **Réservation « 1 page, 1 pensée »** (01/12/2026) : parcours plein écran,
   une question par écran : formule (89 € / 169 €) → nombre → jour
