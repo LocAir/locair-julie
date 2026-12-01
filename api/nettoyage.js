@@ -65,6 +65,8 @@ module.exports = async (req, res) => {
     const secteur = SECTEURS.includes(b.secteur) ? b.secteur : '';
     const creneau = CRENEAUX.includes(b.creneau) ? b.creneau : '';
     const date = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : '';
+    // Pas de jour passé (le calendrier de la page part de demain).
+    if (date && date < new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })) return res.status(400).json({ ok: false, error: 'Choisissez un jour à venir.' });
     const nom = clip(b.nom, 120);
     const adresse = clip(b.adresse, 200);
     if (!nom || !adresse) return res.status(400).json({ ok: false, error: 'Il manque une information.' });
