@@ -7049,7 +7049,10 @@ function renderLivraisonsToolbar(){
   const today = todayParisStr();
   const EN_COURS_STATUTS = ['a_faire','acceptee','en_route','arrivee','probleme'];
   const missionsAujourdhui = visibles.filter(m => m.date_prevue===today && EN_COURS_STATUTS.includes(m.statut)).length;
-  const missionsEnRetard = visibles.filter(m => m.date_prevue<today && EN_COURS_STATUTS.includes(m.statut)).length;
+  // Mêmes statuts que le filtre "En retard" ci-dessous et que l'alerte du
+  // bandeau (api/admin-alerts.js) — sinon cette pastille afficherait un
+  // chiffre que l'onglet "En retard" ne retrouve pas une fois cliqué.
+  const missionsEnRetard = visibles.filter(m => m.date_prevue<today && ['a_faire','acceptee'].includes(m.statut)).length;
   // 2 colonnes sur mobile (voir .liv-stats-row) : forcées sur une seule ligne,
   // ces 4 pastilles n'avaient pas la place d'écrire leur libellé en entier
   // ("Aujourd'hui" tronqué en "AUJOUR…") — repéré en agrandissant les
@@ -7375,7 +7378,7 @@ function renderLivraisons(){
     const isTodayMission = m.date_prevue === todayStr;
     const urgencyBorder = (nonAssignee || d.isOverdueMission) ? 'border-left:3px solid var(--red)' : isTodayMission ? 'border-left:3px solid var(--amber)' : '';
     return `
-      <div class="row-item" ${urgencyBorder?`style="${urgencyBorder}"`:''}">
+      <div class="row-item" ${urgencyBorder?`style="${urgencyBorder}"`:''}>
         <div class="row-top" style="margin-bottom:4px">
           <span style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
             ${missionTypeBadge(m.type)}
