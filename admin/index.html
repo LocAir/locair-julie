@@ -3075,7 +3075,12 @@ function missionsSimpleHtml(liste){
   const dem = new Date(Date.parse(auj + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
   const actives = (liste||[]).filter(m => !m.masquee && ['a_faire','acceptee','en_route','arrivee','probleme'].includes(m.statut));
   MC.m_auj = actives.filter(m => m.date_prevue === auj);
-  MC.m_retard = actives.filter(m => m.date_prevue < auj);
+  // Mêmes statuts que le filtre "En retard" du mode complet et que l'alerte
+  // du bandeau (api/admin-alerts.js) : une mission déjà en route/sur place
+  // n'est pas "en retard", elle est en cours — sinon ce chiffre changeait
+  // selon qu'on regarde le mode simple ou le mode complet, pour les mêmes
+  // missions.
+  MC.m_retard = actives.filter(m => ['a_faire','acceptee'].includes(m.statut) && m.date_prevue < auj);
   MC.m_sans = actives.filter(m => m.date_prevue >= auj && !m.transporteur);
   MC.m_demain = actives.filter(m => m.date_prevue === dem);
   Object.assign(MC_TITRES, {m_auj:['Aujourd’hui', '#1A5EDB'], m_retard:['En retard', '#D92D20'], m_sans:['Sans livreur', '#0E1726'], m_demain:['Demain', '#12B76A']});
