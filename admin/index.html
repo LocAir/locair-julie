@@ -2951,6 +2951,10 @@ function cockpitHtml(d, al, pr){
   const cel = pr && pr.cellules && pr.cellules[0] ? pr.cellules[0] : null;
   const rem = pr && (pr.remplissage||[]).length ? Math.round(pr.remplissage.reduce((s, v) => s + v.pct * v.points, 0) / pr.remplissage.reduce((s, v) => s + v.points, 0)) : null;
   const phase = pr && typeof prPhase === 'function' ? prPhase(pr.date, pr.cellule || cel) : '';
+  // « / 10 » n'est qu'un objectif écrit en dur pour la Cellule 1 (8 à 10 points,
+  // playbook), pas une vraie donnée — n'a plus de sens dès qu'une 2e cellule
+  // existe (voir CELLULES, _lib/pointsRetrait.js) : il disparaît plutôt que
+  // d'afficher un total faux.
   return `
   <div class="ck">
     <div class="ck-tete"><div><h2>Bonjour${prenom ? ' ' + escHtml(prenom) : ''} 👋</h2>
@@ -2976,7 +2980,7 @@ function cockpitHtml(d, al, pr){
       <div class="ck-kpi"><b>${eurosMilliers(d.ca_euros)}</b><span>Chiffre · ${({jour:'aujourd’hui','7j':'7 jours','30j':'30 jours',mois:'ce mois'})[CURRENT_DASHBOARD_PERIODE]||'période'}</span></div>
       <div class="ck-kpi"><b>${(d.unites_occupees||0) + (r ? r.dehors||0 : 0)}</b><span>Climatiseurs chez des clients</span></div>
       <div class="ck-kpi"><b>${rem == null ? Math.round((d.taux_occupation||0)*100) : rem} %</b><span>${rem == null ? 'Occupation de la flotte' : 'Remplissage Click & Collect · 7 jours'}</span></div>
-      <div class="ck-kpi"><b>${r ? r.ouverts : '—'}${cel ? ' / 10' : ''}</b><span>Points de retrait ouverts</span></div>
+      <div class="ck-kpi"><b>${r ? r.ouverts : '—'}${(pr && pr.cellules && pr.cellules.length === 1) ? ' / 10' : ''}</b><span>Points de retrait ouverts</span></div>
     </div>
     ${cel ? `<div class="ck-reseau" onclick="switchAdminTab('pointsretrait')">
       <div class="ck-r1"><p class="ck-titre" style="margin:0">Le réseau · ${escHtml(cel.nom.replace(/^Cellule 1 · /, ''))}</p><b>${cel.en_points} / ${cel.flotte}</b></div>
