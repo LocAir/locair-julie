@@ -2468,6 +2468,9 @@ const _TAB_LOADERS = {
 };
 function switchAdminTab(tab){
   CURRENT_TAB = tab;
+  // Affiche/masque la bannière d'alertes persistante selon qu'on quitte ou
+  // qu'on arrive sur l'accueil — voir le commentaire dans renderAlertsBanner.
+  renderAlertsBanner(LAST_ALERTS_DATA || {});
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
   // Barre du bas (mobile) : 4 destinations directes + "Plus" (sans data-tab)
   // qui reste allumé pour tout le reste — jamais les deux à vide en même
@@ -2760,6 +2763,12 @@ function renderAlertsBanner(d){
   LAST_ALERTS_DATA = d;
   const zone = document.getElementById('alerts-banner-zone');
   if(!zone) return;
+  // Sur l'accueil (mode simple comme mode complet), ces mêmes alertes sont
+  // déjà reprises dans les cartes de la page — avec plus de détail et un
+  // bouton d'action — juste en dessous. Les répéter ici, en double, juste
+  // au-dessus, n'ajoutait rien (demande d'Aly : enlever l'info inutile).
+  // Repris sur tous les autres onglets, où c'est le seul repère.
+  if(CURRENT_TAB === 'accueil'){ zone.innerHTML = ''; return; }
   // Deux paliers seulement, alignés sur le code couleur déjà utilisé ailleurs
   // dans l'admin (chip.probleme/annulee = rouge, chip.en_attente/demande =
   // ambre) plutôt que 4 couleurs inventées à la volée — et triés du plus
