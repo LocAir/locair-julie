@@ -303,6 +303,20 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
 - Avant d'ajouter quoi que ce soit : « sans ça, le client réserve-t-il
   moins ? » Sinon, on n'ajoute pas.
 
+## Location de déshumidificateur (04/12/2026)
+
+Page `location-deshumidificateur.html` (dégât des eaux, Nice), d'après le
+PDF du propriétaire. Rien n'est payé en ligne : la demande part par email +
+notification admin + SMS au client (`api/deshumidificateur.js`), Loc'Air
+rappelle et fixe la livraison. Prix (à changer dans la page) :
+- Déshumidificateur pro : 30 €/jour, 25 €/jour dès 7 jours.
+- Grande capacité : 45 €/jour. Ventilateur d'assèchement : +10 €/jour.
+- Livraison, mise en service et reprise : 70 € à Nice. Aucun dépôt de garantie.
+- Exemple : 14 jours + livraison = 420 €.
+Formulaire en pop-up (s'ouvre au toucher d'un bouton) : une question par
+écran — que s'est-il passé → surface → ville → prénom + téléphone. Réponses
+gardées si on ferme ; « retour » du téléphone = question d'avant.
+
 ## Tarification dynamique (Click & Collect)
 
 Réglages et barrières dans `api/_lib/tarifDynamique.js` (seul endroit où
