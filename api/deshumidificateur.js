@@ -1,0 +1,58 @@
+// Page /location-deshumidificateur : demande d'assèchement après un dégât
+// des eaux. Rien n'est payé en ligne : Loc'Air reçoit un email + une
+// notification, rappelle le client et fixe la livraison.
+// Prix : CLAUDE.md « Location de déshumidificateur ».
+const { getSupabase } = require('./_lib/supabase');
+const { sendBrevoEmail, sendBrevoSms } = require('./_lib/brevo');
+const { pushToAdmin } = require('./_lib/push');
+const { getClientIp, isRateLimited, recordFailedAttempt } = require('./_lib/ratelimit');
+
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const clip = (s, n) => (typeof s === 'string' ? s : '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, n);
+
+const CAUSES = ['Fuite ou dégât des eaux', 'Inondation ou cave humide', 'Chantier ou travaux'];
+const SURFACES = ['Une pièce', '2 ou 3 pièces', 'Tout le logement', 'Cave ou local pro'];
+const ligne = (k, v) => `<tr><td style="padding:6px 12px 6px 0;color:#4B5873;vertical-align:top">${k}</td><td><b>${v}</b></td></tr>`;
+
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') return res.status(405).json({ ok: false });
+  const b = req.body && typeof req.body === 'object' ? req.body : {};
+  if (b.site_web) return res.json({ ok: true }); // piège anti-robots
+  const prenom = clip(b.prenom, 80);
+  const tel = clip(b.tel, 30);
+  if (!prenom) return res.status(400).json({ ok: false, error: 'Indiquez votre prénom.' });
+  if (tel.replace(/\D/g, '').length < 9) return res.status(400).json({ ok: false, error: 'Vérifiez votre téléphone.' });
+  const cause = CAUSES.includes(b.cause) ? b.cause : '—';
+  const surface = SURFACES.includes(b.surface) ? b.surface : '—';
+  const ville = clip(b.ville, 80) || '—';
+  const message = clip(b.message, 1000);
+  const pro = b.pro === true;
+
+  const supabase = getSupabase();
+  try {
+    const ip = getClientIp(req);
+    if (await isRateLimited(supabase, `deshu:${ip}`, 5, 60)) return res.status(429).json({ ok: false, error: 'Trop d’envois.' });
+    await recordFailedAttempt(supabase, `deshu:${ip}`);
+  } catch (_e) { /* ne jamais perdre une demande pour un souci de limitation */ }
+
+  const telLien = `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a>`;
+  const r = await sendBrevoEmail({
+    to: process.env.CONTACT_EMAIL || 'contact@locair.fr',
+    subject: `Assèchement${pro ? ' · PRO' : ''} — ${prenom} · ${ville}`,
+    html: `<div style="font-family:Arial,sans-serif;color:#0E1726;max-width:560px">
+<h2 style="color:#1A5EDB;margin:0 0 8px">Demande d’assèchement${pro ? ' (professionnel)' : ''}</h2>
+<p style="margin:0 0 8px">À rappeler pour fixer la livraison.</p>
+<table style="font-size:15px;border-collapse:collapse;margin:12px 0">${
+  ligne('Quoi', esc(cause)) + ligne('Surface', esc(surface)) + ligne('Ville', esc(ville))
+  + ligne('Prénom', esc(prenom)) + ligne('Téléphone', telLien) + ligne('Pro', pro ? 'Oui (tarif pro)' : 'Non')
+  + ligne('Détail', esc(message || '—'))}</table>
+<p style="color:#4B5873;font-size:13px">Reçu le ${new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })} · locair.fr/location-deshumidificateur</p></div>`,
+    senderName: "Loc'Air Site",
+  });
+  pushToAdmin(supabase, { title: `💧 Assèchement${pro ? ' PRO' : ''} — ${prenom}`, body: `${surface} · ${ville} · ${tel}`, tag: `deshu-${Date.now()}` }).catch(() => {});
+  if (!r.ok) return res.status(502).json({ ok: false, error: 'L’envoi n’a pas marché.' });
+  try {
+    await sendBrevoSms({ to: tel, content: "Loc'Air : demande d'assèchement reçue. On vous rappelle pour fixer la livraison. Urgent : 06 63 79 87 56" });
+  } catch (_e) { /* le SMS ne bloque jamais la demande */ }
+  return res.status(200).json({ ok: true });
+};
