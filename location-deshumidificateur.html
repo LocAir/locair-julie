@@ -93,8 +93,33 @@ h2{font-size:clamp(30px,4.4vw,46px);font-weight:900;letter-spacing:-.05em;line-h
 .m small{font-size:17px;letter-spacing:0;font-weight:700;color:var(--ink-2)}
 .offre p{color:var(--ink-2);font-size:15px;margin:0}
 .offre p b{color:var(--ink)}
-.livr{margin:26px 0 0;font-size:16px;color:rgba(255,255,255,.85)}
-.livr b{color:#fff}
+.livr{margin:14px 0 0;font-size:14px;color:rgba(255,255,255,.6)}
+/* Calculateur de prix */
+.calc{margin:18px 0 0;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:24px;padding:22px;display:grid;grid-template-columns:1.2fr 1fr;gap:22px;align-items:center}
+.calc-t{margin:0 0 12px;font-weight:900;font-size:20px;letter-spacing:-.02em}
+.seg{display:flex;background:rgba(255,255,255,.08);border-radius:100px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{flex:1;white-space:nowrap;border:0;border-radius:100px;padding:10px 8px;font:700 14px 'DM Sans',sans-serif;background:none;color:rgba(255,255,255,.75);cursor:pointer;transition:background .15s,color .15s}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+.ligne-c{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.jours{display:flex;align-items:center;gap:10px}
+.jours button{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);background:none;color:#fff;font:500 22px/1 'DM Sans',sans-serif;cursor:pointer}
+.jours button:disabled{opacity:.3}
+.jours output{min-width:92px;text-align:center;font-weight:900;font-size:22px;letter-spacing:-.03em}
+.ventilo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;cursor:pointer;color:rgba(255,255,255,.9)}
+.ventilo input{width:20px;height:20px;margin:0;accent-color:var(--vif)}
+.calc-r{background:#fff;color:var(--ink);border-radius:20px;padding:20px;text-align:center}
+.calc-r b{display:block;font-size:52px;font-weight:900;letter-spacing:-.06em;line-height:1}
+.calc-r small{display:block;color:var(--ink-2);font-size:13px;margin:8px 0 14px;min-height:2.6em}
+.calc-r .btn{width:100%}
+.calc-r b.bouge{animation:rebond .3s}
+@keyframes rebond{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+/* Ouvert maintenant */
+.sur i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--vert);margin-right:7px;vertical-align:1px;box-shadow:0 0 0 0 rgba(18,183,106,.5);animation:pouls 2s infinite}
+.sur.nuit i{background:#98A2B3;animation:none}
+@keyframes pouls{70%{box-shadow:0 0 0 7px rgba(18,183,106,0)}100%{box-shadow:0 0 0 0 rgba(18,183,106,0)}}
+/* Apparition au défilement */
+.apparait{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
+.apparait.vu{opacity:1;transform:none}
 
 /* Pro */
 .pro{background:var(--clair);border-radius:28px;padding:36px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px}
@@ -175,6 +200,8 @@ textarea.c{font-size:16px;font-weight:500;min-height:84px;resize:vertical}
 .resume{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
 .resume button{border:0;background:var(--clair);color:var(--fonce);border-radius:100px;padding:7px 12px;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
 .resume button::after{content:" ✎";opacity:.6}
+.resume button:disabled{background:var(--vif);color:#fff;opacity:1}
+.resume button:disabled::after{content:none}
 .suite{margin-top:auto;padding-top:24px}
 @media(min-width:760px){.etape{padding-top:4vh}.suite{margin-top:0;padding-top:28px}}
 .suite .btn{width:100%}
@@ -202,13 +229,17 @@ textarea.c{font-size:16px;font-weight:500;min-height:84px;resize:vertical}
 .cook #cook-non{background:rgba(255,255,255,.14);color:#fff}
 body.a-cook{padding-bottom:64px}
 body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
-.suit{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 12px 30px -10px rgba(14,23,38,.5);transform:translateY(160%);transition:transform .25s}
+.suit{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:10px;transform:translateY(160%);transition:transform .25s}
+.suit>*{box-shadow:0 12px 30px -10px rgba(14,23,38,.5)}
+.suit .btn{flex:1}
+.suit .tel-r{flex:none;width:52px;height:52px;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none;border:1.5px solid var(--line)}
 .suit.on{transform:none}
 
 @media(max-width:860px){
   .hero,.duo,.demande{grid-template-columns:1fr;gap:28px}
   .hero .photo{aspect-ratio:4/3;order:-1}
-  .cas,.offres{grid-template-columns:1fr}
+  .cas,.offres,.calc{grid-template-columns:1fr}
+  .calc{padding:18px 14px}
   .pro{flex-direction:column;align-items:flex-start}
   .prix,.demande{border-radius:24px;padding:40px 20px}
   .duo .photo{order:-1}
@@ -221,20 +252,20 @@ body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
 @media(max-width:520px){.haut .appel span{display:none}}
 @media(max-width:700px){.choix3{grid-template-columns:1fr}.choix3 button{text-align:left}}
 @media(min-width:861px){.suit{display:none}}
-@media(prefers-reduced-motion:reduce){.btn,.suit,.resa,.boite,.etape,.progres i,.carte{transition:none}html{scroll-behavior:auto}.coche,.coche svg{animation:none!important}.coche svg{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.apparait{opacity:1;transform:none;transition:none}.sur i,.calc-r b.bouge{animation:none}.seg button,.btn,.suit,.resa,.boite,.etape,.progres i,.carte{transition:none}html{scroll-behavior:auto}.coche,.coche svg{animation:none!important}.coche svg{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
 
 <header class="haut">
   <a class="logo" href="/">Loc<em>’Air</em></a>
-  <a class="btn appel" href="tel:+33663798756">📞<span>&nbsp;06 63 79 87 56</span></a>
+  <a class="btn appel" href="tel:+33663798756" aria-label="Appeler le 06 63 79 87 56">📞<span>&nbsp;06 63 79 87 56</span></a>
 </header>
 
 <main>
   <div class="in hero">
     <div>
-      <p class="sur">Déshumidificateurs pro · Nice</p>
+      <p class="sur" id="statut"><i></i>Déshumidificateurs pro · Nice</p>
       <h1>Dégât des eaux&nbsp;?<br>On <em>assèche</em> votre logement.</h1>
       <p class="chapo">Livré, installé et récupéré chez vous. Vous ne vous occupez de rien.</p>
       <div class="actions">
@@ -253,7 +284,7 @@ body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
   <section class="in">
     <h2>Plus vous attendez, plus ça coûte cher.</h2>
     <p class="lead">Un mur humide, ce sont des moisissures, des odeurs, un parquet qui gonfle. Assécher vite, c’est moins de travaux.</p>
-    <ul class="cas">
+    <ul class="apparait cas">
       <li><b>Fuite ou dégât des eaux</b><span>Canalisation, voisin du dessus, chauffe-eau, machine à laver.</span></li>
       <li><b>Inondation, cave humide</b><span>Après un orage ou une remontée d’eau.</span></li>
       <li><b>Chantier et travaux</b><span>Sécher une chape, un enduit ou du plâtre avant de peindre.</span></li>
@@ -261,10 +292,10 @@ body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
   </section>
 
   <section class="in duo">
-    <div class="photo"><img src="/deshu-livraison.webp" alt="Livreur Loc’Air qui entre un déshumidificateur dans un immeuble à Nice" width="900" height="665" loading="lazy"></div>
+    <div class="photo apparait"><img src="/deshu-livraison.webp" alt="Livreur Loc’Air qui entre un déshumidificateur dans un immeuble à Nice" width="900" height="665" loading="lazy"></div>
     <div>
       <h2>Comment ça marche</h2>
-      <ol class="etapes">
+      <ol class="apparait etapes">
         <li><b>Vous réservez</b><span>En ligne ou par téléphone. On vous dit quel matériel il faut.</span></li>
         <li><b>On livre et on installe</b><span>Mise en service sur place, avec mesure de l’humidité des murs.</span></li>
         <li><b>On récupère quand c’est sec</b><span>Nouvelle mesure, reprise du matériel, facture pour votre assureur.</span></li>
@@ -276,7 +307,7 @@ body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
     <div class="prix" id="prix">
       <h2>Des prix clairs, sans surprise</h2>
       <p class="lead">Aucun dépôt de garantie. Le prix est fixé dès la réservation.</p>
-      <div class="offres">
+      <div class="apparait offres">
         <div class="offre top">
           <span class="tag">Le plus demandé</span>
           <h3>Déshumidificateur pro</h3>
@@ -296,7 +327,29 @@ body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
           <p>Sèche plus vite les sols et le bas des murs.</p>
         </div>
       </div>
-      <p class="livr">Livraison, mise en service et reprise&nbsp;: <b>70 € à Nice</b>. Exemple&nbsp;: 14 jours + livraison = <b>420 €</b>.</p>
+      <div class="calc" id="calc">
+        <div>
+          <p class="calc-t">Calculez votre prix</p>
+          <div class="seg" role="group" aria-label="Appareil">
+            <button type="button" data-app="pro" aria-pressed="true">Pro</button>
+            <button type="button" data-app="gc" aria-pressed="false">Grande capacité</button>
+          </div>
+          <div class="ligne-c">
+            <div class="jours">
+              <button type="button" data-pas="-1" aria-label="Un jour de moins">−</button>
+              <output id="cJours" aria-live="polite">14 jours</output>
+              <button type="button" data-pas="1" aria-label="Un jour de plus">+</button>
+            </div>
+            <label class="ventilo"><input type="checkbox" id="cVent"> + Ventilateur</label>
+          </div>
+        </div>
+        <div class="calc-r">
+          <b id="cTotal">420 €</b>
+          <small id="cDetail">14 j × 25 € + 70 € de livraison</small>
+          <a class="btn" href="#demande" data-calc>Réserver à ce prix</a>
+        </div>
+      </div>
+      <p class="livr">Livraison, mise en service et reprise&nbsp;: 70 € à Nice. Le prix exact est confirmé au téléphone.</p>
     </div>
   </div>
 
@@ -306,11 +359,11 @@ body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
       <p class="lead" style="margin-bottom:12px">On mesure l’humidité des murs à l’installation et à la reprise. Vous recevez une facture détaillée pour votre assureur ou votre syndic.</p>
       <p style="color:var(--ink-2);font-size:14px;margin:0">Le remboursement dépend de votre contrat&nbsp;: vérifiez auprès de votre assureur.</p>
     </div>
-    <div class="photo"><img src="/deshu-mesure.webp" alt="Mesure de l’humidité d’un mur avec un humidimètre, déshumidificateur en fond" width="900" height="666" loading="lazy"></div>
+    <div class="photo apparait"><img src="/deshu-mesure.webp" alt="Mesure de l’humidité d’un mur avec un humidimètre, déshumidificateur en fond" width="900" height="666" loading="lazy"></div>
   </section>
 
   <div class="in">
-    <div class="pro">
+    <div class="apparait pro">
       <div>
         <h2>Plombiers, syndics, conciergeries</h2>
         <p>Tarif pro et matériel livré chez vos clients. On gère la logistique, vous gardez la relation.</p>
@@ -320,7 +373,7 @@ body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
   </div>
 
   <section class="in">
-    <div class="faq">
+    <div class="apparait faq">
       <h2>Questions fréquentes</h2>
       <details><summary>Combien de temps pour assécher&nbsp;?</summary><p>Souvent 1 à 3 semaines, selon la quantité d’eau, les matériaux et la surface. On suit l’humidité avec un humidimètre.</p></details>
       <details><summary>Est-ce que c’est bruyant&nbsp;?</summary><p>Comme un gros ventilateur. On le place dans la pièce touchée, porte fermée&nbsp;: il sèche mieux et vous gêne peu.</p></details>
@@ -437,7 +490,7 @@ body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
  </div>
 </div>
 
-<a class="btn suit" id="suit" href="#demande">Réserver un assèchement</a>
+<div class="suit" id="suit"><a class="tel-r" href="tel:+33663798756" aria-label="Appeler">📞</a><a class="btn" href="#demande">Réserver un assèchement</a></div>
 
 <div class="cook" id="cook" role="region" aria-label="Cookies">
   <div>
@@ -577,10 +630,10 @@ body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
   // Rappel des réponses : chaque pastille se touche pour changer
   function resume() {
     var r = $('resume'); r.innerHTML = '';
-    [['cause', d.cause], ['surface', d.surface], ['ville', d.ville]].forEach(function (x) {
+    [['cause', d.cause], ['surface', d.surface], ['ville', d.ville], [null, d.estimation]].forEach(function (x) {
       if (!x[1]) return;
       var b = document.createElement('button'); b.type = 'button'; b.textContent = x[1];
-      b.addEventListener('click', function () { montre(x[0]); });
+      if (x[0]) b.addEventListener('click', function () { montre(x[0]); }); else { b.disabled = true; b.style.cursor = 'default'; }
       r.appendChild(b);
     });
   }
@@ -595,7 +648,7 @@ body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
     if (!d.cause) return montre('cause');
     var b = $('envoyer'); envoi = true; b.disabled = true; b.textContent = 'Envoi…';
     fetch('/api/deshumidificateur', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-      source: source(), cause: d.cause, surface: d.surface, ville: $('ville').value, prenom: $('prenom').value, tel: $('tel').value,
+      source: source(), estimation: d.estimation || '', cause: d.cause, surface: d.surface, ville: $('ville').value, prenom: $('prenom').value, tel: $('tel').value,
       message: $('message').value, pro: $('pro').checked, site_web: $('site_web').value
     }) })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
@@ -634,7 +687,12 @@ body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
 
   // Bouton qui suit : visible après le haut de page, caché sur le dernier bloc.
   var suit = document.getElementById('suit'), dem = document.getElementById('demande');
-  function maj() { suit.classList.toggle('on', window.scrollY > 500 && dem.getBoundingClientRect().top > window.innerHeight); }
+  var calcEl = document.getElementById('calc');
+  function maj() {
+    // Caché en haut de page, sur le calculateur (il a son bouton) et sur le dernier bloc.
+    var c = calcEl.getBoundingClientRect(), surCalc = c.top < window.innerHeight && c.bottom > 0;
+    suit.classList.toggle('on', window.scrollY > 500 && !surCalc && dem.getBoundingClientRect().top > window.innerHeight);
+  }
   window.addEventListener('scroll', maj, { passive: true }); maj();
   // La nuit (hors 8h–20h, heure de Paris), on le dit franchement.
   var h = +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false });
@@ -642,6 +700,46 @@ body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
     $('noteRappel').textContent = 'Rien à payer maintenant · on vous rappelle dès 8h';
     $('aideFini').textContent = 'On vous rappelle dès 8h pour fixer la livraison.';
   }
+  // ---- Calculateur de prix (mêmes prix que les cartes et CLAUDE.md) ----
+  var calc = { app: 'pro', j: 14, vent: false };
+  function prixCalc() {
+    var parJour = calc.app === 'gc' ? 45 : (calc.j >= 7 ? 25 : 30);
+    var total = calc.j * (parJour + (calc.vent ? 10 : 0)) + 70;
+    $('cJours').textContent = calc.j + (calc.j > 1 ? ' jours' : ' jour');
+    var t = $('cTotal'); t.textContent = total + ' €'; t.classList.remove('bouge'); void t.offsetWidth; t.classList.add('bouge');
+    $('cDetail').textContent = calc.j + ' j × ' + parJour + ' €' + (calc.vent ? ' + ventilateur ' + (calc.j * 10) + ' €' : '') + ' + 70 € de livraison';
+    document.querySelector('[data-pas="-1"]').disabled = calc.j <= 1;
+    document.querySelector('[data-pas="1"]').disabled = calc.j >= 60;
+    return (calc.app === 'gc' ? 'Grande capacité' : 'Déshu. pro') + ' · ' + calc.j + ' j' + (calc.vent ? ' + ventilo' : '') + ' ≈ ' + total + ' €';
+  }
+  document.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      calc.app = b.dataset.app;
+      document.querySelectorAll('.seg button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      prixCalc();
+    });
+  });
+  document.querySelectorAll('[data-pas]').forEach(function (b) {
+    b.addEventListener('click', function () { calc.j = Math.max(1, Math.min(60, calc.j + +b.dataset.pas)); prixCalc(); });
+  });
+  $('cVent').addEventListener('change', function () { calc.vent = this.checked; prixCalc(); });
+  // « Réserver à ce prix » : l'estimation part avec la demande.
+  document.querySelector('[data-calc]').addEventListener('click', function () { d.estimation = prixCalc(); garde(); }, true);
+  prixCalc();
+
+  // ---- « Ouvert maintenant » : on décroche 7j/7 de 8h à 20h ----
+  var st = $('statut');
+  if (h >= 8 && h < 20) st.lastChild.textContent = 'Ouvert maintenant · on décroche jusqu’à 20h';
+  else { st.classList.add('nuit'); st.lastChild.textContent = 'Laissez votre demande · rappel dès 8h'; }
+
+  // ---- Les blocs apparaissent au défilement ----
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.apparait').forEach(function (el) { io.observe(el); });
+  } else document.querySelectorAll('.apparait').forEach(function (el) { el.classList.add('vu'); });
+
   montre('cause', true);
 })();
 
