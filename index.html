@@ -81,6 +81,10 @@ em{font-style:italic}
 .hd-nav a:hover{background:var(--blue-l);color:var(--blue)}
 .hd-user{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;color:var(--ink);transition:background .2s}
 .hd-user:hover{background:var(--blue-l)}
+.hd-ico{display:flex;align-items:center;gap:2px}
+.hd-cart{position:relative}
+.hd-badge{position:absolute;top:5px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--blue);color:#fff;font-size:10px;font-weight:900;line-height:16px;text-align:center;box-shadow:0 0 0 2px #fff}
+.hd-badge[hidden]{display:none}
 .hd-user svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* Bande « Réservez en ligne » */
@@ -225,9 +229,15 @@ em{font-style:italic}
       <a href="/nettoyage-climatiseur">Nettoyage</a>
       <a href="/installation-split">Installation</a>
     </nav>
-    <a href="/client" class="hd-user" aria-label="Espace client">
-      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 21c.6-4.3 4-7.2 8.2-7.2s7.6 2.9 8.2 7.2"/></svg>
-    </a>
+    <div class="hd-ico">
+      <a href="/client" class="hd-user" aria-label="Espace client">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 21c.6-4.3 4-7.2 8.2-7.2s7.6 2.9 8.2 7.2"/></svg>
+      </a>
+      <a href="/reserver#panier" class="hd-user hd-cart" aria-label="Mon panier">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 8.5h15l-1.3 11.2a1.5 1.5 0 0 1-1.5 1.3H7.3a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5"/></svg>
+        <span class="hd-badge" id="hd-badge" hidden></span>
+      </a>
+    </div>
   </div>
 </header>
 
@@ -388,6 +398,9 @@ em{font-style:italic}
 <script>
 (function(){
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Panier : nombre d'articles gardés dans le téléphone (même clé que /reserver)
+  try { var cart = JSON.parse(localStorage.getItem('locair_cart') || '[]'), nb = cart.reduce(function(t, i){ return t + (i.qty || 0); }, 0), bd = document.getElementById('hd-badge');
+    if (bd && nb > 0) { bd.textContent = nb; bd.hidden = false; bd.parentNode.setAttribute('aria-label', 'Mon panier, ' + nb + ' article' + (nb > 1 ? 's' : '')); } } catch(e) {}
   // Garde les paramètres de suivi (utm, gclid…) quand on part réserver
   if (location.search) document.querySelectorAll('a[href^="/reserver"],a[href^="/click-and-collect"]').forEach(function(a){
     var h = a.getAttribute('href'), i = h.indexOf('#');
