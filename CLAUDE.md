@@ -303,6 +303,20 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
 - Avant d'ajouter quoi que ce soit : « sans ça, le client réserve-t-il
   moins ? » Sinon, on n'ajoute pas.
 
+## Page d'accueil « façon Domino's » (04/12/2026)
+
+Validée par le propriétaire (maquette : https://claude.ai/artifact/HcGBzSuRptHi5FHE1Q6Ari).
+`index.html`, de haut en bas : en-tête (logo, LOCATION · NETTOYAGE ·
+INSTALLATION, téléphone) → bande sombre « Réservez en ligne » : Livraison
+(`/reserver`) ou Retrait en boutique (`/click-and-collect`) → grandes tuiles
+photo, un titre énorme et un seul bouton chacune : climatiseur mobile (dès
+12 €/jour), rafraîchisseur (pros, dès 1 jour), PortaSplit (99 €/mois) →
+« Toute l'année » : nettoyage clim (169 €, 89 € avec le Pass) et
+installation split (dès 299 €) → 4 repères (note Google, 0 € de caution,
+panne le jour même, 7j/7) → avis → questions → pied de page. Photos :
+`accueil-*.webp`. La photo « Installation split » est provisoire (à
+remplacer par une vraie pose). Un prix change ? Le changer aussi ici.
+
 ## Location de déshumidificateur (04/12/2026)
 
 Page `location-deshumidificateur.html` (dégât des eaux, Nice), d'après le
