@@ -1424,7 +1424,15 @@ async function fetchMissions(){
       fetch(API('transporteur-checklist'), {method:'POST', headers:{'Content-Type':'application/json','x-transporteur-token':STATE.token}, body: JSON.stringify({action:'get'})}),
     ]);
     const d = await r.json();
-    if(!r.ok) throw new Error(d.error||'Erreur');
+    if(!r.ok){
+      // Jeton qui ne vaut plus rien (code changé par l'admin, compte
+      // désactivé…) : "Réessayer" ne marchera jamais tant qu'on ne s'est pas
+      // reconnecté avec le code actuel — mieux vaut ramener tout de suite à
+      // l'écran de connexion que de laisser tourner en boucle sur "Impossible
+      // de charger tes missions".
+      if(r.status === 401){ logout(); showTToast('Ta session a expiré — reconnecte-toi avec ton code.'); return false; }
+      throw new Error(d.error||'Erreur');
+    }
     STATE.missions = d.missions || [];
     STATE.en_pause = d.en_pause || false;
     let cd = await cr.json().catch(()=>null);
