@@ -127,6 +127,8 @@ h2{font-size:clamp(30px,4.4vw,46px);font-weight:900;letter-spacing:-.05em;line-h
 body.fige{overflow:hidden}
 .resa{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(14,23,38,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .resa.ouvert{opacity:1;visibility:visible}
+/* Fermée : rien dedans ne doit rester touchable (une étape « visible » l'était). */
+.resa:not(.ouvert),.resa:not(.ouvert) *{visibility:hidden!important;pointer-events:none!important}
 .boite{display:flex;flex-direction:column;background:var(--mist);width:100%;height:100%;transform:translateY(24px);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
 .resa.ouvert .boite{transform:none}
 @media(min-width:760px){.boite{width:min(600px,92vw);height:min(640px,90vh);border-radius:28px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(14,23,38,.6)}}
@@ -191,6 +193,15 @@ textarea.c{font-size:16px;font-weight:500;min-height:84px;resize:vertical}
 .pied a{color:inherit;text-decoration:none}
 
 /* Bouton qui suit (téléphone) */
+.cook{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--ink);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:none;box-shadow:0 -4px 16px rgba(14,23,38,.2)}
+.cook.on{display:block}
+.cook div{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.cook p{flex:1;margin:0;font-size:13px;line-height:1.35;color:rgba(255,255,255,.85)}
+.cook a{color:#fff}
+.cook button{flex:none;border:0;border-radius:100px;padding:9px 14px;font:700 13px 'DM Sans',sans-serif;background:#fff;color:var(--ink);cursor:pointer}
+.cook #cook-non{background:rgba(255,255,255,.14);color:#fff}
+body.a-cook{padding-bottom:64px}
+body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
 .suit{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 12px 30px -10px rgba(14,23,38,.5);transform:translateY(160%);transition:transform .25s}
 .suit.on{transform:none}
 
@@ -202,7 +213,10 @@ textarea.c{font-size:16px;font-weight:500;min-height:84px;resize:vertical}
   .prix,.demande{border-radius:24px;padding:40px 20px}
   .duo .photo{order:-1}
   section.in{padding-top:56px;padding-bottom:56px}
-  .hero .photo{aspect-ratio:2/1}
+  .hero .photo{aspect-ratio:5/2}
+  .hero{padding-top:4px;gap:20px}
+  .sur{margin-bottom:12px}
+  .chapo{margin:12px 0 20px}
 }
 @media(max-width:520px){.haut .appel span{display:none}}
 @media(max-width:700px){.choix3{grid-template-columns:1fr}.choix3 button{text-align:left}}
@@ -404,14 +418,14 @@ textarea.c{font-size:16px;font-weight:500;min-height:84px;resize:vertical}
       <div id="zoneMsg" role="alert"></div>
       <div class="suite">
         <button class="btn" type="button" id="envoyer">Être rappelé</button>
-        <p class="note">Rien à payer maintenant · 7j/7, 8h–20h</p>
+        <p class="note" id="noteRappel">Rien à payer maintenant · 7j/7, 8h–20h</p>
       </div>
     </div></section>
 
     <section class="etape fini" data-e="fini"><div class="cadre" style="flex:0">
       <div class="coche"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <h2 class="q" id="merci">C’est envoyé.</h2>
-      <p class="aide">On vous rappelle très vite pour fixer la livraison.</p>
+      <p class="aide" id="aideFini">On vous rappelle très vite pour fixer la livraison.</p>
       <div class="suite" style="margin-top:0">
         <a class="btn" id="wa" href="https://wa.me/33663798756" target="_blank" rel="noopener">Envoyer une photo sur WhatsApp</a>
         <p class="note">Une photo des dégâts = le bon matériel dès la livraison.</p>
@@ -424,6 +438,14 @@ textarea.c{font-size:16px;font-weight:500;min-height:84px;resize:vertical}
 </div>
 
 <a class="btn suit" id="suit" href="#demande">Réserver un assèchement</a>
+
+<div class="cook" id="cook" role="region" aria-label="Cookies">
+  <div>
+    <p>Cookies Google pour mesurer nos annonces. <a href="/confidentialite">Détails</a></p>
+    <button type="button" id="cook-non">Refuser</button>
+    <button type="button" id="cook-oui">Accepter</button>
+  </div>
+</div>
 
 <script>
 // Parcours de demande : 1 écran = 1 question. Réponses gardées pendant la
@@ -461,7 +483,7 @@ textarea.c{font-size:16px;font-weight:500;min-height:84px;resize:vertical}
     if (!recule && j !== i && ouvert) { history.pushState({ deshu: nom }, ''); pile++; }
   }
 
-  var fond = document.querySelectorAll('body > header, body > main, body > footer, #suit'), declencheur = null;
+  var fond = document.querySelectorAll('body > header, body > main, body > footer, #suit, #cook'), declencheur = null;
   function ouvrir(depart) {
     declencheur = document.activeElement;
     // La page derrière devient « inerte » : Tab reste dans la pop-up.
@@ -573,7 +595,7 @@ textarea.c{font-size:16px;font-weight:500;min-height:84px;resize:vertical}
     if (!d.cause) return montre('cause');
     var b = $('envoyer'); envoi = true; b.disabled = true; b.textContent = 'Envoi…';
     fetch('/api/deshumidificateur', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-      cause: d.cause, surface: d.surface, ville: $('ville').value, prenom: $('prenom').value, tel: $('tel').value,
+      source: source(), cause: d.cause, surface: d.surface, ville: $('ville').value, prenom: $('prenom').value, tel: $('tel').value,
       message: $('message').value, pro: $('pro').checked, site_web: $('site_web').value
     }) })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
@@ -583,7 +605,7 @@ textarea.c{font-size:16px;font-weight:500;min-height:84px;resize:vertical}
         var prenom = d.prenom; d = { prenom: prenom, tel: d.tel }; garde();
         $('wa').href = 'https://wa.me/33663798756?text=' + encodeURIComponent('Bonjour, c’est ' + $('prenom').value.trim() + ' (demande d’assèchement' + (d.ville ? ', ' + d.ville : '') + '). Voici une photo des dégâts :');
         montre('fini');
-        if (window.gtag) gtag('event', 'generate_lead', { form: 'deshumidificateur' });
+        window.compter && compter('demande');
       })
       .catch(function (err) {
         zone.innerHTML = '<p class="msg"></p>';
@@ -611,18 +633,68 @@ textarea.c{font-size:16px;font-weight:500;min-height:84px;resize:vertical}
   var suit = document.getElementById('suit'), dem = document.getElementById('demande');
   function maj() { suit.classList.toggle('on', window.scrollY > 500 && dem.getBoundingClientRect().top > window.innerHeight); }
   window.addEventListener('scroll', maj, { passive: true }); maj();
+  // La nuit (hors 8h–20h, heure de Paris), on le dit franchement.
+  var h = +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false });
+  if (h < 8 || h >= 20) {
+    $('noteRappel').textContent = 'Rien à payer maintenant · on vous rappelle dès 8h';
+    $('aideFini').textContent = 'On vous rappelle dès 8h pour fixer la livraison.';
+  }
   montre('cause', true);
 })();
 
-// Mesure Google : chargée seulement si le visiteur a déjà accepté les
-// cookies sur locair.fr (même clé que les autres pages, aucun bandeau ici).
+// D'où vient le visiteur (pub Google ou non) : gardé pendant la visite,
+// envoyé avec la demande, écrit dans l'e-mail reçu par Loc'Air.
+function source() {
+  var q = new URLSearchParams(location.search), v = {};
+  try { v = JSON.parse(sessionStorage.getItem('deshu_src') || '{}'); } catch (e) {}
+  if (q.get('gclid') || q.get('gbraid') || q.get('wbraid') || q.get('utm_source')) {
+    v = { gclid: q.get('gclid') || q.get('gbraid') || q.get('wbraid') || '', utm_source: q.get('utm_source') || '', utm_campaign: q.get('utm_campaign') || '', utm_term: q.get('utm_term') || '' };
+    try { sessionStorage.setItem('deshu_src', JSON.stringify(v)); } catch (e) {}
+  }
+  if (!v.gclid && !v.utm_source && document.referrer && !/locair\.fr/.test(document.referrer)) v.ref = document.referrer.slice(0, 120);
+  return v;
+}
+source();
+
+// Mesure Google Ads (même règle que la page Click & Collect) : rien avant
+// l'accord cookies (clé locair_cookie_consent, commune à tout le site).
+// Conversions : remplir les étiquettes données par Google Ads
+// (Outils → Conversions → la conversion → « Configurer la balise »).
+var CONVERSIONS = {
+  demande: '',   // ex. 'AW-18195242550/AbCdEf…' : demande de rappel envoyée
+  appel: ''      // ex. 'AW-18195242550/XyZ…'    : toucher « Appeler » ou WhatsApp
+};
 (function () {
-  try { if (localStorage.getItem('locair_cookie_consent') !== 'accepted') return; } catch (e) { return; }
-  var id = 'AW-18195242550', sc = document.createElement('script');
-  sc.async = true; sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + id; document.head.appendChild(sc);
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { window.dataLayer.push(arguments); };
-  gtag('js', new Date()); gtag('config', id);
+  var CLE = 'locair_cookie_consent', ID = 'AW-18195242550';
+  function charger() {
+    if (window._mesure) return; window._mesure = true;
+    var sc = document.createElement('script'); sc.async = true;
+    sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID; document.head.appendChild(sc);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    gtag('js', new Date()); gtag('config', ID);
+  }
+  var b = document.getElementById('cook'), choix = null;
+  try { choix = localStorage.getItem(CLE); } catch (e) {}
+  if (choix === 'accepted') charger();
+  else if (choix !== 'refused') { b.classList.add('on'); document.body.classList.add('a-cook'); }
+  function repondre(v) {
+    try { localStorage.setItem(CLE, v); } catch (e) {}
+    b.classList.remove('on'); document.body.classList.remove('a-cook');
+    if (v === 'accepted') charger();
+  }
+  document.getElementById('cook-oui').onclick = function () { repondre('accepted'); };
+  document.getElementById('cook-non').onclick = function () { repondre('refused'); };
+  window.compter = function (quoi) {
+    if (typeof window.gtag !== 'function') return;
+    gtag('event', quoi === 'demande' ? 'generate_lead' : 'contact', { methode: quoi });
+    if (CONVERSIONS[quoi]) gtag('event', 'conversion', { send_to: CONVERSIONS[quoi] });
+  };
+  // Un toucher sur « Appeler » ou WhatsApp = un contact.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="tel:"], a[href*="wa.me/"]');
+    if (a) compter('appel');
+  });
 })();
 </script>
 </body>

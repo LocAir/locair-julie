@@ -27,6 +27,12 @@ module.exports = async (req, res) => {
   const ville = clip(b.ville, 80) || '—';
   const message = clip(b.message, 1000);
   const pro = b.pro === true;
+  // D'où vient la demande : pub Google (gclid / utm) ou autre site.
+  const src = b.source && typeof b.source === 'object' ? b.source : {};
+  const pub = !!clip(src.gclid, 200) || /google|ads|cpc/i.test(clip(src.utm_source, 40));
+  const origine = pub
+    ? `Google Ads${clip(src.utm_campaign, 80) ? ` · ${clip(src.utm_campaign, 80)}` : ''}${clip(src.utm_term, 80) ? ` · mot-clé « ${clip(src.utm_term, 80)} »` : ''}`
+    : (clip(src.utm_source, 40) || (clip(src.ref, 120) ? `Lien depuis ${clip(src.ref, 120)}` : 'Site (direct ou Google naturel)'));
 
   const supabase = getSupabase();
   try {
@@ -38,18 +44,18 @@ module.exports = async (req, res) => {
   const telLien = `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a>`;
   const r = await sendBrevoEmail({
     to: process.env.CONTACT_EMAIL || 'contact@locair.fr',
-    subject: `Assèchement${pro ? ' · PRO' : ''} — ${prenom} · ${ville}`,
+    subject: `Assèchement${pro ? ' · PRO' : ''}${pub ? ' · PUB' : ''} — ${prenom} · ${ville}`,
     html: `<div style="font-family:Arial,sans-serif;color:#0E1726;max-width:560px">
 <h2 style="color:#1A5EDB;margin:0 0 8px">Demande d’assèchement${pro ? ' (professionnel)' : ''}</h2>
 <p style="margin:0 0 8px">À rappeler pour fixer la livraison.</p>
 <table style="font-size:15px;border-collapse:collapse;margin:12px 0">${
   ligne('Quoi', esc(cause)) + ligne('Surface', esc(surface)) + ligne('Ville', esc(ville))
   + ligne('Prénom', esc(prenom)) + ligne('Téléphone', telLien) + ligne('Pro', pro ? 'Oui (tarif pro)' : 'Non')
-  + ligne('Détail', esc(message || '—'))}</table>
+  + ligne('Détail', esc(message || '—')) + ligne('Source', esc(origine))}</table>
 <p style="color:#4B5873;font-size:13px">Reçu le ${new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })} · locair.fr/location-deshumidificateur</p></div>`,
     senderName: "Loc'Air Site",
   });
-  pushToAdmin(supabase, { title: `💧 Assèchement${pro ? ' PRO' : ''} — ${prenom}`, body: `${surface} · ${ville} · ${tel}`, tag: `deshu-${Date.now()}` }).catch(() => {});
+  pushToAdmin(supabase, { title: `💧 Assèchement${pro ? ' PRO' : ''}${pub ? ' (pub)' : ''} — ${prenom}`, body: `${surface} · ${ville} · ${tel}`, tag: `deshu-${Date.now()}` }).catch(() => {});
   if (!r.ok) return res.status(502).json({ ok: false, error: 'L’envoi n’a pas marché.' });
   try {
     await sendBrevoSms({ to: tel, content: "Loc'Air : demande d'assèchement reçue. On vous rappelle pour fixer la livraison. Urgent : 06 63 79 87 56" });
