@@ -325,6 +325,9 @@ Google : bandeau cookies sur la page (même clé que le site), rien avant
 `CONVERSIONS` (bas de la page) — `demande` (rappel envoyé) et `appel`
 (toucher Appeler / WhatsApp) ; vides = rien n'est compté comme conversion.
 La nuit (hors 8h–20h) la page dit « on vous rappelle dès 8h ».
+SMS de confirmation envoyé tout de suite (1 seul SMS, avec le prénom, « dès 8h »
+la nuit) ; la page dit « Un SMS de confirmation vient de partir » seulement s'il
+est vraiment parti. Plus de crédits Brevo → notification admin « SMS coupés ».
 
 ## Tarification dynamique (Click & Collect)
 
