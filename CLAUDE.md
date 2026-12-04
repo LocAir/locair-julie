@@ -316,6 +316,9 @@ rappelle et fixe la livraison. Prix (à changer dans la page) :
 Formulaire en pop-up (s'ouvre au toucher d'un bouton) : une question par
 écran — que s'est-il passé → surface → ville → prénom + téléphone. Réponses
 gardées si on ferme ; « retour » du téléphone = question d'avant.
+Après l'envoi : bouton « Envoyer une photo sur WhatsApp » (06 63 79 87 56,
+message pré-rempli avec le prénom) pour préparer le bon matériel. Mesure
+Google chargée seulement si les cookies ont déjà été acceptés sur le site.
 
 ## Tarification dynamique (Click & Collect)
 
