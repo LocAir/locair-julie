@@ -307,7 +307,7 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
 
 Validée par le propriétaire (maquette : https://claude.ai/artifact/HcGBzSuRptHi5FHE1Q6Ari).
 `index.html`, de haut en bas : en-tête (logo, LOCATION · NETTOYAGE ·
-INSTALLATION, téléphone) → bande sombre « Réservez en ligne » : Livraison
+INSTALLATION, bonhomme → `/client`, l'espace client) → bande sombre « Réservez en ligne » : Livraison
 (`/reserver`) ou Retrait en boutique (`/click-and-collect`) → grandes tuiles
 photo, un titre énorme et un seul bouton chacune : climatiseur mobile (dès
 12 €/jour), rafraîchisseur (pros, dès 1 jour), PortaSplit (99 €/mois) →
