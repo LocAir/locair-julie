@@ -328,6 +328,11 @@ La nuit (hors 8h–20h) la page dit « on vous rappelle dès 8h ».
 SMS de confirmation envoyé tout de suite (1 seul SMS, avec le prénom, « dès 8h »
 la nuit) ; la page dit « Un SMS de confirmation vient de partir » seulement s'il
 est vraiment parti. Plus de crédits Brevo → notification admin « SMS coupés ».
+UI (04/12/2026) : calculateur de prix dans le bloc prix (Pro / Grande capacité,
+1 à 60 jours, ventilateur ; « Réserver à ce prix » → le prix vu part avec la
+demande, ligne « Prix vu » de l'e-mail) ; « Ouvert maintenant » (8h–20h) ou
+« rappel dès 8h » en haut ; sur téléphone, barre du bas 📞 + Réserver (cachée
+sur le calculateur) ; blocs qui apparaissent au défilement.
 
 ## Tarification dynamique (Click & Collect)
 

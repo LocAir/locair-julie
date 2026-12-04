@@ -27,6 +27,7 @@ module.exports = async (req, res) => {
   const ville = clip(b.ville, 80) || '—';
   const message = clip(b.message, 1000);
   const pro = b.pro === true;
+  const estimation = clip(b.estimation, 120); // prix vu dans le calculateur de la page
   // D'où vient la demande : pub Google (gclid / utm) ou autre site.
   const src = b.source && typeof b.source === 'object' ? b.source : {};
   const pub = !!clip(src.gclid, 200) || /google|ads|cpc/i.test(clip(src.utm_source, 40));
@@ -51,7 +52,7 @@ module.exports = async (req, res) => {
 <table style="font-size:15px;border-collapse:collapse;margin:12px 0">${
   ligne('Quoi', esc(cause)) + ligne('Surface', esc(surface)) + ligne('Ville', esc(ville))
   + ligne('Prénom', esc(prenom)) + ligne('Téléphone', telLien) + ligne('Pro', pro ? 'Oui (tarif pro)' : 'Non')
-  + ligne('Détail', esc(message || '—')) + ligne('Source', esc(origine))}</table>
+  + (estimation ? ligne('Prix vu', esc(estimation)) : '') + ligne('Détail', esc(message || '—')) + ligne('Source', esc(origine))}</table>
 <p style="color:#4B5873;font-size:13px">Reçu le ${new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })} · locair.fr/location-deshumidificateur</p></div>`,
     senderName: "Loc'Air Site",
   });
