@@ -57,8 +57,19 @@ module.exports = async (req, res) => {
   });
   pushToAdmin(supabase, { title: `💧 Assèchement${pro ? ' PRO' : ''}${pub ? ' (pub)' : ''} — ${prenom}`, body: `${surface} · ${ville} · ${tel}`, tag: `deshu-${Date.now()}` }).catch(() => {});
   if (!r.ok) return res.status(502).json({ ok: false, error: 'L’envoi n’a pas marché.' });
+  // SMS de confirmation tout de suite (1 seul SMS : texte court, sans
+  // caractère qui le ferait couper en plusieurs morceaux payants).
+  const h = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false }));
+  const quand = h < 8 || h >= 20 ? 'dès 8h' : 'très vite';
+  const prenomSms = prenom.split(' ')[0].slice(0, 20);
+  let smsOk = false;
   try {
-    await sendBrevoSms({ to: tel, content: "Loc'Air : demande d'assèchement reçue. On vous rappelle pour fixer la livraison. Urgent : 06 63 79 87 56" });
+    const s = await sendBrevoSms({ to: tel, content: `Loc'Air : Bonjour ${prenomSms}, votre demande est bien prise en compte. On vous rappelle ${quand} pour fixer la livraison. Urgent : 06 63 79 87 56` });
+    smsOk = !!s.ok;
+    // Plus de crédits SMS chez Brevo : prévenir Loc'Air (tous les SMS du site sont coupés).
+    if (!s.ok && /not_enough_credits|402/.test(s.error || '')) {
+      pushToAdmin(supabase, { title: '⚠️ SMS coupés : plus de crédits Brevo', body: 'Aucun SMS ne part (clients, confirmations). Recharger : Brevo → SMS.', tag: 'brevo-sms-credits' }).catch(() => {});
+    }
   } catch (_e) { /* le SMS ne bloque jamais la demande */ }
-  return res.status(200).json({ ok: true });
+  return res.status(200).json({ ok: true, sms: smsOk });
 };

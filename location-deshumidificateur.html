@@ -602,6 +602,9 @@ body.a-cook .suit{bottom:calc(76px + env(safe-area-inset-bottom))}
       .then(function (j) {
         if (!j.ok) throw new Error(j.error || 'L’envoi n’a pas marché.');
         $('merci').textContent = 'C’est envoyé, ' + $('prenom').value.trim().split(' ')[0] + '.';
+        // Confirmation par SMS : on ne l'annonce que si elle est vraiment partie.
+        var aide = $('aideFini'); aide.textContent = aide.textContent.replace(/ Un SMS.*$/, '');
+        if (j.sms) aide.textContent += ' Un SMS de confirmation vient de partir au ' + $('tel').value + '.';
         var prenom = d.prenom; d = { prenom: prenom, tel: d.tel }; garde();
         $('wa').href = 'https://wa.me/33663798756?text=' + encodeURIComponent('Bonjour, c’est ' + $('prenom').value.trim() + ' (demande d’assèchement' + (d.ville ? ', ' + d.ville : '') + '). Voici une photo des dégâts :');
         montre('fini');
