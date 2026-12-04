@@ -318,7 +318,13 @@ Formulaire en pop-up (s'ouvre au toucher d'un bouton) : une question par
 gardées si on ferme ; « retour » du téléphone = question d'avant.
 Après l'envoi : bouton « Envoyer une photo sur WhatsApp » (06 63 79 87 56,
 message pré-rempli avec le prénom) pour préparer le bon matériel. Mesure
-Google chargée seulement si les cookies ont déjà été acceptés sur le site.
+Google : bandeau cookies sur la page (même clé que le site), rien avant
+« Accepter ». Pub Google (04/12/2026) : chaque demande note sa source
+(gclid / utm → « Source : Google Ads · campagne · mot-clé » dans l'e-mail,
+« PUB » dans l'objet). Conversions Google Ads : étiquettes à coller dans
+`CONVERSIONS` (bas de la page) — `demande` (rappel envoyé) et `appel`
+(toucher Appeler / WhatsApp) ; vides = rien n'est compté comme conversion.
+La nuit (hors 8h–20h) la page dit « on vous rappelle dès 8h ».
 
 ## Tarification dynamique (Click & Collect)
 
