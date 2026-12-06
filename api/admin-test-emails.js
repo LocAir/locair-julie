@@ -4,7 +4,7 @@ const { sendBrevoEmail } = require('./_lib/brevo');
 const { SCENARIOS, getSignature, withSignature } = require('./_lib/emailEngine');
 const {
   tplProlongConfirmation, tplContratFacture, tplFactureVente,
-  tplAmbassadeurCredentials, tplNouveauCodeAmbassadeur, tplNouveauCodeTransporteur,
+  tplAmbassadeurCredentials, tplNouveauCodeAmbassadeur, tplBienvenueTransporteur, tplNouveauCodeTransporteur,
 } = require('./_lib/emailTemplates');
 
 // Contexte fictif partagé par les 8 scénarios du moteur central — mêmes
@@ -71,6 +71,11 @@ const AD_HOC = {
     libelle: 'Code oublié — transporteur',
     subject: "Ton nouveau code Loc'Air",
     html: () => tplNouveauCodeTransporteur({ nom: 'Sophie', pin: '112233' }),
+  },
+  bienvenue_transporteur: {
+    libelle: 'Bienvenue — nouveau transporteur',
+    subject: "Bienvenue chez Loc'Air 👋",
+    html: () => tplBienvenueTransporteur({ nom: 'Sophie', pin: '112233' }),
   },
 };
 
