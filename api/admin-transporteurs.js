@@ -4,6 +4,9 @@ const { resolveAdminCity, listCities } = require('./_lib/city');
 const { checkAdminRole } = require('./_lib/auth');
 const { roleHasAccess } = require('./_lib/permissions');
 const { hashPin } = require('./_lib/pinHash');
+const { sendBrevoEmail } = require('./_lib/brevo');
+const { tplBienvenueTransporteur } = require('./_lib/emailTemplates');
+const { getSignature, withSignature } = require('./_lib/emailEngine');
 
 // Remplace entièrement les zones d'intervention et/ou les disponibilités
 // d'un transporteur (delete + insert) — plus simple et plus sûr qu'un diff
@@ -120,6 +123,24 @@ module.exports = async (req, res) => {
         if (!error) {
           await replaceVilles(supabase, created.id, villes);
           await replaceDisponibilites(supabase, created.id, body.disponibilites);
+          const email = (body.email || '').trim().toLowerCase();
+          if (email) {
+            // E-mail de bienvenue (06/12/2026) — une erreur d'envoi ne doit
+            // jamais faire échouer la création de la fiche : le code reste de
+            // toute façon affiché/transmis par l'admin.
+            try {
+              const sig  = await getSignature(supabase);
+              const html = withSignature(tplBienvenueTransporteur({ nom, pin: candidate }), sig);
+              const result = await sendBrevoEmail({ to: email, subject: "Bienvenue chez Loc'Air 👋", html, senderName: sig.nom_expediteur });
+              await supabase.from('email_log').insert({
+                reservation_id: null, scenario: 'email_bienvenue_transporteur', canal: 'email',
+                destinataire: email, modele: 'email_bienvenue_transporteur',
+                statut: result.ok ? 'envoye' : 'erreur',
+                erreur: result.ok ? null : String(result.error || '').slice(0, 500),
+                contenu: html,
+              });
+            } catch (e) { console.error('[Email bienvenue transporteur]', e); }
+          }
           return res.status(200).json({ ok: true, pin: candidate });
         }
         if (pin || error.code !== '23505') throw error; // pin fourni par l'admin ou autre erreur : ne pas boucler
