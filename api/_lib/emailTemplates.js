@@ -96,18 +96,22 @@ function tplConfirmation(ctx) {
   const l = ctx.lang || 'fr';
   const p = escHtml(ctx.prenom), ref = escHtml(ctx.ref);
   if (l === 'en') return wrap({
-    title: 'Booking confirmed!',
-    intro: `Thank you ${p}, your payment of ${escHtml(ctx.montantFmt)} has been received.`,
+    title: `Booked — delivery on ${escHtml(ctx.dateDebutFmt)}`,
+    intro: `${p} · ${escHtml(ctx.montantFmt)} paid`,
     bodyHtml: `
-      <div class="box"><span class="lbl">Your Booking</span><p class="ref">${ref}</p></div>
-      <p><strong>Name:</strong> ${p} ${escHtml(ctx.nom)}<br/>
-      <strong>Address:</strong> ${escHtml(ctx.adresse)}<br/>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:20px"><tr>
+        <td align="center" bgcolor="#EFF4FD" style="border-radius:16px;padding:20px 24px">
+          <p style="margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#1A5EDB">Amount paid</p>
+          <p style="margin:0;font-size:40px;font-weight:900;color:#0E1726;letter-spacing:-.03em">${escHtml(ctx.montantFmt)}</p>
+        </td>
+      </tr></table>
+      <div class="box"><span class="lbl">Booking ref</span><p class="ref">${ref}</p></div>
+      <p><strong>Address:</strong> ${escHtml(ctx.adresse)}<br/>
       <strong>Delivery:</strong> ${escHtml(ctx.dateDebutFmt)}${ctx.creneau ? ' · ' + escHtml(ctx.creneau) : ''}<br/>
       <strong>Collection:</strong> ${escHtml(ctx.dateRecupFmt)}<br/>
       <strong>Unit:</strong> ${escHtml(ctx.modeleClimatiseur)}<br/>
-      <strong>Installation:</strong> ${escHtml(installationLabel('en', ctx.installation))}<br/>
-      <strong>Amount:</strong> ${escHtml(ctx.montantFmt)}</p>
-      <p style="font-size:13px;color:#444">The technician will call you <strong>30 minutes before arriving</strong>.</p>`,
+      <strong>Installation:</strong> ${escHtml(installationLabel('en', ctx.installation))}</p>
+      <p style="font-size:13px;color:#444">The technician will call you <strong>30 minutes before arriving</strong>. Questions? <strong>06 63 79 87 56</strong></p>`,
     ctaHref: 'https://wa.me/33663798756', ctaLabel: 'A question? WhatsApp',
   });
   if (l === 'zh') return wrap({
@@ -141,18 +145,22 @@ function tplConfirmation(ctx) {
     ctaHref: 'https://wa.me/33663798756', ctaLabel: 'Вопрос? WhatsApp',
   });
   return wrap({
-    title: 'Réservation confirmée !',
-    intro: `Merci ${p}, votre paiement de ${escHtml(ctx.montantFmt)} a bien été reçu.`,
+    title: `C'est réservé — livraison le ${escHtml(ctx.dateDebutFmt)}`,
+    intro: `${p} · ${escHtml(ctx.montantFmt)} payés`,
     bodyHtml: `
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:20px"><tr>
+        <td align="center" bgcolor="#EFF4FD" style="border-radius:16px;padding:20px 24px">
+          <p style="margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#1A5EDB">Montant payé</p>
+          <p style="margin:0;font-size:40px;font-weight:900;color:#0E1726;letter-spacing:-.03em">${escHtml(ctx.montantFmt)}</p>
+        </td>
+      </tr></table>
       <div class="box"><span class="lbl">Votre dossier</span><p class="ref">${ref}</p></div>
-      <p><strong>Client :</strong> ${p} ${escHtml(ctx.nom)}<br/>
-      <strong>Adresse :</strong> ${escHtml(ctx.adresse)}<br/>
+      <p><strong>Adresse :</strong> ${escHtml(ctx.adresse)}<br/>
       <strong>Livraison :</strong> ${escHtml(ctx.dateDebutFmt)}${ctx.creneau ? ' · ' + escHtml(ctx.creneau) : ''}<br/>
       <strong>Récupération :</strong> ${escHtml(ctx.dateRecupFmt)}<br/>
       <strong>Climatiseur :</strong> ${escHtml(ctx.modeleClimatiseur)}<br/>
-      <strong>Installation :</strong> ${escHtml(installationLabel('fr', ctx.installation))}<br/>
-      <strong>Montant :</strong> ${escHtml(ctx.montantFmt)}</p>
-      <p style="font-size:13px;color:#444">Le technicien vous appellera <strong>30 min avant d'arriver</strong>.</p>`,
+      <strong>Installation :</strong> ${escHtml(installationLabel('fr', ctx.installation))}</p>
+      <p style="font-size:13px;color:#444">Le technicien vous appellera <strong>30 min avant d'arriver</strong>. Un souci ? <strong>06 63 79 87 56</strong></p>`,
     ctaHref: 'https://wa.me/33663798756', ctaLabel: 'Une question ? WhatsApp',
   });
 }
@@ -1197,11 +1205,10 @@ function tplCCRappelRetrait({ prenom, ref, lang, point, dateRetrait, itineraire,
         ${pt.horaires ? `<p style="margin:0">${T('Horaires', 'Opening hours', 'Horario')} : ${escHtml(pt.horaires)}</p>` : ''}
       </div>
       <p>${T('Au comptoir : scannez le QR code de la boutique, tapez votre <strong>numéro de commande</strong>, puis montrez l’écran vert et <strong>votre pièce d’identité</strong>.', 'At the counter: scan the shop’s QR code, enter your <strong>order number</strong>, then show the green screen and <strong>your ID</strong>.', 'En el mostrador: escanea el código QR de la tienda, escribe tu <strong>número de pedido</strong> y enseña la pantalla verde y <strong>tu documento de identidad</strong>.')}</p>
-      ${lienQr ? `<p style="font-size:13px"><a href="${lienQr}" style="color:#1A5EDB;font-weight:700">${T('Afficher mon QR code', 'Show my QR code', 'Ver mi código QR')}</a></p>` : ''}
-      ${itineraire ? `<p style="font-size:13px"><a href="${itineraire}" style="color:#1A5EDB;font-weight:700">${T('Voir l’itinéraire', 'Get directions', 'Ver el itinerario')}</a></p>` : ''}
-      <p style="font-size:13px;color:#666">${T('Pensez à venir en voiture pour repartir avec l’appareil.', 'Come by car to take the unit home.', 'Ven en coche para llevarte el aparato.')}</p>`,
-    ctaHref: LIEN_JULIE_CC,
-    ctaLabel: T('Une question ? Écrire à Julie', 'A question? Chat with Julie', '¿Una pregunta? Escribe a Julie'),
+      ${itineraire ? `<p style="font-size:13px"><a href="${itineraire}" style="color:#1A5EDB;font-weight:700">${T(‘Voir l’itinéraire’, ‘Get directions’, ‘Ver el itinerario’)}</a></p>` : ‘’}
+      <p style="font-size:13px;color:#666">${T(‘Pensez à venir en voiture pour repartir avec l’appareil. Une question ?’, ‘Come by car to take the unit home. Questions?’, ‘Ven en coche para llevarte el aparato. ¿Preguntas?’)} <a href="${LIEN_JULIE_CC}" style="color:#1A5EDB">${T(‘Écrire à Julie’, ‘Chat with Julie’, ‘Escribe a Julie’)}</a></p>`,
+    ctaHref: lienQr || LIEN_JULIE_CC,
+    ctaLabel: T(‘Ouvrir mon écran de retrait’, ‘Open my pick-up screen’, ‘Abrir mi pantalla de recogida’),
   });
 }
 
