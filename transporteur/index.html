@@ -731,6 +731,32 @@ button.tb-icon-btn:focus-visible,.topbar a:focus-visible{outline-color:#fff}
     </div>
   </div>
 
+  <!-- Écran 1bis : Kbis + attestation de vigilance — bloque l'accès au reste
+       de l'appli tant que les deux ne sont pas déposés (demandé par Aly,
+       06/12/2026 : document légal obligatoire pour travailler avec un
+       sous-traitant). Affiché après la connexion, avant l'Accueil. -->
+  <div id="documents-screen" class="hidden">
+    <div class="card">
+      <div class="eyebrow">Avant de commencer</div>
+      <h1>Deux documents à déposer</h1>
+      <p class="sub">Une photo ou un PDF suffit pour chacun.</p>
+      <div id="doc-row-kbis" style="display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--rule,#eee)">
+        <span id="doc-kbis-status" style="font-size:20px">○</span>
+        <span style="flex:1;font-weight:700">Extrait Kbis</span>
+        <input type="file" id="doc-input-kbis" accept="image/*,application/pdf" class="hidden"/>
+        <button class="btn btn-blue" id="doc-btn-kbis" onclick="document.getElementById('doc-input-kbis').click()">Choisir</button>
+      </div>
+      <div id="doc-row-attestation_vigilance" style="display:flex;align-items:center;gap:10px;padding:14px 0">
+        <span id="doc-attestation_vigilance-status" style="font-size:20px">○</span>
+        <span style="flex:1;font-weight:700">Attestation de vigilance</span>
+        <input type="file" id="doc-input-attestation_vigilance" accept="image/*,application/pdf" class="hidden"/>
+        <button class="btn btn-blue" id="doc-btn-attestation_vigilance" onclick="document.getElementById('doc-input-attestation_vigilance').click()">Choisir</button>
+      </div>
+      <div class="err" id="doc-err"></div>
+      <button class="btn btn-grey" style="margin-top:16px" onclick="logout()">Me déconnecter</button>
+    </div>
+  </div>
+
   <!-- Écran 2 : accueil / tableau de bord — point d'entrée après connexion -->
   <div id="dashboard-screen" class="hidden">
     <div class="tabbar">
@@ -920,7 +946,7 @@ let STATE = {
 };
 
 function show(id){
-  ['login-screen','dashboard-screen','checklist-screen','tournee-start-screen','missions-screen','activite-screen','calendrier-screen','detail-screen','chat-screen','map-screen'].forEach(s=>{
+  ['login-screen','documents-screen','dashboard-screen','checklist-screen','tournee-start-screen','missions-screen','activite-screen','calendrier-screen','detail-screen','chat-screen','map-screen'].forEach(s=>{
     const el = document.getElementById(s);
     const wasHidden = el.classList.contains('hidden');
     el.classList.toggle('hidden', s!==id);
@@ -1065,7 +1091,7 @@ function logout(){
   localStorage.removeItem('t_token');
   localStorage.removeItem('t_id');
   localStorage.removeItem('t_nom');
-  STATE = {token:'',transporteurId:null,transporteurNom:'',missions:[],en_pause:false,currentMission:null,pendingUpload:null,autoOpenChecked:false,
+  STATE = {token:'',transporteurId:null,transporteurNom:'',missions:[],en_pause:false,documentsOk:true,currentMission:null,pendingUpload:null,autoOpenChecked:false,
     tourneeOrder:[], tourneeTotal:0, tourneeMatrix:null, tourneeMissionIndex:[], tourneeCurrentIdx:null};
   stopPositionTracking();
   document.getElementById('topbar-greeting')?.classList.add('hidden');
@@ -1435,6 +1461,8 @@ async function fetchMissions(){
     }
     STATE.missions = d.missions || [];
     STATE.en_pause = d.en_pause || false;
+    STATE.documentsOk = d.documents_ok !== false;
+    STATE.transporteurDocuments = d.documents || STATE.transporteurDocuments || {};
     let cd = await cr.json().catch(()=>null);
     if(cr.ok && cd){
       STATE.checklist = cd;
@@ -2007,6 +2035,7 @@ async function loadDashboard(){
   document.getElementById('dashboard-content').innerHTML = '<p class="empty">Chargement…</p>';
   const ok = await fetchMissions();
   if(!ok){ document.getElementById('dashboard-content').innerHTML = '<p class="empty">Impossible de charger tes missions.</p><button class="btn btn-blue btn-block" style="margin-top:10px" onclick="loadDashboard()">↻ Réessayer</button>'; return; }
+  if(!STATE.documentsOk){ renderDocumentsScreen(); return; }
   if(maybeOpenFromNotificationLink()) return;
   maybeAutoOpenMission();
   // Si maybeAutoOpenMission() a basculé directement sur le détail d'une
@@ -2014,6 +2043,49 @@ async function loadDashboard(){
   // l'Accueil dans le dos de l'utilisateur.
   if(document.getElementById('dashboard-screen').classList.contains('hidden')) return;
   renderDashboard();
+}
+// Écran bloquant Kbis + attestation de vigilance (06/12/2026) — voir
+// loadDashboard() ci-dessus et transporteur-documents.js. Chaque bouton
+// envoie directement vers une URL signée (même mécanique que les preuves de
+// mission, putFileWithRetry plus bas) puis confirme le chemin côté serveur ;
+// dès que les deux sont reçus, l'accueil se charge normalement.
+function renderDocumentsScreen(){
+  show('documents-screen');
+  ['kbis','attestation_vigilance'].forEach(type => {
+    const done = Boolean(STATE.transporteurDocuments?.[type]);
+    const statusEl = document.getElementById(`doc-${type}-status`);
+    statusEl.textContent = done ? '✓' : '○';
+    statusEl.style.color = done ? 'var(--green,#1a7f37)' : '';
+    document.getElementById(`doc-btn-${type}`).textContent = done ? 'Remplacer' : 'Choisir';
+    const input = document.getElementById(`doc-input-${type}`);
+    input.onchange = () => { uploadDocumentTransporteur(type, input.files[0]); input.value=''; };
+  });
+}
+async function uploadDocumentTransporteur(type, file){
+  if(!file) return;
+  const errEl = document.getElementById('doc-err');
+  errEl.textContent = '';
+  const btn = document.getElementById(`doc-btn-${type}`);
+  btn.disabled = true; btn.textContent = 'Envoi…';
+  try{
+    const r1 = await fetch(API('transporteur-documents'), {method:'POST', headers:{'Content-Type':'application/json','x-transporteur-token':STATE.token}, body: JSON.stringify({action:'demander_upload', type, content_type:file.type})});
+    const d1 = await r1.json();
+    if(!r1.ok) throw new Error(d1.error||'Erreur');
+    const up = await putFileWithRetry(d1.signedUrl, file, file.type);
+    if(!up.ok) throw new Error(`Échec de l'envoi (${up.status})`);
+    const r2 = await fetch(API('transporteur-documents'), {method:'POST', headers:{'Content-Type':'application/json','x-transporteur-token':STATE.token}, body: JSON.stringify({action:'confirmer', type, path:d1.path})});
+    const d2 = await r2.json();
+    if(!r2.ok) throw new Error(d2.error||'Erreur');
+    STATE.transporteurDocuments = STATE.transporteurDocuments || {};
+    STATE.transporteurDocuments[type] = true;
+    document.getElementById(`doc-${type}-status`).textContent = '✓';
+    document.getElementById(`doc-${type}-status`).style.color = 'var(--green,#1a7f37)';
+    btn.textContent = 'Remplacer'; btn.disabled = false;
+    if(d2.documents_ok){ STATE.documentsOk = true; showTToast('Documents reçus, merci !'); loadDashboard(); }
+  }catch(e){
+    errEl.textContent = e.message || 'Envoi échoué, réessaie.';
+    btn.disabled = false; btn.textContent = 'Choisir';
+  }
 }
 const WEEK_DOW = ['DIM','LUN','MAR','MER','JEU','VEN','SAM'];
 const WEEK_MONTH_SHORT = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
@@ -2366,6 +2438,8 @@ async function silentRefreshMissions(){
     if(!r.ok) return;
     STATE.missions = d.missions || [];
     STATE.en_pause = d.en_pause || false;
+    STATE.documentsOk = d.documents_ok !== false;
+    STATE.transporteurDocuments = d.documents || STATE.transporteurDocuments || {};
     updatePositionTracking();
     updateMissionsBadge();
     if(!document.getElementById('missions-screen').classList.contains('hidden')){

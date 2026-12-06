@@ -4,6 +4,9 @@ const { resolveAdminCity, listCities } = require('./_lib/city');
 const { checkAdminRole } = require('./_lib/auth');
 const { roleHasAccess } = require('./_lib/permissions');
 const { hashPin } = require('./_lib/pinHash');
+const { sendBrevoEmail } = require('./_lib/brevo');
+const { tplBienvenueTransporteur } = require('./_lib/emailTemplates');
+const { getSignature, withSignature } = require('./_lib/emailEngine');
 
 // Remplace entièrement les zones d'intervention et/ou les disponibilités
 // d'un transporteur (delete + insert) — plus simple et plus sûr qu'un diff
@@ -120,6 +123,24 @@ module.exports = async (req, res) => {
         if (!error) {
           await replaceVilles(supabase, created.id, villes);
           await replaceDisponibilites(supabase, created.id, body.disponibilites);
+          const email = (body.email || '').trim().toLowerCase();
+          if (email) {
+            // E-mail de bienvenue (06/12/2026) — une erreur d'envoi ne doit
+            // jamais faire échouer la création de la fiche : le code reste de
+            // toute façon affiché/transmis par l'admin.
+            try {
+              const sig  = await getSignature(supabase);
+              const html = withSignature(tplBienvenueTransporteur({ nom, pin: candidate }), sig);
+              const result = await sendBrevoEmail({ to: email, subject: "Bienvenue chez Loc'Air 👋", html, senderName: sig.nom_expediteur });
+              await supabase.from('email_log').insert({
+                reservation_id: null, scenario: 'email_bienvenue_transporteur', canal: 'email',
+                destinataire: email, modele: 'email_bienvenue_transporteur',
+                statut: result.ok ? 'envoye' : 'erreur',
+                erreur: result.ok ? null : String(result.error || '').slice(0, 500),
+                contenu: html,
+              });
+            } catch (e) { console.error('[Email bienvenue transporteur]', e); }
+          }
           return res.status(200).json({ ok: true, pin: candidate });
         }
         if (pin || error.code !== '23505') throw error; // pin fourni par l'admin ou autre erreur : ne pas boucler
@@ -199,6 +220,22 @@ module.exports = async (req, res) => {
         throw error;
       }
       return res.status(200).json({ ok: true });
+    }
+
+    // Lien signé pour consulter le Kbis ou l'attestation de vigilance déposés
+    // par le transporteur (06/12/2026) — même mécanique que admin-documents.js
+    // pour les autres pièces jointes privées (bucket "missions", jamais de
+    // lien public, URL valable 1h).
+    if (action === 'document_url') {
+      const id = parseInt(body.id);
+      const column = { kbis: 'kbis_path', attestation_vigilance: 'attestation_vigilance_path' }[body.type];
+      if (!id || !column) return res.status(400).json({ error: 'Paramètres invalides' });
+      const { data: t } = await supabase.from('transporteurs').select(column).eq('id', id).in('city_id', cityIds).maybeSingle();
+      const path = t && t[column];
+      if (!path) return res.status(404).json({ error: 'Document non fourni' });
+      const { data, error } = await supabase.storage.from('missions').createSignedUrl(path, 3600);
+      if (error) throw error;
+      return res.status(200).json({ ok: true, url: data.signedUrl });
     }
 
     return res.status(400).json({ error: 'Action inconnue' });

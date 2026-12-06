@@ -96,6 +96,31 @@ seules (liens cliquables, aucune note interne), envoyée en PDF.
   nouvel écran se dessine d'abord avec ces pièces, se teste avec un vrai
   livreur ou commerçant, puis se code.
 
+## Onboarding transporteur (06/12/2026)
+
+Décidé le 06/12/2026 : l'entretien avec le candidat se passe **entre**
+l'envoi de la présentation et l'e-mail de bienvenue. Ordre complet :
+
+1. **Présentation envoyée au candidat** : diaporama « Livrer cet été avec
+   Loc'Air » — https://claude.ai/artifact/5pFzf4MKRhX55efgzC6phk (8 diapos :
+   mission → le site → l'application → missions et tarifs → rester
+   indépendant → être payé → démarrer). À tenir à jour comme la présentation
+   commerçants ci-dessus si le fonctionnement change.
+2. **Entretien** (téléphone ou en personne).
+3. **Si retenu** : Aly crée sa fiche dans l'admin (onglet Équipe) → e-mail de
+   bienvenue automatique (code personnel + lien de connexion + rappel des
+   2 documents à déposer) — `tplBienvenueTransporteur`,
+   `api/_lib/emailTemplates.js`.
+4. **Première connexion** (`locair.fr/transporteur`) : avant d'accéder à ses
+   missions, dépôt obligatoire du **Kbis** et de l'**attestation de
+   vigilance** (une photo ou un PDF) — `api/transporteur-documents.js`,
+   écran bloquant « documents-screen » dans `transporteur/index.html`.
+   Décidé le 06/12/2026 : s'applique à toute l'équipe, pas seulement aux
+   nouveaux transporteurs.
+5. **Guide d'une page**, disponible à tout moment :
+   `locair.fr/guide-transporteur` (lié aussi dans l'admin, onglet
+   Tutoriels).
+
 ## Déploiement
 
 Quand une pull request de correctifs/améliorations est prête sur la branche de

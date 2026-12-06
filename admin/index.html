@@ -8657,6 +8657,14 @@ function collectDispoForm(prefix){
   }
   return rows;
 }
+async function voirDocumentTransporteur(id, type){
+  try{
+    const r = await fetch(API('admin-transporteurs'), {method:'POST', headers:authHeaders(), body:JSON.stringify({action:'document_url', id, type})});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error||'Erreur');
+    window.open(d.url, '_blank', 'noopener');
+  }catch(e){ showToast(e.message, 'error'); }
+}
 function editFiche(id){
   const t = TRANSPORTEURS_CACHE.find(x => x.id === id);
   if(!t) return;
@@ -8792,6 +8800,10 @@ async function loadTransporteursEquipe(silent){
         </div>
         ${CITIES_CACHE.length>1?`<div class="row-meta">${IC_GLOBE} ${(t.villes&&t.villes.length) ? t.villes.map(id => escHtml((CITIES_CACHE.find(c=>c.id===id)||{}).name||'?')).join(', ') : 'Aucune zone'}</div>`:''}
         ${t.notes?`<div class="row-meta" style="font-style:italic">📝 ${escHtml(t.notes)}</div>`:''}
+        <div class="row-meta" style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="chip ${t.kbis_path?'actif':'inactif'}" ${t.kbis_path?`style="cursor:pointer" onclick="voirDocumentTransporteur(${t.id},'kbis')"`:''}>${IC_DOC} Kbis ${t.kbis_path?'✓':'manquant'}</span>
+          <span class="chip ${t.attestation_vigilance_path?'actif':'inactif'}" ${t.attestation_vigilance_path?`style="cursor:pointer" onclick="voirDocumentTransporteur(${t.id},'attestation_vigilance')"`:''}>${IC_DOC} Attestation de vigilance ${t.attestation_vigilance_path?'✓':'manquante'}</span>
+        </div>
         <div class="row-meta" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">
           ${[{key:'livraison',label:'Livraison',tarif:'30€'},{key:'livraison_technicien',label:'Livr.+install.',tarif:'40€'},{key:'recuperation',label:'Récupération',tarif:'30€'},{key:'changement',label:'Remplacement',tarif:'40€'}].filter(mt=>!(t.types_autorises&&t.types_autorises.length)||t.types_autorises.includes(mt.key)).map(mt=>`<span style="display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:700;background:var(--green-bg);color:var(--green)">${mt.label} · ${mt.tarif}</span>`).join('')}
         </div>
@@ -13385,6 +13397,7 @@ function renderTutoriels(){
     <div class="pr-outils" style="margin:0 0 16px">
       <a class="pr-outil" href="/guide-prospecteur" target="_blank" rel="noopener"><b>📘 Guide du prospecteur</b><span>Une visite en 5 étapes : QR code, 3/4/5 + OK, photo + GPS, signature — pour les jeunes recrutés</span></a>
       <a class="pr-outil" href="/prospection" target="_blank" rel="noopener"><b>📱 Appli Terrain</b><span>À ouvrir sur le téléphone du prospecteur (rôle « Prospecteur » dans Équipe)</span></a>
+      <a class="pr-outil" href="/guide-transporteur" target="_blank" rel="noopener"><b>🚐 Guide du transporteur</b><span>Code, missions, barème, facture — envoyé automatiquement à l'accueil d'un nouveau transporteur</span></a>
     </div>
     <p class="sub" style="margin:-4px 0 14px">Les vidéos ci-dessous s'affichent aux transporteurs dans leur appli, pour leur expliquer chaque étape (accès au box, installation, chargement...). Une seule bibliothèque, partagée par toutes les villes — pas besoin de les envoyer plusieurs fois.</p>
     <div class="stat-grid">

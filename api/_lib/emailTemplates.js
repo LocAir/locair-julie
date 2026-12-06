@@ -853,6 +853,26 @@ function tplNouveauCodeAmbassadeur({ nom, lien, pin }) {
   });
 }
 
+// Bienvenue — envoyée automatiquement à la création d'une fiche transporteur
+// (admin-transporteurs.js, action 'create', si un e-mail est renseigné).
+// Contient le code personnel + un lien vers le guide d'une page (sans chiffre
+// de barème en dur : il varie par ville, voir _lib/bareme.js — le guide
+// renvoie vers l'appli pour le montant exact).
+function tplBienvenueTransporteur({ nom, pin }) {
+  return wrap({
+    title: 'Bienvenue chez Loc’Air 👋',
+    intro: `Bonjour ${escHtml(nom)}, bienvenue dans l'équipe !`,
+    bodyHtml: `
+      <p>Voici votre code personnel pour vous connecter sur l'espace transporteur :</p>
+      <p style="font-size:28px;font-weight:800;letter-spacing:4px;text-align:center;color:#1A5EDB">${escHtml(pin)}</p>
+      <p>Connectez-vous sur <a href="https://www.locair.fr/transporteur" style="color:#1A5EDB">locair.fr/transporteur</a>, puis ajoutez la page à votre écran d'accueil : elle s'ouvre ensuite comme une application normale.</p>
+      <p><strong>Avant d'accéder à vos missions</strong>, l'application vous demandera de déposer deux documents (une photo ou un PDF suffit) : votre <strong>extrait Kbis</strong> et votre <strong>attestation de vigilance</strong> (URSSAF) — obligatoires pour travailler avec Loc'Air en tant que sous-traitant.</p>
+      <p>Vous êtes indépendant : vous acceptez les missions qui vous conviennent, à votre rythme, et votre facture se prépare toute seule chaque semaine.</p>
+      <p style="font-size:13px;color:#888">Tout le fonctionnement en une page : <a href="https://www.locair.fr/guide-transporteur" style="color:#1A5EDB">locair.fr/guide-transporteur</a>. Une question ? 06 63 79 87 56.</p>`,
+    ctaHref: 'https://www.locair.fr/transporteur', ctaLabel: 'Ouvrir mon espace transporteur',
+  });
+}
+
 // "Code oublié" transporteur (interne — FR uniquement)
 function tplNouveauCodeTransporteur({ nom, pin }) {
   return wrap({
@@ -1205,10 +1225,10 @@ function tplCCRappelRetrait({ prenom, ref, lang, point, dateRetrait, itineraire,
         ${pt.horaires ? `<p style="margin:0">${T('Horaires', 'Opening hours', 'Horario')} : ${escHtml(pt.horaires)}</p>` : ''}
       </div>
       <p>${T('Au comptoir : scannez le QR code de la boutique, tapez votre <strong>numéro de commande</strong>, puis montrez l’écran vert et <strong>votre pièce d’identité</strong>.', 'At the counter: scan the shop’s QR code, enter your <strong>order number</strong>, then show the green screen and <strong>your ID</strong>.', 'En el mostrador: escanea el código QR de la tienda, escribe tu <strong>número de pedido</strong> y enseña la pantalla verde y <strong>tu documento de identidad</strong>.')}</p>
-      ${itineraire ? `<p style="font-size:13px"><a href="${itineraire}" style="color:#1A5EDB;font-weight:700">${T(‘Voir l’itinéraire’, ‘Get directions’, ‘Ver el itinerario’)}</a></p>` : ‘’}
-      <p style="font-size:13px;color:#666">${T(‘Pensez à venir en voiture pour repartir avec l’appareil. Une question ?’, ‘Come by car to take the unit home. Questions?’, ‘Ven en coche para llevarte el aparato. ¿Preguntas?’)} <a href="${LIEN_JULIE_CC}" style="color:#1A5EDB">${T(‘Écrire à Julie’, ‘Chat with Julie’, ‘Escribe a Julie’)}</a></p>`,
+      ${itineraire ? `<p style="font-size:13px"><a href="${itineraire}" style="color:#1A5EDB;font-weight:700">${T('Voir l’itinéraire', 'Get directions', 'Ver el itinerario')}</a></p>` : ''}
+      <p style="font-size:13px;color:#666">${T('Pensez à venir en voiture pour repartir avec l’appareil. Une question ?', 'Come by car to take the unit home. Questions?', 'Ven en coche para llevarte el aparato. ¿Preguntas?')} <a href="${LIEN_JULIE_CC}" style="color:#1A5EDB">${T('Écrire à Julie', 'Chat with Julie', 'Escribe a Julie')}</a></p>`,
     ctaHref: lienQr || LIEN_JULIE_CC,
-    ctaLabel: T(‘Ouvrir mon écran de retrait’, ‘Open my pick-up screen’, ‘Abrir mi pantalla de recogida’),
+    ctaLabel: T('Ouvrir mon écran de retrait', 'Open my pick-up screen', 'Abrir mi pantalla de recogida'),
   });
 }
 
@@ -1241,7 +1261,7 @@ module.exports = {
   tplConfirmation, tplSuiviJ14, tplPreparationJ3, tplRappelJ1,
   tplPostInstallation, tplAvantFinLocation, tplRappelRecuperation, tplFinLocation,
   tplProlongConfirmation, tplContratFacture, tplContratFactureProlongation, tplFactureVente,
-  tplAmbassadeurCredentials, tplNouveauCodeAmbassadeur, tplNouveauCodeTransporteur,
+  tplAmbassadeurCredentials, tplNouveauCodeAmbassadeur, tplBienvenueTransporteur, tplNouveauCodeTransporteur,
   tplPrimeTransporteur, tplFactureTransporteurAdmin, tplRecapFactureHebdoAdmin,
   tplLienPaiement, tplRelanceDormant, tplOffrePrivilege,
   tplDocumentsClickCollect, tplCCRappelRetrait, tplCCRappelRetour,
