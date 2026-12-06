@@ -866,19 +866,37 @@ function tplBienvenueTransporteur({ nom, pin }) {
       <p style="margin:0 0 8px;color:#4B5873;font-size:14px;text-align:center;text-transform:uppercase;letter-spacing:1px">Votre code personnel</p>
       <p style="font-size:36px;font-weight:900;letter-spacing:6px;text-align:center;color:#0E1726;margin:0 0 32px">${escHtml(pin)}</p>
 
-      <p style="margin:0 0 24px">Connectez-vous sur <a href="https://www.locair.fr/transporteur" style="color:#1A5EDB;font-weight:600">locair.fr/transporteur</a>.<br>Ajoutez la page à votre écran d’accueil : elle s’ouvre comme une application.</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 8px">
+        <tr>
+          <td style="vertical-align:top;padding:0 14px 20px 0;width:32px">
+            <div style="width:32px;height:32px;border-radius:50%;background:#1A5EDB;color:#fff;font-weight:900;font-size:15px;line-height:32px;text-align:center">1</div>
+          </td>
+          <td style="vertical-align:top;padding:0 0 20px">
+            <p style="margin:4px 0 0;font-weight:700;color:#0E1726">Connectez-vous</p>
+            <p style="margin:4px 0 0;color:#4B5873;font-size:14px"><a href="https://www.locair.fr/transporteur" style="color:#1A5EDB;font-weight:600">locair.fr/transporteur</a> — puis ajoutez la page à votre écran d’accueil.</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="vertical-align:top;padding:0 14px 20px 0;width:32px">
+            <div style="width:32px;height:32px;border-radius:50%;background:#1A5EDB;color:#fff;font-weight:900;font-size:15px;line-height:32px;text-align:center">2</div>
+          </td>
+          <td style="vertical-align:top;padding:0 0 20px">
+            <p style="margin:4px 0 0;font-weight:700;color:#0E1726">Déposez 2 documents</p>
+            <p style="margin:4px 0 0;color:#4B5873;font-size:14px">Extrait Kbis &amp; attestation de vigilance (URSSAF).<br><span style="font-size:13px">Une photo ou un PDF suffit.</span></p>
+          </td>
+        </tr>
+        <tr>
+          <td style="vertical-align:top;padding:0 14px 0 0;width:32px">
+            <div style="width:32px;height:32px;border-radius:50%;background:#1A5EDB;color:#fff;font-weight:900;font-size:15px;line-height:32px;text-align:center">3</div>
+          </td>
+          <td style="vertical-align:top;padding:0">
+            <p style="margin:4px 0 0;font-weight:700;color:#0E1726">Choisissez vos missions</p>
+            <p style="margin:4px 0 0;color:#4B5873;font-size:14px">À votre rythme. Votre facture se génère toute seule chaque semaine.</p>
+          </td>
+        </tr>
+      </table>
 
-      <div style="background:#EFF4FD;border-radius:12px;padding:20px 24px;margin:0 0 24px">
-        <p style="margin:0 0 10px;font-weight:700;color:#0E1726">Avant votre première mission</p>
-        <p style="margin:0;color:#4B5873">L’application vous demandera deux documents :<br>
-        • Extrait Kbis<br>
-        • Attestation de vigilance (URSSAF)<br>
-        <span style="font-size:13px">Une photo ou un PDF suffit.</span></p>
-      </div>
-
-      <p style="margin:0 0 24px;color:#4B5873;font-size:14px">Vous choisissez vos missions, à votre rythme. Votre facture se génère toute seule chaque semaine.</p>
-
-      <p style="margin:0;font-size:13px;color:#4B5873">Le fonctionnement en une page : <a href="https://www.locair.fr/guide-transporteur" style="color:#1A5EDB">locair.fr/guide-transporteur</a><br>Une question ? <strong style="color:#0E1726">06 63 79 87 56</strong></p>`,
+      <p style="margin:28px 0 0;font-size:13px;color:#4B5873;border-top:1px solid #E3E9F4;padding-top:20px">Le fonctionnement en une page : <a href="https://www.locair.fr/guide-transporteur" style="color:#1A5EDB">locair.fr/guide-transporteur</a><br>Une question ? <strong style="color:#0E1726">06 63 79 87 56</strong></p>`,
     ctaHref: ‘https://www.locair.fr/transporteur’, ctaLabel: ‘Ouvrir mon espace’,
   });
 }
