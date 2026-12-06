@@ -222,6 +222,22 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
 
+    // Lien signé pour consulter le Kbis ou l'attestation de vigilance déposés
+    // par le transporteur (06/12/2026) — même mécanique que admin-documents.js
+    // pour les autres pièces jointes privées (bucket "missions", jamais de
+    // lien public, URL valable 1h).
+    if (action === 'document_url') {
+      const id = parseInt(body.id);
+      const column = { kbis: 'kbis_path', attestation_vigilance: 'attestation_vigilance_path' }[body.type];
+      if (!id || !column) return res.status(400).json({ error: 'Paramètres invalides' });
+      const { data: t } = await supabase.from('transporteurs').select(column).eq('id', id).in('city_id', cityIds).maybeSingle();
+      const path = t && t[column];
+      if (!path) return res.status(404).json({ error: 'Document non fourni' });
+      const { data, error } = await supabase.storage.from('missions').createSignedUrl(path, 3600);
+      if (error) throw error;
+      return res.status(200).json({ ok: true, url: data.signedUrl });
+    }
+
     return res.status(400).json({ error: 'Action inconnue' });
   } catch (err) {
     console.error('[Admin transporteurs]', err.message);

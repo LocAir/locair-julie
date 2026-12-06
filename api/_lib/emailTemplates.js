@@ -866,6 +866,7 @@ function tplBienvenueTransporteur({ nom, pin }) {
       <p>Voici votre code personnel pour vous connecter sur l'espace transporteur :</p>
       <p style="font-size:28px;font-weight:800;letter-spacing:4px;text-align:center;color:#1A5EDB">${escHtml(pin)}</p>
       <p>Connectez-vous sur <a href="https://www.locair.fr/transporteur" style="color:#1A5EDB">locair.fr/transporteur</a>, puis ajoutez la page à votre écran d'accueil : elle s'ouvre ensuite comme une application normale.</p>
+      <p><strong>Avant d'accéder à vos missions</strong>, l'application vous demandera de déposer deux documents (une photo ou un PDF suffit) : votre <strong>extrait Kbis</strong> et votre <strong>attestation de vigilance</strong> (URSSAF) — obligatoires pour travailler avec Loc'Air en tant que sous-traitant.</p>
       <p>Vous êtes indépendant : vous acceptez les missions qui vous conviennent, à votre rythme, et votre facture se prépare toute seule chaque semaine.</p>
       <p style="font-size:13px;color:#888">Tout le fonctionnement en une page : <a href="https://www.locair.fr/guide-transporteur" style="color:#1A5EDB">locair.fr/guide-transporteur</a>. Une question ? 06 63 79 87 56.</p>`,
     ctaHref: 'https://www.locair.fr/transporteur', ctaLabel: 'Ouvrir mon espace transporteur',

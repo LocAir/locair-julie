@@ -1163,3 +1163,10 @@ create table if not exists outlook_connexion (
   derniere_erreur  text
 );
 alter table outlook_connexion enable row level security;
+
+-- Kbis + attestation de vigilance (06/12/2026) : déposés par le transporteur
+-- à sa première connexion (chemins vers le bucket privé storage "missions",
+-- dossier transporteur-docs/<id>/…).
+alter table transporteurs add column if not exists kbis_path text;
+alter table transporteurs add column if not exists attestation_vigilance_path text;
+alter table transporteurs add column if not exists documents_fournis_at timestamptz;
