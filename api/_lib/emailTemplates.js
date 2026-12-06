@@ -882,7 +882,7 @@ function tplBienvenueTransporteur({ nom, pin }) {
           </td>
           <td style="vertical-align:top;padding:0 0 20px">
             <p style="margin:4px 0 0;font-weight:700;color:#0E1726">Déposez 2 documents</p>
-            <p style="margin:4px 0 0;color:#4B5873;font-size:14px">Extrait Kbis &amp; attestation de vigilance (URSSAF).<br><span style="font-size:13px">Une photo ou un PDF suffit.</span></p>
+            <p style="margin:4px 0 0;color:#4B5873;font-size:14px">Extrait Kbis &amp; attestation de vigilance (URSSAF).</p>
           </td>
         </tr>
         <tr>
