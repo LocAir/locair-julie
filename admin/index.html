@@ -2055,6 +2055,7 @@ const IC_SHIELD  = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" 
 const IC_HANDSHAKE = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
 const IC_HOME    = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;opacity:.85"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9.5a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V10"/></svg>';
 const IC_STAR    = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+const IC_COPY    = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 const IC_CARD    = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>';
 const IC_FLASK   = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0"><path d="M9 2v6.5L4 18a2 2 0 0 0 1.8 3h12.4a2 2 0 0 0 1.8-3l-5-9.5V2"/><line x1="8" y1="2" x2="16" y2="2"/><line x1="7" y1="14" x2="17" y2="14"/></svg>';
 const IC_GLOBE   = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;opacity:.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20Z"/></svg>';
@@ -2355,7 +2356,7 @@ function missionMoreActionsHtml(m, d, compact){
   return `<details class="more-actions${compact?' compact':''}"${compact?'':' style="margin-left:auto"'}>
           <summary title="Plus d'actions">⋯</summary>
           <div class="more-actions-menu">
-            ${!d.reassignLocked?`<button onclick="openEditMissionModal(${m.id})">✏️ Modifier</button>`:''}
+            ${!d.reassignLocked?`<button onclick="openEditMissionModal(${m.id})">${IC_EDIT} Modifier</button>`:''}
             ${(!d.isAutre && !d.reassignLocked)?`<button onclick="openChangeAppareilModal(${m.id})">🔄 Changer le climatiseur</button>`:''}
             ${(!d.isAutre && !d.reassignLocked)?`<button onclick="fixerTarifTransporteur(${m.id},${m.montant_du_cents||0})">💰 Fixer le tarif transporteur</button>`:''}
             ${(!d.isAutre && m.type==='recuperation' && d.res.tel)?`<button onclick="envoyerRappelRecuperation(${d.res.id},${escAttr(JSON.stringify(m.creneau||''))},${escAttr(JSON.stringify(m.date_prevue||''))},this)">📱 Envoyer le rappel de récupération</button>`:''}
@@ -2364,7 +2365,7 @@ function missionMoreActionsHtml(m, d, compact){
             ${['acceptee','en_route','arrivee','probleme'].includes(m.statut)?`<button onclick="remettreAFaire(${m.id})">↩️ Remettre en attente d'acceptation</button>`:''}
             ${!d.reassignLocked?`<button onclick="openForceCompleteModal(${m.id})">✅ Forcer terminé</button>`:''}
             ${d.mediaBtns.join('')}
-            <button class="danger" onclick="maskLivraison(${m.id})">🗑️ Supprimer de l'écran</button>
+            <button class="danger" onclick="maskLivraison(${m.id})">${IC_TRASH} Supprimer de l'écran</button>
           </div>
         </details>`;
 }
@@ -2467,6 +2468,9 @@ const _TAB_LOADERS = {
 };
 function switchAdminTab(tab){
   CURRENT_TAB = tab;
+  // Affiche/masque la bannière d'alertes persistante selon qu'on quitte ou
+  // qu'on arrive sur l'accueil — voir le commentaire dans renderAlertsBanner.
+  renderAlertsBanner(LAST_ALERTS_DATA || {});
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
   // Barre du bas (mobile) : 4 destinations directes + "Plus" (sans data-tab)
   // qui reste allumé pour tout le reste — jamais les deux à vide en même
@@ -2759,6 +2763,12 @@ function renderAlertsBanner(d){
   LAST_ALERTS_DATA = d;
   const zone = document.getElementById('alerts-banner-zone');
   if(!zone) return;
+  // Sur l'accueil (mode simple comme mode complet), ces mêmes alertes sont
+  // déjà reprises dans les cartes de la page — avec plus de détail et un
+  // bouton d'action — juste en dessous. Les répéter ici, en double, juste
+  // au-dessus, n'ajoutait rien (demande d'Aly : enlever l'info inutile).
+  // Repris sur tous les autres onglets, où c'est le seul repère.
+  if(CURRENT_TAB === 'accueil'){ zone.innerHTML = ''; return; }
   // Deux paliers seulement, alignés sur le code couleur déjà utilisé ailleurs
   // dans l'admin (chip.probleme/annulee = rouge, chip.en_attente/demande =
   // ambre) plutôt que 4 couleurs inventées à la volée — et triés du plus
@@ -2941,6 +2951,10 @@ function cockpitHtml(d, al, pr){
   const cel = pr && pr.cellules && pr.cellules[0] ? pr.cellules[0] : null;
   const rem = pr && (pr.remplissage||[]).length ? Math.round(pr.remplissage.reduce((s, v) => s + v.pct * v.points, 0) / pr.remplissage.reduce((s, v) => s + v.points, 0)) : null;
   const phase = pr && typeof prPhase === 'function' ? prPhase(pr.date, pr.cellule || cel) : '';
+  // « / 10 » n'est qu'un objectif écrit en dur pour la Cellule 1 (8 à 10 points,
+  // playbook), pas une vraie donnée — n'a plus de sens dès qu'une 2e cellule
+  // existe (voir CELLULES, _lib/pointsRetrait.js) : il disparaît plutôt que
+  // d'afficher un total faux.
   return `
   <div class="ck">
     <div class="ck-tete"><div><h2>Bonjour${prenom ? ' ' + escHtml(prenom) : ''} 👋</h2>
@@ -2966,7 +2980,7 @@ function cockpitHtml(d, al, pr){
       <div class="ck-kpi"><b>${eurosMilliers(d.ca_euros)}</b><span>Chiffre · ${({jour:'aujourd’hui','7j':'7 jours','30j':'30 jours',mois:'ce mois'})[CURRENT_DASHBOARD_PERIODE]||'période'}</span></div>
       <div class="ck-kpi"><b>${(d.unites_occupees||0) + (r ? r.dehors||0 : 0)}</b><span>Climatiseurs chez des clients</span></div>
       <div class="ck-kpi"><b>${rem == null ? Math.round((d.taux_occupation||0)*100) : rem} %</b><span>${rem == null ? 'Occupation de la flotte' : 'Remplissage Click & Collect · 7 jours'}</span></div>
-      <div class="ck-kpi"><b>${r ? r.ouverts : '—'}${cel ? ' / 10' : ''}</b><span>Points de retrait ouverts</span></div>
+      <div class="ck-kpi"><b>${r ? r.ouverts : '—'}${(pr && pr.cellules && pr.cellules.length === 1) ? ' / 10' : ''}</b><span>Points de retrait ouverts</span></div>
     </div>
     ${cel ? `<div class="ck-reseau" onclick="switchAdminTab('pointsretrait')">
       <div class="ck-r1"><p class="ck-titre" style="margin:0">Le réseau · ${escHtml(cel.nom.replace(/^Cellule 1 · /, ''))}</p><b>${cel.en_points} / ${cel.flotte}</b></div>
@@ -3065,7 +3079,12 @@ function missionsSimpleHtml(liste){
   const dem = new Date(Date.parse(auj + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
   const actives = (liste||[]).filter(m => !m.masquee && ['a_faire','acceptee','en_route','arrivee','probleme'].includes(m.statut));
   MC.m_auj = actives.filter(m => m.date_prevue === auj);
-  MC.m_retard = actives.filter(m => m.date_prevue < auj);
+  // Mêmes statuts que le filtre "En retard" du mode complet et que l'alerte
+  // du bandeau (api/admin-alerts.js) : une mission déjà en route/sur place
+  // n'est pas "en retard", elle est en cours — sinon ce chiffre changeait
+  // selon qu'on regarde le mode simple ou le mode complet, pour les mêmes
+  // missions.
+  MC.m_retard = actives.filter(m => ['a_faire','acceptee'].includes(m.statut) && m.date_prevue < auj);
   MC.m_sans = actives.filter(m => m.date_prevue >= auj && !m.transporteur);
   MC.m_demain = actives.filter(m => m.date_prevue === dem);
   Object.assign(MC_TITRES, {m_auj:['Aujourd’hui', '#1A5EDB'], m_retard:['En retard', '#D92D20'], m_sans:['Sans livreur', '#0E1726'], m_demain:['Demain', '#12B76A']});
@@ -3405,7 +3424,7 @@ function boardHtml(livraisons){
       <h2>📋 Aujourd'hui</h2>
       ${installs.length?`<div class="row-meta" style="font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.05em;margin-bottom:4px">🏠 Installations (${installs.length})</div>${boardSectionHtml(installs)}`:''}
       ${pickups.length?`<div class="row-meta" style="font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.05em;margin:${installs.length?'16px':'0'} 0 4px">🔄 Récupérations (${pickups.length})</div>${boardSectionHtml(pickups)}`:''}
-      ${changements.length?`<div class="row-meta" style="font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.05em;margin:${(installs.length||pickups.length)?'16px':'0'} 0 4px">🔁 Remplacements (${changements.length})</div>${boardSectionHtml(changements)}`:''}
+      ${changements.length?`<div class="row-meta" style="font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.05em;margin:${(installs.length||pickups.length)?'16px':'0'} 0 4px">${IC_CYCLE} Remplacements (${changements.length})</div>${boardSectionHtml(changements)}`:''}
       ${autres.length?`<div class="row-meta" style="font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.05em;margin:${(installs.length||pickups.length||changements.length)?'16px':'0'} 0 4px">🧳 Missions libres (${autres.length})</div>${boardSectionHtml(autres)}`:''}
     </div>`;
 }
@@ -3638,7 +3657,7 @@ function rembourserOffrePrivilege(id, numero, prixCents){
   overlay.id = 'modal-overlay-el';
   overlay.innerHTML = `
     <div class="modal-box" style="max-width:400px">
-      <h2 style="margin-bottom:6px">💳 Rembourser l'achat</h2>
+      <h2 style="margin-bottom:6px">${IC_CARD} Rembourser l'achat</h2>
       <p class="sub" style="margin-bottom:16px">Climatiseur n°${numero} — l'argent repart vraiment vers le client via Stripe. Une fois confirmé, l'appareil redevient disponible dans le parc.</p>
       <label for="remb-op-montant">Montant à rembourser (€)</label>
       <input type="text" inputmode="decimal" id="remb-op-montant" value="${(prixCents/100).toFixed(2)}"/>
@@ -3766,10 +3785,10 @@ function renderScannerModal(){
   const tabs = document.getElementById('scan-mode-tabs');
   if(!tabs) return; // modale déjà fermée
   const modes = [
-    {key:'recherche', label:'🔍 Rechercher'},
-    {key:'mouvement', label:'📦 Entrée/Sortie'},
-    {key:'statut', label:'🔄 Statut'},
-    {key:'inventaire', label:'📋 Inventaire'},
+    {key:'recherche', label:`${IC_SEARCH} Rechercher`},
+    {key:'mouvement', label:`${IC_BOX} Entrée/Sortie`},
+    {key:'statut', label:`${IC_CYCLE} Statut`},
+    {key:'inventaire', label:`${IC_LIST} Inventaire`},
   ];
   tabs.innerHTML = modes.map(m => `<button class="${SCAN_MODE===m.key?'on':''}" onclick="setScanMode('${m.key}')">${m.label}</button>`).join('');
   const body = document.getElementById('scan-body');
@@ -4111,7 +4130,7 @@ async function loadStock(silent){
                   <button onclick="editAppareilReference(${a.id}, '${escHtml((a.reference||'').replace(/'/g,"\\'"))}')">${a.reference?'Modifier':'Ajouter'} la référence</button>
                   <button onclick="editAppareilNote(${a.id}, '${escHtml((a.notes||'').replace(/'/g,"\\'"))}')">${a.notes?'Modifier':'Ajouter'} une note</button>
                   <button onclick="voirFicheAppareil(${a.id}, ${a.numero})">📋 Fiche complète</button>
-                  <button class="danger" onclick="deleteAppareil(${a.id}, ${a.numero})">🗑️ Supprimer</button>
+                  <button class="danger" onclick="deleteAppareil(${a.id}, ${a.numero})">${IC_TRASH} Supprimer</button>
                 </div>
               </details>
             </div>
@@ -4911,15 +4930,15 @@ function reservationMoreActionsHtml(res, compact){
   return `<details class="more-actions${compact?' compact':''}"${compact?'':' style="margin-left:auto"'}>
           <summary title="Plus d'actions">⋯</summary>
           <div class="more-actions-menu">
-            <button onclick="openEditReservationModal(${res.id})">✏️ Modifier</button>
-            <button onclick="duplicateReservation(${res.id})">🆕 Réservation similaire (même client)</button>
-            ${res.statut==='en_attente' && res.source==='manuel' && (res.email || res.tel) ? `<button onclick="renvoyerLienPaiement(${res.id}, ${res.tel?'true':'false'})">🔁 Renvoyer le lien de paiement</button>` : ''}
-            ${res.appareils_en_attente_validation?`<button onclick="validerAppareilsReservation(${res.id})">🔍 Valider l'appareil attribué</button>`:''}
-            ${res.statut==='confirmee'?`<button onclick="reaffecterAppareilReservation(${res.id})">🔄 Réaffecter l'appareil</button>`:''}
-            ${res.statut==='confirmee'?`<button onclick="proposerOffrePrivilegeManuelle(${res.id})">⭐ Proposer l'Offre Privilège</button>`:''}
-            ${res.statut!=='remboursee' && res.statut!=='en_attente' && res.stripe_payment_intent_id ? `<button onclick="rembourserReservation(${res.id})">💳 Rembourser</button>` : ''}
+            <button onclick="openEditReservationModal(${res.id})">${IC_EDIT} Modifier</button>
+            <button onclick="duplicateReservation(${res.id})">${IC_COPY} Réservation similaire (même client)</button>
+            ${res.statut==='en_attente' && res.source==='manuel' && (res.email || res.tel) ? `<button onclick="renvoyerLienPaiement(${res.id}, ${res.tel?'true':'false'})">${IC_CYCLE} Renvoyer le lien de paiement</button>` : ''}
+            ${res.appareils_en_attente_validation?`<button onclick="validerAppareilsReservation(${res.id})">${IC_SEARCH} Valider l'appareil attribué</button>`:''}
+            ${res.statut==='confirmee'?`<button onclick="reaffecterAppareilReservation(${res.id})">${IC_SWAP} Réaffecter l'appareil</button>`:''}
+            ${res.statut==='confirmee'?`<button onclick="proposerOffrePrivilegeManuelle(${res.id})">${IC_STAR} Proposer l'Offre Privilège</button>`:''}
+            ${res.statut!=='remboursee' && res.statut!=='en_attente' && res.stripe_payment_intent_id ? `<button onclick="rembourserReservation(${res.id})">${IC_CARD} Rembourser</button>` : ''}
             ${res.statut!=='annulee'?`<button class="danger" onclick="cancelReservation(${res.id})">Annuler la réservation</button>`:''}
-            <button class="danger" onclick="deleteReservation(${res.id}, '${res.statut}')">🗑️ Supprimer de l'écran</button>
+            <button class="danger" onclick="deleteReservation(${res.id}, '${res.statut}')">${IC_TRASH} Supprimer de l'écran</button>
           </div>
         </details>`;
 }
@@ -4984,7 +5003,7 @@ function reservationRowHtml(res, readOnly){
       ${res.date_recuperation_souhaitee?`<div class="resa-sub" style="color:var(--grey);margin-top:2px">${IC_CYCLE} Récup. souhaitée le ${frDate(res.date_recuperation_souhaitee)}${res.creneau_recuperation?' · '+escHtml(res.creneau_recuperation):''}</div>`:''}
       <div class="resa-bottom">
         <span class="resa-price">${euros(res.prix_total_cents)}${res.express?` <span style="background:var(--amber-bg);color:var(--amber);font-size:11px;font-weight:700;padding:1px 7px;border-radius:100px;border:1px solid rgba(180,83,9,.4);vertical-align:middle;margin-left:4px">${IC_ZAP} Express</span>`:''}</span>
-        <span class="resa-sub">${res.quantite} climatiseur${res.quantite>1?'s':''}${isInternalRef(res.ref)?'':' · '+refCopyHtml(res.ref)}${res.creneau?' · Créneau : '+escHtml(res.creneau):''}</span>
+        <span class="resa-sub">${res.quantite||1} climatiseur${(res.quantite||1)>1?'s':''}${isInternalRef(res.ref)?'':' · '+refCopyHtml(res.ref)}${res.creneau?' · Créneau : '+escHtml(res.creneau):''}</span>
       </div>
       ${(res.forfait_id||res.parrain_code||res.partenaire)?`<div class="resa-badges-row">${resaForfaitBadgeHtml(res)}${resaPromoBadgeHtml(res)}${resaPartenaireBadgeHtml(res)}</div>`:''}
       ${res.statut==='confirmee' ? agentLineHtml(res.id) : ''}
@@ -5013,7 +5032,7 @@ function openEditReservationModal(id){
   overlay.id = 'modal-overlay-el';
   overlay.innerHTML = `
     <div class="modal-box" style="max-width:420px;max-height:85vh;overflow-y:auto">
-      <h2 style="margin-bottom:14px">✏️ Modifier la réservation</h2>
+      <h2 style="margin-bottom:14px">${IC_EDIT} Modifier la réservation</h2>
       <label for="er-prenom">Prénom</label>
       <input type="text" id="er-prenom" value="${escHtml(r.prenom||'')}"/>
       <label for="er-nom" style="margin-top:8px">Nom</label>
@@ -5704,7 +5723,7 @@ function reservationCreerHtml(){
         <input type="text" id="nr-client-search" placeholder="Nom ou téléphone…" autocomplete="off" oninput="nrSearchClient(this.value)" onfocus="nrSearchClient(this.value)"/>
         <div id="nr-client-results" class="a-search-results hidden"></div>
       </div>
-      ${d ? `<div style="background:var(--blue-lt);border-radius:12px;padding:12px 14px;margin:12px 0 16px;font-size:13px;line-height:1.5"><strong>🔁 Infos reprises de ${escHtml(d.ref||'')}</strong> (${escHtml(d.prenom||'')} ${escHtml(d.nom||'')})<br>Dates, quantité, prix et CGV sont à ressaisir — <strong>vérifie que l'adresse et le logement sont toujours d'actualité.</strong></div>` : '<div style="margin-bottom:16px"></div>'}
+      ${d ? `<div style="background:var(--blue-lt);border-radius:12px;padding:12px 14px;margin:12px 0 16px;font-size:13px;line-height:1.5"><strong>${IC_CYCLE} Infos reprises de ${escHtml(d.ref||'')}</strong> (${escHtml(d.prenom||'')} ${escHtml(d.nom||'')})<br>Dates, quantité, prix et CGV sont à ressaisir — <strong>vérifie que l'adresse et le logement sont toujours d'actualité.</strong></div>` : '<div style="margin-bottom:16px"></div>'}
 
       <div class="section-title">${IC_EURO} Devis rapide</div>
       <div class="devis-box">
@@ -6763,7 +6782,7 @@ function rembourserReservation(id){
   overlay.id = 'modal-overlay-el';
   overlay.innerHTML = `
     <div class="modal-box" style="max-width:400px">
-      <h2 style="margin-bottom:6px">💳 Rembourser</h2>
+      <h2 style="margin-bottom:6px">${IC_CARD} Rembourser</h2>
       <p class="sub" style="margin-bottom:16px">L'argent repart vraiment vers le client via Stripe — vérifie le montant avant de valider.</p>
       <label for="remb-montant">Montant à rembourser (€)</label>
       <input type="text" inputmode="decimal" id="remb-montant" value="${(r.prix_total_cents/100).toFixed(2)}"/>
@@ -6829,7 +6848,7 @@ async function proposerOffrePrivilegeManuelle(reservationId){
   overlay.id = 'modal-overlay-el';
   overlay.innerHTML = `
     <div class="modal-box" style="max-width:420px">
-      <h2 style="margin-bottom:6px">⭐ Offre Privilège manuelle</h2>
+      <h2 style="margin-bottom:6px">${IC_STAR} Offre Privilège manuelle</h2>
       <p class="sub" style="margin-bottom:12px">Choisis le ou les climatiseurs concernés — chacun recevra sa propre offre, visible séparément dans l'espace client.</p>
       ${appareils.map(a => `
         <label style="display:flex;align-items:center;gap:8px;padding:6px 0">
@@ -7039,7 +7058,10 @@ function renderLivraisonsToolbar(){
   const today = todayParisStr();
   const EN_COURS_STATUTS = ['a_faire','acceptee','en_route','arrivee','probleme'];
   const missionsAujourdhui = visibles.filter(m => m.date_prevue===today && EN_COURS_STATUTS.includes(m.statut)).length;
-  const missionsEnRetard = visibles.filter(m => m.date_prevue<today && EN_COURS_STATUTS.includes(m.statut)).length;
+  // Mêmes statuts que le filtre "En retard" ci-dessous et que l'alerte du
+  // bandeau (api/admin-alerts.js) — sinon cette pastille afficherait un
+  // chiffre que l'onglet "En retard" ne retrouve pas une fois cliqué.
+  const missionsEnRetard = visibles.filter(m => m.date_prevue<today && ['a_faire','acceptee'].includes(m.statut)).length;
   // 2 colonnes sur mobile (voir .liv-stats-row) : forcées sur une seule ligne,
   // ces 4 pastilles n'avaient pas la place d'écrire leur libellé en entier
   // ("Aujourd'hui" tronqué en "AUJOUR…") — repéré en agrandissant les
@@ -7365,7 +7387,7 @@ function renderLivraisons(){
     const isTodayMission = m.date_prevue === todayStr;
     const urgencyBorder = (nonAssignee || d.isOverdueMission) ? 'border-left:3px solid var(--red)' : isTodayMission ? 'border-left:3px solid var(--amber)' : '';
     return `
-      <div class="row-item" ${urgencyBorder?`style="${urgencyBorder}"`:''}">
+      <div class="row-item" ${urgencyBorder?`style="${urgencyBorder}"`:''}>
         <div class="row-top" style="margin-bottom:4px">
           <span style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
             ${missionTypeBadge(m.type)}
@@ -7661,7 +7683,7 @@ function openEditMissionModal(livraisonId){
   overlay.id = 'modal-overlay-el';
   overlay.innerHTML = `
     <div class="modal-box" style="max-width:420px;max-height:85vh;overflow-y:auto">
-      <h2 style="margin-bottom:14px">✏️ Modifier la mission</h2>
+      <h2 style="margin-bottom:14px">${IC_EDIT} Modifier la mission</h2>
       ${isAutre ? `
         <label for="em-titre">Instructions</label>
         <input type="text" id="em-titre" value="${escHtml(m.titre||'')}"/>
@@ -8985,7 +9007,7 @@ function transporteurRevenusCardHtml(t){
       <div class="row-meta" style="margin-top:2px;font-weight:600;color:var(--black)">${m.fait_at?frDateAvecJour(m.fait_at.slice(0,10)):'—'}</div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px">
         <span style="font-family:var(--disp);font-size:18px;font-weight:600;color:var(--black)">${euros(m.montant_cents)}</span>
-        <button class="btn btn-grey" style="padding:5px 11px;font-size:11.5px" onclick="modifierMontantMission(${m.id},${m.montant_cents},${m.statut_paiement==='paye'})">✏️ Modifier</button>
+        <button class="btn btn-grey" style="padding:5px 11px;font-size:11.5px" onclick="modifierMontantMission(${m.id},${m.montant_cents},${m.statut_paiement==='paye'})">${IC_EDIT} Modifier</button>
       </div>
     </div>`).join('') : '';
   // Validation humaine obligatoire avant paiement (Partie 9) : ce qui est "à
@@ -9002,7 +9024,7 @@ function transporteurRevenusCardHtml(t){
       </div>
       ${t.demande_en_cours?`<div class="row-meta" style="color:var(--amber);font-weight:700;margin-bottom:10px">${IC_BELL} Virement demandé par le livreur</div>`:''}
       ${t.profil_incomplet?`<div class="row-meta" style="color:var(--red);font-weight:700;margin-bottom:10px">${IC_WARN} SIRET/adresse non renseignés — ses factures ne sont pas légalement complètes</div>`:''}
-      ${t.en_attente_validation_cents>0?`<button class="btn btn-grey btn-block" style="margin-bottom:8px" onclick="validerRemuneration(${t.id}, '${escHtml(t.nom).replace(/'/g,"\\'")}', ${t.en_attente_validation_cents})">🔍 Valider les missions (${euros(t.en_attente_validation_cents)})</button>`:''}
+      ${t.en_attente_validation_cents>0?`<button class="btn btn-grey btn-block" style="margin-bottom:8px" onclick="validerRemuneration(${t.id}, '${escHtml(t.nom).replace(/'/g,"\\'")}', ${t.en_attente_validation_cents})">${IC_SEARCH} Valider les missions (${euros(t.en_attente_validation_cents)})</button>`:''}
       ${t.non_verse_cents>0
         ?`<button class="btn btn-green btn-block" onclick="verserMaintenant(${t.id}, '${escHtml(t.nom).replace(/'/g,"\\'")}', ${t.non_verse_cents})">${IC_CHECK} Marquer comme versé (${euros(t.non_verse_cents)})</button>`
         :(t.demande_en_cours?`<button class="btn btn-grey btn-block" onclick="verserMaintenant(${t.id}, '${escHtml(t.nom).replace(/'/g,"\\'")}', 0)">Marquer la demande comme réglée (rien à verser)</button>`:'')}
@@ -9856,7 +9878,7 @@ function incidentAgeHtml(i){
   if(hours < 1) txt = "il y a moins d'1h";
   else if(hours < 24) txt = `il y a ${Math.floor(hours)}h`;
   else txt = `il y a ${Math.floor(hours/24)} j`;
-  return stale ? `<span style="color:var(--red);font-weight:700">⏱️ ${txt}</span>` : `<span style="color:var(--grey-soft)">${txt}</span>`;
+  return stale ? `<span style="color:var(--red);font-weight:700">${IC_CLOCK} ${txt}</span>` : `<span style="color:var(--grey-soft)">${txt}</span>`;
 }
 function renderIncidents(){
   const zone = document.getElementById('tab-incidents');
@@ -11308,7 +11330,7 @@ function renderCommunications(){
   const banner = COMMUNICATIONS_ANOMALIES > 0
     ? `<div style="background:var(--red);color:#fff;padding:12px 16px;border-radius:var(--r);font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <span>🔴 ${COMMUNICATIONS_ANOMALIES} anomalie${COMMUNICATIONS_ANOMALIES>1?'s':''} de communication à traiter</span>
-        <button class="btn btn-red" onclick="openBulkResendModal()">🔁 Tout renvoyer...</button>
+        <button class="btn btn-red" onclick="openBulkResendModal()">${IC_CYCLE} Tout renvoyer...</button>
       </div>`
     : `<div style="background:var(--green-bg);color:var(--green);padding:12px 16px;border-radius:var(--r);font-weight:700;margin-bottom:14px">✅ Toutes les communications sont à jour</div>`;
 
@@ -11451,7 +11473,7 @@ function openBulkResendModal(){
   overlay.id = 'modal-overlay-el';
   overlay.innerHTML = `
     <div class="modal-box" style="max-width:540px">
-      <h2>🔁 Renvoyer les emails en anomalie</h2>
+      <h2>${IC_CYCLE} Renvoyer les emails en anomalie</h2>
       <p class="modal-msg">Vérifie la liste avant de confirmer — décoche ce que tu ne veux pas renvoyer maintenant.</p>
       <div style="max-height:320px;overflow-y:auto;margin:12px 0;border:1px solid var(--rule);border-radius:var(--r);padding:4px 10px">
         ${items.map((it,i) => `
@@ -13344,7 +13366,7 @@ function tutoVideoRowHtml(v){
           <div class="more-actions-menu">
             <button onclick="editTutoTitre(${v.id}, '${escHtml(v.titre).replace(/'/g,"\\'")}')">Modifier le titre</button>
             <button onclick="toggleTutoActif(${v.id}, ${!v.actif})">${v.actif?'Désactiver':'Réactiver'}</button>
-            <button class="danger" onclick="deleteTutoVideo(${v.id})">🗑️ Supprimer</button>
+            <button class="danger" onclick="deleteTutoVideo(${v.id})">${IC_TRASH} Supprimer</button>
           </div>
         </details>
       </div>
@@ -13422,7 +13444,7 @@ function tutoCatMenuHtml(cat){
     <details class="more-actions" style="margin-left:auto">
       <summary title="Plus d'actions">⋯</summary>
       <div class="more-actions-menu">
-        <button onclick="renameTutoCategorie(${cat.id}, '${escHtml(cat.label).replace(/'/g,"\\'")}')">✏️ Renommer</button>
+        <button onclick="renameTutoCategorie(${cat.id}, '${escHtml(cat.label).replace(/'/g,"\\'")}')">${IC_EDIT} Renommer</button>
         <button onclick="toggleTutoCategorieActif(${cat.id}, ${!cat.actif})">${cat.actif?'Désactiver':'Réactiver'}</button>
       </div>
     </details>`;
@@ -14120,7 +14142,7 @@ function julieMsgrShell(){
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0">
             <button id="julie-opt-btn" onclick="julieToggleOpt()" style="font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px;border:1.5px solid;background:none;cursor:pointer;white-space:nowrap"></button>
-            <button onclick="julieClearConv()" title="Effacer l'historique" style="width:32px;height:32px;border-radius:50%;border:1.5px solid var(--rule);background:none;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:var(--grey-soft)" >🗑️</button>
+            <button onclick="julieClearConv()" title="Effacer l'historique" style="width:32px;height:32px;border-radius:50%;border:1.5px solid var(--rule);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--grey-soft)" >${IC_TRASH}</button>
           </div>
         </div>
         <!-- Bulles -->

@@ -1424,7 +1424,15 @@ async function fetchMissions(){
       fetch(API('transporteur-checklist'), {method:'POST', headers:{'Content-Type':'application/json','x-transporteur-token':STATE.token}, body: JSON.stringify({action:'get'})}),
     ]);
     const d = await r.json();
-    if(!r.ok) throw new Error(d.error||'Erreur');
+    if(!r.ok){
+      // Jeton qui ne vaut plus rien (code changé par l'admin, compte
+      // désactivé…) : "Réessayer" ne marchera jamais tant qu'on ne s'est pas
+      // reconnecté avec le code actuel — mieux vaut ramener tout de suite à
+      // l'écran de connexion que de laisser tourner en boucle sur "Impossible
+      // de charger tes missions".
+      if(r.status === 401){ logout(); showTToast('Ta session a expiré — reconnecte-toi avec ton code.'); return false; }
+      throw new Error(d.error||'Erreur');
+    }
     STATE.missions = d.missions || [];
     STATE.en_pause = d.en_pause || false;
     let cd = await cr.json().catch(()=>null);
@@ -2033,7 +2041,7 @@ function compareByCreneau(a, b){
 // se projeter sur le mois à venir) — jamais avant aujourd'hui : ce widget
 // sert à anticiper, pas à consulter l'historique (déjà couvert par Mon
 // activité).
-function weekAheadHtml(allCaughtUp){
+function weekAheadHtml(allCaughtUp, heroCoversToday){
   const todayStr = todayParisStr();
   STATE.weekOffset = Math.max(0, STATE.weekOffset||0);
   const windowStart = new Date(); windowStart.setDate(windowStart.getDate() + STATE.weekOffset*7);
@@ -2052,7 +2060,13 @@ function weekAheadHtml(allCaughtUp){
   // affichée — sinon le détail resterait figé sur un jour d'une autre
   // semaine, invisible dans la bande courante.
   if(!STATE.weekSelectedDate || !days.some(d => d.iso===STATE.weekSelectedDate)){
-    STATE.weekSelectedDate = days[0].iso;
+    // La carte du dessus montre déjà le détail d'aujourd'hui (voir
+    // renderDashboard) : pointer sur elle par défaut répéterait le même nom,
+    // la même adresse, juste en dessous. On ouvre plutôt sur le prochain jour
+    // qui a quelque chose — un tap sur "Aujourd'hui" dans la bande le
+    // réaffiche à tout moment.
+    const prochain = heroCoversToday ? days.slice(1).find(d => d.count) : null;
+    STATE.weekSelectedDate = (prochain || days[0]).iso;
   }
   const stripHtml = days.map(day => {
     const cls = ['week-day'];
@@ -2230,9 +2244,14 @@ function renderDashboard(){
       </div>`;
   };
 
-  let heroHtml;
+  // La carte "Ma semaine" en dessous (voir weekAheadHtml) montre aussi le
+  // détail du jour sélectionné — sans ce repère, la mission déjà mise en
+  // avant ici se répétait une 2e fois juste en dessous dès qu'elle tombait
+  // aujourd'hui (même nom, même adresse, deux fois sur le même écran).
+  let heroHtml, heroCoversToday = false;
   if(aFaireAujourd.length){
     heroHtml = heroFor(aFaireAujourd[0], aFaireAujourd.length>1?`${aFaireAujourd.length} missions à accepter`:'À accepter maintenant', `openMission(${aFaireAujourd[0].id})`, 'Voir et accepter →');
+    heroCoversToday = aFaireAujourd.length <= 1;
   } else if(enCours.length && checklistBlocksMission(enCours[0])){
     // Avant même de proposer "Continuer" sur la mission, le premier geste de
     // la journée reste la checklist — cohérent avec le vrai parcours du
@@ -2244,8 +2263,10 @@ function renderDashboard(){
         <p>${enCours.length>1?`${enCours.length} missions t'attendent`:'Une mission t\'attend'} — récupère d'abord ton matériel au box.</p>
         <button class="btn btn-blue btn-block" onclick="openMission(${enCours[0].id})">Valider la checklist →</button>
       </div>`;
+    heroCoversToday = enCours.length <= 1;
   } else if(enCours.length){
     heroHtml = heroFor(enCours[0], enCours.length>1?`${enCours.length} missions en cours`:'Mission en cours', `openMission(${enCours[0].id})`, 'Continuer →');
+    heroCoversToday = enCours.length <= 1;
   } else if(aFaireTotal.length){
     heroHtml = `
       <div class="dash-hero calm">
@@ -2282,7 +2303,7 @@ function renderDashboard(){
       <span class="pill-badge" style="background:var(--green-bg);color:var(--green);cursor:pointer" onclick="STATE.returnToMission=null;switchTab('checklist')">✅ Checklist validée</span>
     </div>` : '';
 
-  zone.innerHTML = pauseHtml + heroHtml + weekAheadHtml(allCaughtUp) + statsHtml + checklistCard;
+  zone.innerHTML = pauseHtml + heroHtml + weekAheadHtml(allCaughtUp, heroCoversToday) + statsHtml + checklistCard;
 }
 
 async function loadMissions(){

@@ -81,6 +81,21 @@ Version à envoyer par email (22/11/2026), à tenir à jour en même temps :
 https://claude.ai/artifact/JLju4FoAqkFuP36kpFTi1M — mêmes 4 parties, diapos qui se lisent
 seules (liens cliquables, aucune note interne), envoyée en PDF.
 
+## Figma : parcours, pièces communes, maquettes (26/11/2026)
+
+- **Tableau FigJam des parcours** (client Click & Collect, commerçant,
+  livreur, cellule Nice–Cannes) : https://www.figma.com/board/pnNcB4OCoBEOD95Jz5zAne
+  — pour expliquer le fonctionnement à une recrue ou un investisseur. Le
+  mettre à jour quand un parcours change.
+- **Pièces communes + maquette cliquable** :
+  https://www.figma.com/design/6rmzCg0sTxMjExO7rnh6y6 — page « Pièces
+  communes » (variables couleurs/arrondis, styles de texte DM Sans,
+  composants Bouton ×5, Tuile chiffre ×5, Carte mission, Ligne à cocher,
+  Choix problème) ; page « Maquette cliquable · Livreur » (6 écrans reliés,
+  à tester sur téléphone avec l'appli Figma, bouton ▶ Présenter). Tout
+  nouvel écran se dessine d'abord avec ces pièces, se teste avec un vrai
+  livreur ou commerçant, puis se code.
+
 ## Déploiement
 
 Quand une pull request de correctifs/améliorations est prête sur la branche de
@@ -245,6 +260,93 @@ Toujours partir du problème, pas de la machine.
 - Climatiseur mobile : il ne marche que dans une pièce fermée, et
   jusqu'à environ 15 m² par appareil.
 - PortaSplit : jusqu'à environ 42 m² par appareil.
+
+## Nettoyage de climatiseur (01/12/2026)
+
+Page `nettoyage-climatiseur.html` (clims fixes, chez le client). Rien n'est
+payé en ligne : la demande part par email + notification admin
+(`api/nettoyage.js`), Loc'Air rappelle et confirme le créneau ; paiement
+après l'intervention. Prix donnés par le propriétaire (à changer dans la
+page ET dans `api/nettoyage.js`, fonction `prix`) :
+- Une fois : 169 € le 1er climatiseur, 129 € chaque climatiseur en plus.
+- Pass Sérénité : 89 € la 1re visite (+59 € par climatiseur en plus), puis
+  19 €/mois (+7 €/mois par climatiseur au-delà de 2), 2 nettoyages par an,
+  sans engagement. Panne : −50 % sur un climatiseur mobile Loc'Air
+  (appliqué à la main ; à trancher avec le plancher Click & Collect).
+- Parfums : agrumes, lavande, mandarine, sans parfum.
+- Page en « mode Musk » (01/12/2026, demandé par le propriétaire) :
+  photo plein écran + 1 bouton, puis dans l'ordre : « Votre clim vous le
+  dit » (3 signes), « À fond, sans dégât » (4 gestes, 3 garanties),
+  « Les prix » (2 cartes ; le bouton ouvre la réservation avec la formule
+  déjà choisie), « Comment ça se passe » (3 étapes), « Où on intervient »
+  (villes Nice → Cannes), 3 questions, puis un dernier appel (bandeau
+  sombre « Prêt pour un air propre ? » + bouton). Sur ordinateur, le titre
+  du haut est à gauche (la clim de la photo reste visible). « À fond, sans dégât » en vert
+  (vision respectueuse de l'environnement : vapeur d'eau, produits à base
+  d'eau, sans javel ni solvant ; n'écrire que ce qui est vrai). Menu hamburger, bouton qui suit sur
+  téléphone, fiche Google (schema.org).
+- **Réservation « 1 page, 1 pensée »** (01/12/2026) : parcours plein écran,
+  une question par écran : formule (89 € / 169 €) → nombre → jour
+  (calendrier façon Airbnb, dès demain, 3 mois) → heure (Matin 9h–12h,
+  Après-midi 14h–17h, Soir 17h–19h) → adresse → nom → téléphone →
+  « C'est bon ? » (chaque ligne se touche pour la changer) → Envoyer.
+  Barre d'avancement, bouton Retour, le « retour » du téléphone ferme le
+  parcours. Loc'Air rappelle pour confirmer ; le parfum se choisit sur
+  place. Pas d'e-mail demandé.
+- Photo du haut (01/12/2026) : `nettoyage-hero.webp` (ordinateur) et
+  `nettoyage-hero-m.webp` (téléphone), tirées de la « Brochure commerciale »
+  Canva ; photo claire, donc titre en encre et logo bleu.
+- Animations (01/12/2026) : zoom lent de la photo, titre et bouton qui
+  montent, blocs qui apparaissent au défilement, boutons qui s'enfoncent,
+  jour choisi qui rebondit, coche finale qui se dessine. Tout est coupé
+  si le téléphone demande « réduire les animations ».
+- Avant d'ajouter quoi que ce soit : « sans ça, le client réserve-t-il
+  moins ? » Sinon, on n'ajoute pas.
+
+## Page d'accueil « façon Domino's » (04/12/2026)
+
+Validée par le propriétaire (maquette : https://claude.ai/artifact/HcGBzSuRptHi5FHE1Q6Ari).
+`index.html`, de haut en bas : en-tête (logo, LOCATION · NETTOYAGE ·
+INSTALLATION, bonhomme → `/client`, l'espace client ; panier → `/reserver#panier`, qui ouvre le panier, pastille = nombre d'articles gardés dans le téléphone, clé `locair_cart`) → bande sombre « Réservez en ligne » : Livraison
+(`/reserver`) ou Retrait en boutique (`/click-and-collect`) → grandes tuiles
+photo, un titre énorme et un seul bouton chacune : climatiseur mobile (dès
+12 €/jour), rafraîchisseur (pros, dès 1 jour), PortaSplit (99 €/mois) →
+« Toute l'année » : nettoyage clim (169 €, 89 € avec le Pass) et
+installation split (dès 299 €) → 4 repères (note Google, 0 € de caution,
+panne le jour même, 7j/7) → avis → questions → pied de page. Photos :
+`accueil-*.webp`. La photo « Installation split » est provisoire (à
+remplacer par une vraie pose). Un prix change ? Le changer aussi ici.
+
+## Location de déshumidificateur (04/12/2026)
+
+Page `location-deshumidificateur.html` (dégât des eaux, Nice), d'après le
+PDF du propriétaire. Rien n'est payé en ligne : la demande part par email +
+notification admin + SMS au client (`api/deshumidificateur.js`), Loc'Air
+rappelle et fixe la livraison. Prix (à changer dans la page) :
+- Déshumidificateur pro : 30 €/jour, 25 €/jour dès 7 jours.
+- Grande capacité : 45 €/jour. Ventilateur d'assèchement : +10 €/jour.
+- Livraison, mise en service et reprise : 70 € à Nice. Aucun dépôt de garantie.
+- Exemple : 14 jours + livraison = 420 €.
+Formulaire en pop-up (s'ouvre au toucher d'un bouton) : une question par
+écran — que s'est-il passé → surface → ville → prénom + téléphone. Réponses
+gardées si on ferme ; « retour » du téléphone = question d'avant.
+Après l'envoi : bouton « Envoyer une photo sur WhatsApp » (06 63 79 87 56,
+message pré-rempli avec le prénom) pour préparer le bon matériel. Mesure
+Google : bandeau cookies sur la page (même clé que le site), rien avant
+« Accepter ». Pub Google (04/12/2026) : chaque demande note sa source
+(gclid / utm → « Source : Google Ads · campagne · mot-clé » dans l'e-mail,
+« PUB » dans l'objet). Conversions Google Ads : étiquettes à coller dans
+`CONVERSIONS` (bas de la page) — `demande` (rappel envoyé) et `appel`
+(toucher Appeler / WhatsApp) ; vides = rien n'est compté comme conversion.
+La nuit (hors 8h–20h) la page dit « on vous rappelle dès 8h ».
+SMS de confirmation envoyé tout de suite (1 seul SMS, avec le prénom, « dès 8h »
+la nuit) ; la page dit « Un SMS de confirmation vient de partir » seulement s'il
+est vraiment parti. Plus de crédits Brevo → notification admin « SMS coupés ».
+UI (04/12/2026) : calculateur de prix dans le bloc prix (Pro / Grande capacité,
+1 à 60 jours, ventilateur ; « Réserver à ce prix » → le prix vu part avec la
+demande, ligne « Prix vu » de l'e-mail) ; « Ouvert maintenant » (8h–20h) ou
+« rappel dès 8h » en haut ; sur téléphone, barre du bas 📞 + Réserver (cachée
+sur le calculateur) ; blocs qui apparaissent au défilement.
 
 ## Tarification dynamique (Click & Collect)
 
