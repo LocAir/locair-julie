@@ -90,7 +90,7 @@ module.exports = async (req, res) => {
 
     const [baremeByCity, tData] = await Promise.all([
       getBaremeByCityIds(supabase, (data || []).map(m => m.reservation?.city_id)),
-      supabase.from('transporteurs').select('en_pause').eq('id', transporteurId).maybeSingle(),
+      supabase.from('transporteurs').select('en_pause, kbis_path, attestation_vigilance_path').eq('id', transporteurId).maybeSingle(),
     ]);
 
     // "Location jusqu'au …" (affiché au transporteur sur une récupération)
@@ -151,7 +151,13 @@ module.exports = async (req, res) => {
       client: m.reservation ? { ...m.reservation, fenetre_photo_path: undefined } : null,
     }));
 
-    return res.status(200).json({ missions, en_pause: tData?.data?.en_pause || false });
+    const kbisOk = Boolean(tData?.data?.kbis_path);
+    const attestationOk = Boolean(tData?.data?.attestation_vigilance_path);
+    return res.status(200).json({
+      missions, en_pause: tData?.data?.en_pause || false,
+      documents_ok: kbisOk && attestationOk,
+      documents: { kbis: kbisOk, attestation_vigilance: attestationOk },
+    });
   } catch (err) {
     console.error('[Transporteur missions]', err.message);
     return res.status(500).json({ error: 'Erreur serveur' });
