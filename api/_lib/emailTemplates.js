@@ -860,16 +860,26 @@ function tplNouveauCodeAmbassadeur({ nom, lien, pin }) {
 // renvoie vers l'appli pour le montant exact).
 function tplBienvenueTransporteur({ nom, pin }) {
   return wrap({
-    title: 'Bienvenue chez Loc’Air 👋',
-    intro: `Bonjour ${escHtml(nom)}, bienvenue dans l'équipe !`,
+    title: ‘Bienvenue chez Loc’Air’,
+    intro: `Bonjour ${escHtml(nom)}, bienvenue dans l’équipe !`,
     bodyHtml: `
-      <p>Voici votre code personnel pour vous connecter sur l'espace transporteur :</p>
-      <p style="font-size:28px;font-weight:800;letter-spacing:4px;text-align:center;color:#1A5EDB">${escHtml(pin)}</p>
-      <p>Connectez-vous sur <a href="https://www.locair.fr/transporteur" style="color:#1A5EDB">locair.fr/transporteur</a>, puis ajoutez la page à votre écran d'accueil : elle s'ouvre ensuite comme une application normale.</p>
-      <p><strong>Avant d'accéder à vos missions</strong>, l'application vous demandera de déposer deux documents (une photo ou un PDF suffit) : votre <strong>extrait Kbis</strong> et votre <strong>attestation de vigilance</strong> (URSSAF) — obligatoires pour travailler avec Loc'Air en tant que sous-traitant.</p>
-      <p>Vous êtes indépendant : vous acceptez les missions qui vous conviennent, à votre rythme, et votre facture se prépare toute seule chaque semaine.</p>
-      <p style="font-size:13px;color:#888">Tout le fonctionnement en une page : <a href="https://www.locair.fr/guide-transporteur" style="color:#1A5EDB">locair.fr/guide-transporteur</a>. Une question ? 06 63 79 87 56.</p>`,
-    ctaHref: 'https://www.locair.fr/transporteur', ctaLabel: 'Ouvrir mon espace transporteur',
+      <p style="margin:0 0 8px;color:#4B5873;font-size:14px;text-align:center;text-transform:uppercase;letter-spacing:1px">Votre code personnel</p>
+      <p style="font-size:36px;font-weight:900;letter-spacing:6px;text-align:center;color:#0E1726;margin:0 0 32px">${escHtml(pin)}</p>
+
+      <p style="margin:0 0 24px">Connectez-vous sur <a href="https://www.locair.fr/transporteur" style="color:#1A5EDB;font-weight:600">locair.fr/transporteur</a>.<br>Ajoutez la page à votre écran d’accueil : elle s’ouvre comme une application.</p>
+
+      <div style="background:#EFF4FD;border-radius:12px;padding:20px 24px;margin:0 0 24px">
+        <p style="margin:0 0 10px;font-weight:700;color:#0E1726">Avant votre première mission</p>
+        <p style="margin:0;color:#4B5873">L’application vous demandera deux documents :<br>
+        • Extrait Kbis<br>
+        • Attestation de vigilance (URSSAF)<br>
+        <span style="font-size:13px">Une photo ou un PDF suffit.</span></p>
+      </div>
+
+      <p style="margin:0 0 24px;color:#4B5873;font-size:14px">Vous choisissez vos missions, à votre rythme. Votre facture se génère toute seule chaque semaine.</p>
+
+      <p style="margin:0;font-size:13px;color:#4B5873">Le fonctionnement en une page : <a href="https://www.locair.fr/guide-transporteur" style="color:#1A5EDB">locair.fr/guide-transporteur</a><br>Une question ? <strong style="color:#0E1726">06 63 79 87 56</strong></p>`,
+    ctaHref: ‘https://www.locair.fr/transporteur’, ctaLabel: ‘Ouvrir mon espace’,
   });
 }
 
