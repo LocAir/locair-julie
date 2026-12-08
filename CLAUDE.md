@@ -108,9 +108,9 @@ l'envoi de la présentation et l'e-mail de bienvenue. Ordre complet :
    commerçants ci-dessus si le fonctionnement change.
 2. **Entretien** (téléphone ou en personne).
 3. **Si retenu** : Aly crée sa fiche dans l'admin (onglet Équipe) → e-mail de
-   bienvenue automatique (code personnel + lien de connexion + rappel des
-   2 documents à déposer) — `tplBienvenueTransporteur`,
-   `api/_lib/emailTemplates.js`.
+   bienvenue automatique (code personnel + lien de connexion + rappel de
+   l'appli **Shurgard** à télécharger + rappel des 2 documents à déposer) —
+   `tplBienvenueTransporteur`, `api/_lib/emailTemplates.js`.
 4. **Première connexion** (`locair.fr/transporteur`) : avant d'accéder à ses
    missions, dépôt obligatoire du **Kbis** et de l'**attestation de
    vigilance** (une photo ou un PDF) — `api/transporteur-documents.js`,
@@ -120,6 +120,15 @@ l'envoi de la présentation et l'e-mail de bienvenue. Ordre complet :
 5. **Guide d'une page**, disponible à tout moment :
    `locair.fr/guide-transporteur` (lié aussi dans l'admin, onglet
    Tutoriels).
+
+**Shurgard (07/12/2026)** : décidé par le propriétaire, à côté de
+l'application Loc'Air, chaque transporteur télécharge aussi l'application
+**Shurgard** — c'est elle qui ouvre le box où sont rangés les
+climatiseurs. Mentionné dans `guide-transporteur.html` (étape « Pour
+démarrer »), l'e-mail de bienvenue et la diapo « 5 étapes, et c'est
+parti » de la présentation. Un mail ponctuel a aussi été envoyé le
+07/12/2026 pour rattraper l'équipe déjà active (à ce jour, pas de bouton
+« envoyer à toute l'équipe » dans l'admin — envoyé à la main).
 
 ## Déploiement
 
