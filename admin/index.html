@@ -10175,7 +10175,31 @@ function renderEmails(){
       <button class="btn btn-blue" id="test-sms-btn" style="width:auto;padding:0 20px" onclick="sendTestSms()">Envoyer</button>
     </div>
     <div class="err" id="test-sms-err"></div>
-    <p id="test-sms-ok" style="display:none;color:var(--green);font-size:13px;margin-top:10px;line-height:1.5"></p>`;
+    <p id="test-sms-ok" style="display:none;color:var(--green);font-size:13px;margin-top:10px;line-height:1.5"></p>
+    <div class="section-title">Réservation test complète</div>
+    <p class="sub" style="margin:4px 2px 10px">Crée une vraie réservation en base (marquée <code>admin_test</code>), déclenche la confirmation, assigne un transporteur si disponible, et envoie les emails/SMS comme une vraie résa — sans paiement Stripe. À supprimer après les tests.</p>
+    <div style="display:grid;gap:8px;max-width:420px">
+      <div style="display:flex;gap:8px">
+        <input type="text" id="tr-prenom" placeholder="Prénom" style="flex:1"/>
+        <input type="text" id="tr-nom" placeholder="Nom" style="flex:1"/>
+      </div>
+      <input type="email" id="tr-email" placeholder="email@test.fr" style="width:100%"/>
+      <div style="display:flex;gap:8px">
+        <input type="tel" id="tr-tel" placeholder="06 00 00 00 00" style="flex:1"/>
+        <input type="number" id="tr-duree" placeholder="Durée (j)" value="7" min="1" max="90" style="flex:0 0 100px"/>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+        <input type="checkbox" id="tr-transp" checked style="width:16px;height:16px"/>
+        Assigner un transporteur + créer missions livraison/récup
+      </label>
+      <button class="btn btn-blue" id="tr-create-btn" onclick="createTestResa()">Créer la réservation test</button>
+    </div>
+    <div class="err" id="tr-err"></div>
+    <div id="tr-ok" style="display:none;background:var(--green-l,#ECFDF3);border:1px solid var(--green,#0E9F5A);border-radius:12px;padding:14px 16px;margin-top:12px;max-width:420px"></div>
+    <div style="margin-top:12px;max-width:420px">
+      <button class="btn btn-grey" id="tr-delete-btn" onclick="deleteTestResas()" style="font-size:12px;padding:7px 14px">🗑 Supprimer toutes les réservations test</button>
+      <p id="tr-delete-ok" style="display:none;color:var(--green);font-size:13px;margin-top:8px"></p>
+    </div>`;
 }
 async function sendTestSms(){
   const tel = document.getElementById('test-sms-tel').value.trim();
@@ -10217,6 +10241,59 @@ async function sendTestEmails(){
     errEl.textContent = e.message; errEl.style.display = 'block';
   }finally{
     btn.disabled = false; btn.textContent = 'Envoyer';
+  }
+}
+
+async function createTestResa(){
+  const btn    = document.getElementById('tr-create-btn');
+  const errEl  = document.getElementById('tr-err');
+  const okEl   = document.getElementById('tr-ok');
+  errEl.style.display = 'none'; okEl.style.display = 'none';
+  const email = document.getElementById('tr-email').value.trim();
+  if(!email){ errEl.textContent = 'Email requis'; errEl.style.display = 'block'; return; }
+  btn.disabled = true; btn.textContent = 'Création…';
+  try{
+    const r = await fetch(API('admin-test-resa'), {method:'POST', headers:authHeaders(), body:JSON.stringify({
+      email,
+      prenom:          document.getElementById('tr-prenom').value.trim(),
+      nom:             document.getElementById('tr-nom').value.trim(),
+      tel:             document.getElementById('tr-tel').value.trim(),
+      duree:           parseInt(document.getElementById('tr-duree').value)||7,
+      avec_transporteur: document.getElementById('tr-transp').checked,
+    })});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error||'Erreur');
+    okEl.innerHTML = `
+      <div style="font-weight:700;font-size:15px;margin-bottom:6px">✓ Réservation créée — <code>${d.ref}</code></div>
+      <div style="font-size:13px;line-height:1.6;color:var(--ink)">
+        Ville : <b>${d.city}</b><br>
+        Dates : <b>${d.dateDebut}</b> → <b>${d.dateFin}</b> (${d.duree} j, ${d.quantite} app.)<br>
+        Statut : <b>${d.statut}</b><br>
+        Emails envoyés à : <b>${d.email}</b>
+      </div>
+      <a href="#" onclick="switchAdminTab('reservations');loadReservations();return false" style="display:inline-block;margin-top:8px;font-size:13px;color:var(--blue);font-weight:600">→ Voir dans Réservations</a>
+    `;
+    okEl.style.display = 'block';
+  }catch(e){
+    errEl.textContent = e.message; errEl.style.display = 'block';
+  }finally{
+    btn.disabled = false; btn.textContent = 'Créer la réservation test';
+  }
+}
+async function deleteTestResas(){
+  const btn   = document.getElementById('tr-delete-btn');
+  const okEl  = document.getElementById('tr-delete-ok');
+  btn.disabled = true; btn.textContent = 'Suppression…'; okEl.style.display = 'none';
+  try{
+    const r = await fetch(API('admin-test-resa'), {method:'DELETE', headers:authHeaders()});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error||'Erreur');
+    okEl.textContent = d.deleted ? `${d.deleted} réservation(s) test supprimée(s).` : 'Aucune réservation test à supprimer.';
+    okEl.style.display = 'block';
+  }catch(e){
+    okEl.textContent = e.message; okEl.style.color = 'var(--red)'; okEl.style.display = 'block';
+  }finally{
+    btn.disabled = false; btn.textContent = '🗑 Supprimer toutes les réservations test';
   }
 }
 
