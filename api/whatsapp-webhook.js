@@ -57,6 +57,45 @@ Dans chacun de ces cas : réponds avec empathie, rassure le client ("je transmet
 
 ${ESCALADE_10}`;
 
+// ── « Lu » + « en train d'écrire… » ────────────────────────────────────────
+// Déclenché dès la réception du message (avant même d'appeler Claude), pour
+// que le client voie les deux coches bleues puis les trois petits points
+// pendant que Julie réfléchit — un vrai indicateur WhatsApp (API Meta), pas
+// une simulation. Jamais bloquant : une erreur ici ne doit jamais empêcher
+// la vraie réponse de partir.
+async function markReadAndTyping(messageId) {
+  const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  const token   = process.env.WHATSAPP_ACCESS_TOKEN;
+  if (!phoneId || !token || !messageId) return;
+  try {
+    await fetch(`https://graph.facebook.com/v20.0/${phoneId}/messages`, {
+      method:  'POST',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        status: 'read',
+        message_id: messageId,
+        typing_indicator: { type: 'text' },
+      }),
+    });
+  } catch (e) {
+    console.error('[WA typing]', e.message);
+  }
+}
+
+// Temps d'attente avant d'envoyer la réponse, pour qu'elle n'arrive jamais
+// plus vite qu'un humain ne pourrait raisonnablement taper — proportionnel à
+// la longueur de la réponse, entre 2 et 12 secondes. Le temps déjà passé à
+// réfléchir (appel à Claude) est déduit, pour ne jamais faire attendre deux
+// fois le client.
+function typingDelayMs(replyText, alreadyElapsedMs) {
+  const target = Math.min(12000, Math.max(2000, (replyText || '').length * 40));
+  return Math.max(0, target - alreadyElapsedMs);
+}
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 // ── Envoi de message WhatsApp ──────────────────────────────────────────────
 async function sendReply(to, body) {
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
@@ -305,6 +344,11 @@ const handler = async (req, res) => {
 
           const textUp = text.toUpperCase().trim();
 
+          // « Lu » + « en train d'écrire… » tout de suite, avant même de
+          // savoir quelle branche va répondre — le client voit les coches
+          // bleues puis les trois petits points sans délai.
+          await markReadAndTyping(msg.id);
+
           // Commande STOP → opt-out
           if (textUp === 'STOP' || textUp === 'ARRÊT' || textUp === 'ARRET') {
             await handleOptOut(supabase, from);
@@ -320,9 +364,15 @@ const handler = async (req, res) => {
           // Vérifier opt-out Supabase
           if (await isOptedOut(supabase, from)) continue;
 
-          // Répondre avec l'agent IA
+          // Répondre avec l'agent IA — jamais plus vite qu'un humain ne
+          // pourrait raisonnablement taper (voir typingDelayMs ci-dessus) ;
+          // le temps déjà passé à réfléchir (appel à Claude) est déduit.
+          const startedAt = Date.now();
           const reply = await agentReply(supabase, from, text);
-          if (reply) await sendReply(from, reply);
+          if (reply) {
+            await sleep(typingDelayMs(reply, Date.now() - startedAt));
+            await sendReply(from, reply);
+          }
         }
       }
     }
