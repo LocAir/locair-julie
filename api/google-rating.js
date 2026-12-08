@@ -26,6 +26,7 @@ module.exports = async (req, res) => {
   }
 
   if (_cache && (Date.now() - _cache.at) < TTL_MS) {
+    res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400');
     return res.status(200).json(_cache.data);
   }
 
