@@ -99,8 +99,14 @@ em{font-style:italic}
 .duo-a{background:var(--blue);color:#fff}
 .duo-b{background:#fff;color:var(--blue-d)}
 .duo-ou{color:rgba(255,255,255,.6);font-weight:700;font-size:14px}
-.xp2h{margin:0;width:100%;text-align:center;color:rgba(255,255,255,.8);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;animation:xpulse 3.5s ease-in-out infinite;will-change:opacity}
-@keyframes xpulse{0%,55%,100%{opacity:.55}75%{opacity:1}}
+/* Bandeau Express 2h (07/12/2026) : visible uniquement quand l'option est
+   vraiment disponible aujourd'hui (avant 18h, heure de Paris) — voir le
+   script après le bandeau. Jamais d'annonce négative ("plus disponible") :
+   on l'efface plutôt que de le dire. */
+.express-bar{background:#1A5EDB;color:#fff}
+.express-bar .wrap{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;flex-wrap:wrap;text-align:center}
+.express-bar p{margin:0;font-size:13.5px;font-weight:700}
+.express-bar a{color:#fff;font-weight:900;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 @keyframes bandIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes breathe{0%,100%{transform:scale(1)}55%{transform:scale(1.024)}}
 @keyframes ctaPulse{0%,65%,100%{transform:scale(1);opacity:0}38%{transform:scale(1.22);opacity:1}}
@@ -239,6 +245,17 @@ em{font-style:italic}
 
 </head>
 <body>
+<div class="express-bar" id="express-bar" hidden>
+  <div class="wrap"><p>⚡ Option livraison sous 2h disponible — <a href="/reserver">Je réserve</a></p></div>
+</div>
+<script>
+(function(){
+  try{
+    var h = parseInt(new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'numeric',hour12:false}).format(new Date()),10);
+    if(h < 18){ document.getElementById('express-bar').hidden = false; }
+  }catch(e){}
+})();
+</script>
 <header class="hd">
   <div class="wrap hd-in">
     <a href="/" class="logo" aria-label="Loc’Air, accueil">Loc<em>’Air</em></a>
@@ -273,7 +290,6 @@ em{font-style:italic}
         Retrait<span class="duo-x">&nbsp;en</span> boutique
       </a>
     </div>
-    <p class="xp2h">Express 2h &mdash; commande avant 18h</p>
   </div>
 </section>
 
