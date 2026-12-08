@@ -860,8 +860,8 @@ function tplNouveauCodeAmbassadeur({ nom, lien, pin }) {
 // renvoie vers l'appli pour le montant exact).
 function tplBienvenueTransporteur({ nom, pin }) {
   return wrap({
-    title: ‘Bienvenue chez Loc’Air’,
-    intro: `Bonjour ${escHtml(nom)}, bienvenue dans l’équipe !`,
+    title: "Bienvenue chez Loc\u2019Air",
+    intro: `Bonjour ${escHtml(nom)}, bienvenue dans l'\u00e9quipe !`,
     bodyHtml: `
       <p style="margin:0 0 8px;color:#4B5873;font-size:14px;text-align:center;text-transform:uppercase;letter-spacing:1px">Votre code personnel</p>
       <p style="font-size:36px;font-weight:900;letter-spacing:6px;text-align:center;color:#0E1726;margin:0 0 32px">${escHtml(pin)}</p>
@@ -873,7 +873,7 @@ function tplBienvenueTransporteur({ nom, pin }) {
           </td>
           <td style="vertical-align:top;padding:0 0 20px">
             <p style="margin:4px 0 0;font-weight:700;color:#0E1726">Connectez-vous</p>
-            <p style="margin:4px 0 0;color:#4B5873;font-size:14px"><a href="https://www.locair.fr/transporteur" style="color:#1A5EDB;font-weight:600">locair.fr/transporteur</a> — puis ajoutez la page à votre écran d’accueil.</p>
+            <p style="margin:4px 0 0;color:#4B5873;font-size:14px"><a href="https://www.locair.fr/transporteur" style="color:#1A5EDB;font-weight:600">locair.fr/transporteur</a> \u2014 puis ajoutez la page \u00e0 votre \u00e9cran d'accueil.</p>
           </td>
         </tr>
         <tr>
@@ -881,23 +881,32 @@ function tplBienvenueTransporteur({ nom, pin }) {
             <div style="width:32px;height:32px;border-radius:50%;background:#1A5EDB;color:#fff;font-weight:900;font-size:15px;line-height:32px;text-align:center">2</div>
           </td>
           <td style="vertical-align:top;padding:0 0 20px">
-            <p style="margin:4px 0 0;font-weight:700;color:#0E1726">Déposez 2 documents</p>
+            <p style="margin:4px 0 0;font-weight:700;color:#0E1726">T\u00e9l\u00e9chargez Shurgard</p>
+            <p style="margin:4px 0 0;color:#4B5873;font-size:14px">C'est elle qui vous ouvre le box o\u00f9 sont rang\u00e9s les climatiseurs.</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="vertical-align:top;padding:0 14px 20px 0;width:32px">
+            <div style="width:32px;height:32px;border-radius:50%;background:#1A5EDB;color:#fff;font-weight:900;font-size:15px;line-height:32px;text-align:center">3</div>
+          </td>
+          <td style="vertical-align:top;padding:0 0 20px">
+            <p style="margin:4px 0 0;font-weight:700;color:#0E1726">D\u00e9posez 2 documents</p>
             <p style="margin:4px 0 0;color:#4B5873;font-size:14px">Extrait Kbis &amp; attestation de vigilance (URSSAF).</p>
           </td>
         </tr>
         <tr>
           <td style="vertical-align:top;padding:0 14px 0 0;width:32px">
-            <div style="width:32px;height:32px;border-radius:50%;background:#1A5EDB;color:#fff;font-weight:900;font-size:15px;line-height:32px;text-align:center">3</div>
+            <div style="width:32px;height:32px;border-radius:50%;background:#1A5EDB;color:#fff;font-weight:900;font-size:15px;line-height:32px;text-align:center">4</div>
           </td>
           <td style="vertical-align:top;padding:0">
             <p style="margin:4px 0 0;font-weight:700;color:#0E1726">Choisissez vos missions</p>
-            <p style="margin:4px 0 0;color:#4B5873;font-size:14px">À votre rythme. Votre facture se génère toute seule chaque semaine.</p>
+            <p style="margin:4px 0 0;color:#4B5873;font-size:14px">\u00c0 votre rythme. Votre facture se g\u00e9n\u00e8re toute seule chaque semaine.</p>
           </td>
         </tr>
       </table>
 
-      <p style="margin:28px 0 0;font-size:13px;color:#4B5873;border-top:1px solid #E3E9F4;padding-top:20px">Le fonctionnement en une page : <a href="https://www.locair.fr/guide-transporteur" style="color:#1A5EDB">locair.fr/guide-transporteur</a><br>Une question ? <strong style="color:#0E1726">06 63 79 87 56</strong></p>`,
-    ctaHref: ‘https://www.locair.fr/transporteur’, ctaLabel: ‘Ouvrir mon espace’,
+      <p style="margin:28px 0 0;font-size:13px;color:#4B5873;border-top:1px solid #E3E9F4;padding-top:20px">Le fonctionnement en une page : <a href="https://www.locair.fr/guide-transporteur" style="color:#1A5EDB">locair.fr/guide-transporteur</a><br>Une question ? <strong style="color:#0E1726">06 63 79 87 56</strong></p>`,
+    ctaHref: 'https://www.locair.fr/transporteur', ctaLabel: 'Ouvrir mon espace',
   });
 }
 
