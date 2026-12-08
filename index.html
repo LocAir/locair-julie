@@ -99,14 +99,15 @@ em{font-style:italic}
 .duo-a{background:var(--blue);color:#fff}
 .duo-b{background:#fff;color:var(--blue-d)}
 .duo-ou{color:rgba(255,255,255,.6);font-weight:700;font-size:14px}
-.xp2h{margin:0;width:100%;text-align:center;color:rgba(255,255,255,.8);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;animation:xpulse 3.5s ease-in-out infinite}
-@keyframes xpulse{0%,55%,100%{opacity:.55}75%{opacity:1;text-shadow:0 0 10px rgba(255,255,255,.45)}}
+.xp2h{margin:0;width:100%;text-align:center;color:rgba(255,255,255,.8);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;animation:xpulse 3.5s ease-in-out infinite;will-change:opacity}
+@keyframes xpulse{0%,55%,100%{opacity:.55}75%{opacity:1}}
 @keyframes bandIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes breathe{0%,100%{transform:scale(1)}55%{transform:scale(1.024)}}
-@keyframes ctaPulse{0%,65%,100%{box-shadow:0 0 0 0 rgba(26,94,219,0)}38%{box-shadow:0 0 0 11px rgba(26,94,219,.22)}}
+@keyframes ctaPulse{0%,65%,100%{transform:scale(1);opacity:0}38%{transform:scale(1.22);opacity:1}}
 .band{animation:bandIn .5s .08s cubic-bezier(.22,1,.36,1) both}
-.duo-a{animation:ctaPulse 3.2s 2.8s ease-out infinite}
-.tile:not(:hover)>img,.tile:not(:hover) .wide-img img{animation:breathe 13s ease-in-out infinite}
+.duo-a{position:relative}
+.duo-a::after{content:'';position:absolute;inset:-3px;border-radius:999px;background:rgba(26,94,219,.2);transform:scale(1);opacity:0;animation:ctaPulse 3.2s 2.8s ease-out infinite;pointer-events:none;will-change:transform,opacity}
+.tile:not(:hover)>img,.tile:not(:hover) .wide-img img{animation:breathe 13s ease-in-out infinite;will-change:transform}
 .row>.fu:first-child{transition-delay:.06s}.row>.fu:last-child{transition-delay:.2s}
 .tile-wide.fu{transition-delay:.1s}
 .trust.vis li{animation:bandIn .55s both}
@@ -166,7 +167,7 @@ em{font-style:italic}
 /* Avis + questions */
 .sec-h{font-weight:900;font-size:clamp(34px,4.4vw,52px);line-height:1;letter-spacing:-.04em;margin-bottom:28px}
 .sec-h em{color:var(--blue)}
-.avis,.faq{margin-top:64px}
+.avis,.faq{margin-top:64px;content-visibility:auto;contain-intrinsic-size:0 420px}
 .avis-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .rc{background:#fff;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px}
 .st{color:#F59E0B;letter-spacing:2px}
@@ -187,7 +188,7 @@ em{font-style:italic}
 .fu{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
 .fu.vis{opacity:1;transform:none}
 .fu.vis.tile:hover{transform:translateY(-4px)}
-@media(prefers-reduced-motion:reduce){.fu{opacity:1;transform:none;transition:none}.tile,.tile>img,.wide-img img{transition:none}.tile:hover,.fu.vis.tile:hover{transform:none}.tile:hover>img,.tile:hover .wide-img img{transform:none}.band,.duo-a,.tile:not(:hover)>img,.tile:not(:hover) .wide-img img,.trust.vis li{animation:none}}
+@media(prefers-reduced-motion:reduce){.fu{opacity:1;transform:none;transition:none}.tile,.tile>img,.wide-img img{transition:none}.tile:hover,.fu.vis.tile:hover{transform:none}.tile:hover>img,.tile:hover .wide-img img{transform:none}.band,.duo-a,.duo-a::after,.tile:not(:hover)>img,.tile:not(:hover) .wide-img img,.trust.vis li{animation:none}}
 
 /* Tablette */
 @media(max-width:1100px){
