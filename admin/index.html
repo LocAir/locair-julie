@@ -10176,6 +10176,10 @@ function renderEmails(){
     </div>
     <div class="err" id="test-sms-err"></div>
     <p id="test-sms-ok" style="display:none;color:var(--green);font-size:13px;margin-top:10px;line-height:1.5"></p>
+    <div class="section-title">Tester les notifications push</div>
+    <p class="sub" style="margin:4px 2px 10px">Envoie une push de test à tous les appareils admin abonnés ET au transporteur test — pour vérifier que le canal push fonctionne avant d'avoir besoin d'une vraie alerte.</p>
+    <button class="btn btn-blue" id="tp-btn" onclick="sendTestPush()" style="width:auto;padding:0 20px">Envoyer les pushs de test</button>
+    <div id="tp-result" style="display:none;margin-top:12px;max-width:420px;display:grid;gap:8px"></div>
     <div class="section-title">Réservation test complète</div>
     <p class="sub" style="margin:4px 2px 10px">Crée une vraie réservation en base (marquée <code>admin_test</code>), déclenche la confirmation, assigne un transporteur si disponible, et envoie les emails/SMS comme une vraie résa — sans paiement Stripe. À supprimer après les tests.</p>
     <div style="display:grid;gap:8px;max-width:420px">
@@ -10244,6 +10248,31 @@ async function sendTestEmails(){
   }
 }
 
+async function sendTestPush(){
+  const btn = document.getElementById('tp-btn');
+  const res = document.getElementById('tp-result');
+  btn.disabled = true; btn.textContent = 'Envoi…';
+  res.innerHTML = ''; res.style.display = 'none';
+  try{
+    const r = await fetch(API('admin-test-push'), {method:'POST', headers:authHeaders()});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error||'Erreur');
+    function row(label, info){
+      const ok = info.ok;
+      return `<div style="background:${ok?'var(--green-l,#ECFDF3)':'var(--bg)'};border:1px solid ${ok?'var(--green,#0E9F5A)':'var(--rule)'};border-radius:10px;padding:12px 14px;font-size:13px">
+        <span style="font-weight:700">${ok?'✓':'✗'} ${label}</span><br>
+        <span style="color:var(--grey)">${ok?`${info.appareils} appareil${info.appareils>1?'s':''} notifié${info.appareils>1?'s':''}`:info.reason}</span>
+      </div>`;
+    }
+    res.innerHTML = row('Push admin', d.admin) + row('Push transporteur test', d.transporteur);
+    res.style.display = 'grid';
+  }catch(e){
+    res.innerHTML = `<div class="err" style="display:block">${e.message}</div>`;
+    res.style.display = 'grid';
+  }finally{
+    btn.disabled = false; btn.textContent = 'Envoyer les pushs de test';
+  }
+}
 async function createTestResa(){
   const btn    = document.getElementById('tr-create-btn');
   const errEl  = document.getElementById('tr-err');
