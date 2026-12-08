@@ -7393,6 +7393,195 @@ a:hover{opacity:.85}
 })();
 </script>
 
+<!-- ═══════════════════════════════════════════════════════
+     DESIGN UPGRADE — Couleurs, transitions, auto-avance (12/2026)
+     ═══════════════════════════════════════════════════════ -->
+<style>
+/* ── 1. Corriger var(--blue)=black partout dans le formulaire ── */
+.btn-next{background:#1A5EDB!important;color:#fff!important;box-shadow:0 4px 16px rgba(26,94,219,.35)!important;}
+.btn-next:hover{background:#0D3FA0!important;box-shadow:0 6px 20px rgba(26,94,219,.45)!important;}
+.btn-next:active{background:#0D3FA0!important;transform:scale(.98)!important;}
+
+/* s0 — choix Nouvelle / Prolonger */
+.choice-card.choice-primary{background:#1A5EDB!important;border-color:#1A5EDB!important;}
+.choice-card.choice-primary:hover{background:#0D3FA0!important;border-color:#0D3FA0!important;transform:translateY(-2px)!important;box-shadow:0 8px 28px rgba(26,94,219,.4)!important;}
+.choice-card.chosen{border-color:#1A5EDB!important;}
+.choice-card:hover{border-color:#1A5EDB!important;}
+
+/* s2 — durée : dot, badge, rate */
+.dur-row.on .dur-row-dot{border-color:#1A5EDB!important;background:#1A5EDB!important;}
+.dur-row.on{background:#EFF4FD!important;border-left:3px solid #1A5EDB!important;}
+.dur-row-badge-pop{background:#1A5EDB!important;color:#fff!important;}
+.dur-row-rate{color:#1A5EDB!important;}
+.dur-row.on .dur-row-rate{font-weight:800!important;}
+.dur-row.on .dur-row-total{color:#1A5EDB!important;font-weight:700!important;}
+.pdb-opt.on{border-color:#1A5EDB!important;background:#EFF4FD!important;color:#1A5EDB!important;}
+
+/* s3 — installation */
+.install-card.on{border-color:#1A5EDB!important;background:#EFF4FD!important;box-shadow:0 0 0 3px rgba(26,94,219,.15)!important;}
+.install-card-price{color:#1A5EDB!important;}
+.install-card.on .install-card-title{color:#1A5EDB!important;}
+
+/* s4 — créneaux date/heure */
+.cren-card.on{border-color:#1A5EDB!important;background:#EFF4FD!important;box-shadow:0 0 0 2px rgba(26,94,219,.18)!important;}
+.cren-card.on .cren-time{color:#1A5EDB!important;}
+.cren-card.on .cren-sub{color:#1A5EDB!important;opacity:.7!important;}
+.cren-card:hover:not(.on){border-color:#1A5EDB!important;}
+.ds-chip.on{border-color:#1A5EDB!important;background:#EFF4FD!important;box-shadow:0 0 0 2px rgba(26,94,219,.18)!important;}
+.ds-chip.on .ds-date{color:#1A5EDB!important;}
+.ds-chip:hover:not(.on):not(.complet){border-color:#1A5EDB!important;}
+.ds-custom-link:hover{color:#1A5EDB!important;border-color:#1A5EDB!important;}
+
+/* Legal & misc */
+.legal-accept:has(input:checked){border-color:#1A5EDB!important;background:#EFF4FD!important;}
+.unit2-toggle:has(input:checked){border-color:#1A5EDB!important;background:#EFF4FD!important;}
+.ref-share{background:#1A5EDB!important;}
+.ref-share:hover{background:#0D3FA0!important;}
+
+/* ── 2. Amélioration visuelle des cartes ── */
+/* Durée rows — plus aérées et lisibles */
+.dur-list{display:flex;flex-direction:column;gap:0!important;border:1.5px solid #E5EBF5!important;border-radius:16px!important;overflow:hidden!important;background:#fff!important;}
+.dur-row{
+  display:flex!important;align-items:center!important;gap:14px!important;
+  padding:18px 16px!important;
+  border-radius:0!important;
+  border:none!important;border-bottom:1px solid #EEF2F8!important;
+  margin:0!important;
+  background:#fff!important;
+  transition:background .15s,color .15s!important;
+}
+.dur-row:last-of-type{border-bottom:none!important;}
+.dur-row.on{border-left:4px solid #1A5EDB!important;}
+.dur-row-nights{font-size:16px!important;font-weight:700!important;color:#0E1726!important;}
+.dur-row-total{font-size:15px!important;font-weight:700!important;color:#0E1726!important;line-height:1.3!important;}
+.dur-row-rate{font-size:12px!important;font-weight:600!important;}
+.dur-row-save{font-size:11px!important;font-weight:700!important;color:#16a34a!important;}
+.dur-row-dot{width:16px!important;height:16px!important;min-width:16px!important;border-radius:50%!important;border:2px solid #CBD5E1!important;background:#fff!important;transition:border-color .15s,background .15s!important;flex-shrink:0!important;}
+.dur-row.on .dur-row-dot::after{content:'';display:block;width:6px;height:6px;border-radius:50%;background:#fff;margin:3px auto;}
+.dur-free-row-btn{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:7px!important;width:100%!important;padding:14px 16px!important;
+  margin-top:0!important;background:#F8FAFC!important;
+  border:none!important;border-top:1px solid #EEF2F8!important;
+  color:#4B5873!important;font-size:12.5px!important;font-weight:600!important;
+  cursor:pointer!important;font-family:var(--body)!important;
+  border-radius:0!important;
+  transition:color .15s,background .15s!important;
+}
+.dur-free-row-btn:hover{color:#1A5EDB!important;background:#EFF4FD!important;}
+
+/* Créneau cards — plus touchables */
+.cren-card{padding:18px 10px!important;min-height:76px!important;border-radius:14px!important;}
+.cren-time{font-size:18px!important;font-weight:800!important;}
+
+/* Date chips — plus larges */
+.ds-chip{padding:16px 4px 15px!important;min-height:80px!important;border-radius:16px!important;}
+.ds-date{font-size:17px!important;font-weight:800!important;}
+
+/* Install cards */
+.install-card{border-radius:16px!important;padding:20px 14px 16px!important;}
+.install-card-title{font-size:14px!important;font-weight:700!important;}
+.install-card-price{font-size:17px!important;font-weight:800!important;}
+.install-card-sub{font-size:12px!important;line-height:1.5!important;}
+
+/* s0 — centrage + taille */
+#s0 .sp-title{font-size:clamp(26px,6vw,34px)!important;text-align:center!important;margin-bottom:8px!important;}
+.choice-grid{padding:16px 0 0!important;gap:14px!important;}
+.choice-card{border-radius:22px!important;padding:26px 16px 22px!important;}
+.choice-title{font-size:17px!important;font-weight:800!important;letter-spacing:-.02em!important;}
+.choice-desc{font-size:13px!important;line-height:1.6!important;}
+.choice-ico{width:56px!important;height:56px!important;border-radius:16px!important;margin-bottom:14px!important;}
+
+/* Prod card — s2 */
+.prod-card{border-radius:18px!important;border:1.5px solid #E5EBF5!important;}
+.prod-name{font-size:20px!important;font-weight:800!important;letter-spacing:-.025em!important;}
+
+/* s4 slot cards */
+.s4-slot-card{border-radius:18px!important;padding:20px 18px!important;border-color:#E5EBF5!important;}
+.s4-slot-lbl{font-size:11px!important;letter-spacing:.10em!important;margin-bottom:12px!important;}
+
+/* Barre progress */
+.mob-progress-total{font-size:15px!important;font-weight:800!important;color:#1A5EDB!important;}
+.mob-progress-step{color:#1A5EDB!important;font-weight:800!important;}
+
+/* ── 3. Transitions entre étapes (slide gauche/droite) ── */
+@keyframes locairStepIn{from{opacity:0;transform:translateX(32px);}to{opacity:1;transform:translateX(0);}}
+@keyframes locairStepBack{from{opacity:0;transform:translateX(-32px);}to{opacity:1;transform:translateX(0);}}
+.step-panel.active{animation:locairStepIn .25s cubic-bezier(.4,0,.2,1);}
+.step-panel.slide-back.active{animation:locairStepBack .25s cubic-bezier(.4,0,.2,1);}
+
+/* ── 4. Badge confiance sous les choix s0 ── */
+.locair-trust-row{
+  display:flex;align-items:center;justify-content:center;
+  gap:8px;flex-wrap:wrap;margin-top:14px;padding:0 4px;
+}
+.locair-trust-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:600;color:#4B5873;
+  background:#EFF4FD;border-radius:100px;
+  padding:5px 12px;white-space:nowrap;
+  border:1px solid rgba(26,94,219,.12);
+}
+.locair-trust-pill svg{flex-shrink:0;stroke:#1A5EDB;fill:none;}
+</style>
+
+<script>
+/* Design upgrade — auto-avance + trust pills + direction (12/2026) */
+(function(){
+  /* ── Mémorise la direction pour l'animation ── */
+  var _prevStep = 0;
+  var _origGoTo = null;
+  document.addEventListener('DOMContentLoaded', function(){
+    if(typeof goTo === 'function'){
+      _origGoTo = goTo;
+      window.goTo = function(n, silent){
+        var panels = document.querySelectorAll('.step-panel');
+        var active = document.querySelector('.step-panel.active');
+        var curN = active ? parseInt((active.id||'s0').replace(/[^0-9]/g,'')) : 0;
+        panels.forEach(function(p){ p.classList.remove('slide-back'); });
+        if(n < curN){
+          setTimeout(function(){
+            var newPanel = document.getElementById('s'+n) || document.getElementById('sp'+n);
+            if(newPanel) newPanel.classList.add('slide-back');
+          }, 0);
+        }
+        return _origGoTo.call(window, n, silent);
+      };
+    }
+
+    /* ── Trust pills dans s0 ── */
+    var s0 = document.getElementById('s0');
+    if(s0 && !s0.querySelector('.locair-trust-row')){
+      var pills = document.createElement('div');
+      pills.className = 'locair-trust-row';
+      pills.innerHTML =
+        '<span class="locair-trust-pill"><svg width="11" height="11" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Aucune caution</span>' +
+        '<span class="locair-trust-pill"><svg width="11" height="11" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Livré demain</span>' +
+        '<span class="locair-trust-pill"><svg width="11" height="11" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Panne remplacée</span>';
+      s0.appendChild(pills);
+    }
+
+    /* ── Auto-avance après sélection d'une durée (dur-row) ── */
+    document.querySelectorAll('.dur-row[data-days]').forEach(function(row){
+      row.addEventListener('click', function(){
+        setTimeout(function(){
+          if(typeof goTo === 'function') goTo(3);
+        }, 420);
+      });
+    });
+
+    /* ── Auto-avance après sélection d'une carte d'installation ── */
+    document.querySelectorAll('.install-card').forEach(function(card){
+      card.addEventListener('click', function(){
+        setTimeout(function(){
+          if(typeof goTo === 'function') goTo(4);
+        }, 420);
+      });
+    });
+  });
+})();
+</script>
+
 <!-- ON LIVRE PARTOUT — mot qui tourne -->
 <section class="vb-mots" aria-label="Où nous livrons">
   <i class="vb-mots-goutte" aria-hidden="true"></i>
