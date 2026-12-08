@@ -7304,6 +7304,95 @@ a:hover{opacity:.85}
 }
 </style>
 
+<!-- ═══════════════════════════════════════════════════════
+     1 ÉCRAN · 1 ACTION — Formulaire plein écran (12/2026)
+     ═══════════════════════════════════════════════════════ -->
+<style>
+/* Overlay plein écran */
+.modal-overlay{padding:0!important;align-items:stretch!important;justify-content:stretch!important;}
+
+/* Modal plein écran */
+.modal{width:100%!important;height:100dvh!important;max-width:100%!important;max-height:100dvh!important;border-radius:0!important;flex-direction:column!important;box-shadow:none!important;overflow:hidden!important;}
+
+/* Cacher le stepper latéral */
+.modal-sidebar{display:none!important;}
+
+/* Corps du modal */
+.modal-body{flex:1!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;display:flex!important;flex-direction:column!important;background:#fff!important;width:100%!important;padding:0!important;border-radius:0!important;max-height:none!important;}
+
+/* Barre de progression — toujours visible */
+.mob-progress{display:flex!important;flex-wrap:wrap!important;align-items:center!important;position:sticky!important;top:0!important;z-index:10!important;background:#fff!important;padding:max(56px,calc(env(safe-area-inset-top,0px)+16px)) 20px 10px!important;border-bottom:1px solid #EEF2F8!important;flex-shrink:0!important;gap:0!important;}
+.mob-progress-step{font-size:11px!important;font-weight:700!important;color:#1A5EDB!important;letter-spacing:.06em!important;text-transform:uppercase!important;margin-right:6px!important;}
+.mob-progress-name{font-size:11px!important;color:#4B5873!important;flex:1!important;}
+.mob-progress-total{font-size:13px!important;font-weight:700!important;color:#0E1726!important;}
+.mob-progress-track{width:100%!important;height:3px!important;border-radius:100px!important;background:#EEF2F8!important;margin-top:8px!important;flex-shrink:0!important;}
+.mob-progress-fill{height:3px!important;background:#1A5EDB!important;border-radius:100px!important;transition:width .4s cubic-bezier(.25,.46,.45,.94)!important;}
+
+/* Bouton fermer — fixé en haut à droite */
+.modal-close{position:fixed!important;top:max(16px,env(safe-area-inset-top,0px))!important;right:16px!important;z-index:100!important;background:rgba(255,255,255,.95)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;border:1.5px solid #DDE6F5!important;box-shadow:0 2px 8px rgba(0,0,0,.1)!important;width:36px!important;height:36px!important;border-radius:50%!important;font-size:18px!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;}
+
+/* Panneaux d'étapes : centrés, max-width 540px */
+.step-panel{padding:24px 20px 100px!important;max-width:540px!important;margin:0 auto!important;width:100%!important;box-sizing:border-box!important;flex:1!important;}
+
+/* Titres des étapes : grands et gras */
+.sp-title{font-size:clamp(22px,5vw,28px)!important;font-weight:900!important;letter-spacing:-.03em!important;line-height:1.2!important;margin-bottom:4px!important;color:#0E1726!important;}
+
+/* Navigation fixée en bas */
+.modal-nav{position:fixed!important;bottom:0!important;left:0!important;right:0!important;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 10px)!important;background:rgba(255,255,255,.97)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;border-top:1px solid #EEF2F8!important;z-index:20!important;margin:0!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:10px!important;}
+
+/* Bouton Suivant — pill */
+.btn-next{flex:1!important;padding:15px 20px!important;font-size:15px!important;font-weight:700!important;border-radius:100px!important;min-height:50px!important;}
+
+/* Bouton Retour */
+.btn-back{flex-shrink:0!important;padding:12px 16px!important;font-size:13px!important;font-weight:500!important;white-space:nowrap!important;color:#4B5873!important;background:transparent!important;border:1.5px solid #DDE6F5!important;border-radius:100px!important;}
+
+/* Étape 0 (choix) : centré verticalement */
+#s0.step-panel{display:flex!important;flex-direction:column!important;justify-content:center!important;padding-bottom:40px!important;}
+#s0.step-panel.active{display:flex!important;}
+
+@media(min-width:541px){
+  .mob-progress{padding:20px max(20px,calc(50% - 270px)) 10px!important;}
+  .modal-nav{padding-left:max(20px,calc(50% - 270px))!important;padding-right:max(20px,calc(50% - 270px))!important;}
+}
+@media(max-width:540px){
+  .step-panel{padding:20px 16px 90px!important;}
+  .modal-nav{padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 8px)!important;}
+  .btn-next{font-size:14px!important;padding:13px 16px!important;}
+}
+</style>
+
+<script>
+/* Geste retour (bouton physique / swipe Android) dans le formulaire */
+(function(){
+  document.addEventListener('DOMContentLoaded',function(){
+    var overlay=document.getElementById('overlay');
+    if(!overlay)return;
+    var obs=new MutationObserver(function(){
+      if(overlay.classList.contains('open')&&(!history.state||!history.state.locairModal)){
+        history.pushState({locairModal:true},'');
+      }
+    });
+    obs.observe(overlay,{attributes:true,attributeFilter:['class']});
+    window.addEventListener('popstate',function(){
+      if(!overlay.classList.contains('open'))return;
+      var active=document.querySelector('.step-panel.active');
+      if(!active)return;
+      var id=active.id;
+      if(id==='s0'||id==='sp1'){
+        if(typeof closeModal==='function')closeModal();
+      } else {
+        var back=active.querySelector('.btn-back');
+        if(back){back.click();history.pushState({locairModal:true},'');}
+        else if(typeof goTo==='function'){
+          var m=id.match(/s(\d+)/);
+          if(m){goTo(parseInt(m[1])-1);history.pushState({locairModal:true},'');}
+        }
+      }
+    });
+  });
+})();
+</script>
+
 <!-- ON LIVRE PARTOUT — mot qui tourne -->
 <section class="vb-mots" aria-label="Où nous livrons">
   <i class="vb-mots-goutte" aria-hidden="true"></i>
