@@ -99,8 +99,14 @@ em{font-style:italic}
 .duo-a{background:var(--blue);color:#fff}
 .duo-b{background:#fff;color:var(--blue-d)}
 .duo-ou{color:rgba(255,255,255,.6);font-weight:700;font-size:14px}
-.xp2h{margin:0;width:100%;text-align:center;color:rgba(255,255,255,.8);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;animation:xpulse 3.5s ease-in-out infinite;will-change:opacity}
-@keyframes xpulse{0%,55%,100%{opacity:.55}75%{opacity:1}}
+/* Bandeau Express 2h (07/12/2026) : visible uniquement quand l'option est
+   vraiment disponible aujourd'hui (avant 18h, heure de Paris) — voir le
+   script après le bandeau. Jamais d'annonce négative ("plus disponible") :
+   on l'efface plutôt que de le dire. */
+.express-bar{background:#1A5EDB;color:#fff}
+.express-bar .wrap{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;flex-wrap:wrap;text-align:center}
+.express-bar p{margin:0;font-size:13.5px;font-weight:700}
+.express-bar a{color:#fff;font-weight:900;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 @keyframes bandIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes breathe{0%,100%{transform:scale(1)}55%{transform:scale(1.024)}}
 @keyframes ctaPulse{0%,65%,100%{transform:scale(1);opacity:0}38%{transform:scale(1.22);opacity:1}}
@@ -168,8 +174,15 @@ em{font-style:italic}
 .sec-h{font-weight:900;font-size:clamp(34px,4.4vw,52px);line-height:1;letter-spacing:-.04em;margin-bottom:28px}
 .sec-h em{color:var(--blue)}
 .avis,.faq{margin-top:64px;content-visibility:auto;contain-intrinsic-size:0 420px}
-.avis-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.rc{background:#fff;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px}
+/* Avis : bande qui défile lentement toute seule (07/12/2026) — les avis sont
+   dupliqués une fois dans le HTML pour une boucle sans à-coup (translateX
+   de 0 à -50%, qui correspond exactement à la largeur du 1er jeu de cartes).
+   En pause au survol/focus pour laisser le temps de lire. */
+.avis-track{overflow:hidden}
+.avis-g{display:flex;gap:16px;width:max-content;animation:avisScroll 42s linear infinite}
+.avis-track:hover .avis-g,.avis-track:focus-within .avis-g{animation-play-state:paused}
+@keyframes avisScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.rc{background:#fff;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px;flex:0 0 380px;width:380px}
 .st{color:#F59E0B;letter-spacing:2px}
 .rc blockquote{font-size:17px;line-height:1.55}
 .rc figcaption{font-size:14px;color:var(--grey);margin-top:auto}
@@ -188,18 +201,18 @@ em{font-style:italic}
 .fu{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
 .fu.vis{opacity:1;transform:none}
 .fu.vis.tile:hover{transform:translateY(-4px)}
-@media(prefers-reduced-motion:reduce){.fu{opacity:1;transform:none;transition:none}.tile,.tile>img,.wide-img img{transition:none}.tile:hover,.fu.vis.tile:hover{transform:none}.tile:hover>img,.tile:hover .wide-img img{transform:none}.band,.duo-a,.duo-a::after,.tile:not(:hover)>img,.tile:not(:hover) .wide-img img,.trust.vis li{animation:none}}
+@media(prefers-reduced-motion:reduce){.fu{opacity:1;transform:none;transition:none}.tile,.tile>img,.wide-img img{transition:none}.tile:hover,.fu.vis.tile:hover{transform:none}.tile:hover>img,.tile:hover .wide-img img{transform:none}.band,.duo-a,.duo-a::after,.tile:not(:hover)>img,.tile:not(:hover) .wide-img img,.trust.vis li{animation:none}.avis-track{overflow-x:auto}.avis-g{animation:none}.avis-g [aria-hidden="true"]{display:none}}
 
 /* Tablette */
 @media(max-width:1100px){
   .tile-h{font-size:64px}.tile-h-m{font-size:48px}.wide-c .tile-h{font-size:56px}
   .trust{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .avis-g{grid-template-columns:1fr}
 }
 /* Téléphone */
 @media(max-width:760px){
   #appareils{margin-bottom:-14px}
   .wrap{padding:0 16px}
+  .rc{width:300px;flex:0 0 300px;padding:22px}
   .hd-in{height:auto;grid-template-columns:1fr auto;padding-top:8px;gap:0 12px}
   .hd-ico{margin-right:-10px}
   .hd-nav{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:0;margin:0 -10px;border-top:1px solid var(--line)}
@@ -239,6 +252,17 @@ em{font-style:italic}
 
 </head>
 <body>
+<div class="express-bar" id="express-bar" hidden>
+  <div class="wrap"><p>⚡ Option livraison sous 2h disponible — <a href="/reserver">Je réserve</a></p></div>
+</div>
+<script>
+(function(){
+  try{
+    var h = parseInt(new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'numeric',hour12:false}).format(new Date()),10);
+    if(h < 18){ document.getElementById('express-bar').hidden = false; }
+  }catch(e){}
+})();
+</script>
 <header class="hd">
   <div class="wrap hd-in">
     <a href="/" class="logo" aria-label="Loc’Air, accueil">Loc<em>’Air</em></a>
@@ -273,7 +297,6 @@ em{font-style:italic}
         Retrait<span class="duo-x">&nbsp;en</span> boutique
       </a>
     </div>
-    <p class="xp2h">Express 2h &mdash; commande avant 18h</p>
   </div>
 </section>
 
@@ -349,10 +372,15 @@ em{font-style:italic}
 
   <section class="avis fu" id="avis" aria-labelledby="avis-t">
     <h2 class="sec-h" id="avis-t">Ce qu’ils <em>en disent</em></h2>
-    <div class="avis-g">
-      <figure class="rc"><span class="st" aria-label="5 étoiles">★★★★★</span><blockquote>Parfait pour notre colocation ! Aly a installé deux clims en moins d’une heure, tout compris dans le prix. On a passé l’été au frais sans se ruiner.</blockquote><figcaption><b>Sophie Margot</b> · juillet 2026</figcaption></figure>
-      <figure class="rc"><span class="st" aria-label="5 étoiles">★★★★★</span><blockquote>Je me suis retrouvée avec ma clim en panne par cette chaleur avec mes chats et un bébé à la maison et j’ai eu la chance de tomber là-dessus, vraiment au top !</blockquote><figcaption><b>Anaïs Adamowicz</b> · juin 2026</figcaption></figure>
-      <figure class="rc"><span class="st" aria-label="5 étoiles">★★★★★</span><blockquote>Super expérience avec cette entreprise. Installation professionnelle et service client réactif. Le climatiseur était performant et bien entretenu.</blockquote><figcaption><b>Touzé Mike</b> · juin 2026</figcaption></figure>
+    <div class="avis-track">
+      <div class="avis-g">
+        <figure class="rc"><span class="st" aria-label="5 étoiles">★★★★★</span><blockquote>Parfait pour notre colocation ! Aly a installé deux clims en moins d’une heure, tout compris dans le prix. On a passé l’été au frais sans se ruiner.</blockquote><figcaption><b>Sophie Margot</b> · juillet 2026</figcaption></figure>
+        <figure class="rc"><span class="st" aria-label="5 étoiles">★★★★★</span><blockquote>Je me suis retrouvée avec ma clim en panne par cette chaleur avec mes chats et un bébé à la maison et j’ai eu la chance de tomber là-dessus, vraiment au top !</blockquote><figcaption><b>Anaïs Adamowicz</b> · juin 2026</figcaption></figure>
+        <figure class="rc"><span class="st" aria-label="5 étoiles">★★★★★</span><blockquote>Super expérience avec cette entreprise. Installation professionnelle et service client réactif. Le climatiseur était performant et bien entretenu.</blockquote><figcaption><b>Touzé Mike</b> · juin 2026</figcaption></figure>
+        <figure class="rc" aria-hidden="true"><span class="st">★★★★★</span><blockquote>Parfait pour notre colocation ! Aly a installé deux clims en moins d’une heure, tout compris dans le prix. On a passé l’été au frais sans se ruiner.</blockquote><figcaption><b>Sophie Margot</b> · juillet 2026</figcaption></figure>
+        <figure class="rc" aria-hidden="true"><span class="st">★★★★★</span><blockquote>Je me suis retrouvée avec ma clim en panne par cette chaleur avec mes chats et un bébé à la maison et j’ai eu la chance de tomber là-dessus, vraiment au top !</blockquote><figcaption><b>Anaïs Adamowicz</b> · juin 2026</figcaption></figure>
+        <figure class="rc" aria-hidden="true"><span class="st">★★★★★</span><blockquote>Super expérience avec cette entreprise. Installation professionnelle et service client réactif. Le climatiseur était performant et bien entretenu.</blockquote><figcaption><b>Touzé Mike</b> · juin 2026</figcaption></figure>
+      </div>
     </div>
   </section>
 
