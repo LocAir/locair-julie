@@ -7523,6 +7523,30 @@ a:hover{opacity:.85}
   border:1px solid rgba(26,94,219,.12);
 }
 .locair-trust-pill svg{flex-shrink:0;stroke:#1A5EDB;fill:none;}
+
+/* ── 5. Corriger var(--blue) global (était #000000 par héritage) ── */
+:root{--blue:#1A5EDB;--blue-lt:#EFF4FD;}
+
+/* ── 6. Typographie des panneaux d'étapes ── */
+.sp-head{text-align:left!important;}
+.sp-sub{font-size:14px!important;color:#4B5873!important;font-weight:400!important;font-style:normal!important;margin-top:4px!important;}
+#s0 .sp-head{text-align:center!important;}
+
+/* ── 7. Champs de formulaire — style homepage ── */
+.fld{margin-bottom:20px!important;}
+.addr-field,.fld input[type=text],.fld input[type=tel],.fld input[type=email],.fld textarea,.fld select{
+  border:1.5px solid #DDE6F5!important;border-radius:14px!important;
+  font-size:16px!important;background:#fff!important;color:#0E1726!important;
+  transition:border-color .2s,box-shadow .2s!important;
+}
+.addr-field:focus-within,.fld:focus-within input,.fld:focus-within textarea{
+  border-color:#1A5EDB!important;box-shadow:0 0 0 3px rgba(26,94,219,.12)!important;
+}
+.fld>label,.fld .fld-label-row label{font-size:12px!important;font-weight:700!important;color:#4B5873!important;text-transform:uppercase!important;letter-spacing:.05em!important;margin-bottom:8px!important;}
+
+/* ── 8. Icônes SVG dans les cartes ── */
+.choice-ico svg{stroke:#1A5EDB!important;}
+.choice-card.choice-primary .choice-ico svg{stroke:#fff!important;}
 </style>
 
 <script>
@@ -7576,6 +7600,18 @@ a:hover{opacity:.85}
         setTimeout(function(){
           if(typeof goTo === 'function') goTo(4);
         }, 420);
+      });
+    });
+
+    /* ── Auto-avance après sélection d'un créneau heure ── */
+    document.querySelectorAll('.cren-card').forEach(function(card){
+      card.addEventListener('click', function(){
+        setTimeout(function(){
+          var active = document.querySelector('.step-panel.active');
+          if(!active) return;
+          var nb = active.querySelector('.btn-next');
+          if(nb && !nb.disabled) nb.click();
+        }, 380);
       });
     });
   });
