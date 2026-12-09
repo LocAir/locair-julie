@@ -20,6 +20,16 @@ function setSession(token, role, nom){
 function applyRoleVisibility(){
   document.querySelectorAll('[data-tab="equipe"]').forEach(b => b.classList.toggle('hidden', ROLE !== 'administrateur'));
 }
+// Pour les champs de recherche (réservations, livraisons, clients) : sans
+// ça, chaque lettre tapée relançait tout de suite le rendu de la liste
+// complète, ce qui ralentit la frappe sur une longue liste.
+function debounce(fn, wait){
+  let t;
+  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); };
+}
+const renderReservationsDebounced = debounce(() => renderReservations(), 220);
+const renderLivraisonsDebounced = debounce(() => renderLivraisons(), 220);
+const renderClientsDebounced = debounce(() => renderClients(), 220);
 
 // ── Ville/zone sélectionnée (multi-ville) ─────────────────────────────────
 // Plutôt que de retoucher chaque site d'appel fetch(API('admin-...'), ...)
@@ -645,6 +655,12 @@ function safeHref(url) {
 // jour manquantes, statistiques "aujourd'hui" faussées, etc.).
 function todayParisStr(){
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+// Jour de la semaine à Paris (0=dimanche .. 6=samedi), sans jamais repasser par
+// l'heure locale du navigateur — construit sur la date-calendrier de
+// todayParisStr() (minuit UTC de ce jour-là) puis lu avec getUTCDay().
+function parisWeekday(){
+  return new Date(todayParisStr() + 'T00:00:00Z').getUTCDay();
 }
 // Heure de Paris (h/m) — même logique que _parisNow() du site (index.html),
 // nécessaire pour calculer le créneau d'une réservation Express créée à la
@@ -2135,17 +2151,19 @@ function dismissMorningBanner(){
 // l'alerte réactive existante ("virement demandé par le livreur") par un
 // rappel proactif hebdomadaire, même si personne n'a rien demandé.
 function currentMondayKey(){
-  const d = new Date();
-  const day = d.getDay(); // 0=dimanche .. 6=samedi
+  // Date-calendrier de Paris (minuit UTC de ce jour-là), jamais l'heure locale
+  // du navigateur — sinon cette clé (et donc le lundi détecté) pouvait se
+  // décaler d'un jour pour un admin hors du fuseau de Paris.
+  const d = new Date(todayParisStr() + 'T00:00:00Z');
+  const day = d.getUTCDay(); // 0=dimanche .. 6=samedi
   const diffToMonday = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diffToMonday);
+  d.setUTCDate(d.getUTCDate() + diffToMonday);
   return d.toISOString().slice(0, 10);
 }
 function renderVirementMondayBanner(){
   const zone = document.getElementById('virement-monday-banner-zone');
   if(!zone) return;
-  const now = new Date();
-  const isMondayMorningOrLater = now.getDay() === 1 && now.getHours() >= 8;
+  const isMondayMorningOrLater = parisWeekday() === 1 && parisNowHM().h >= 8;
   const mondayKey = currentMondayKey();
   if(!isMondayMorningOrLater || localStorage.getItem('a_virement_monday_seen') === mondayKey){
     zone.innerHTML = '';
@@ -3763,29 +3781,43 @@ function openEditReservationModal(id){
   okBtn.onclick = async () => {
     const errEl = document.getElementById('er-err');
     errEl.style.display = 'none';
+    ['er-prenom','er-nom','er-adresse'].forEach(id => document.getElementById(id)?.classList.remove('field-err'));
+    const body = {
+      action: 'update', id,
+      prenom: document.getElementById('er-prenom').value.trim(),
+      nom: document.getElementById('er-nom').value.trim(),
+      tel: document.getElementById('er-tel').value.trim(),
+      tel_secondaire: document.getElementById('er-tel2').value.trim(),
+      email: document.getElementById('er-email').value.trim(),
+      adresse: document.getElementById('er-adresse').value.trim(),
+      quantite: document.getElementById('er-qte').value,
+      prix_total_cents: Math.round((parseFloat(document.getElementById('er-prix').value)||0)*100),
+      logement: document.getElementById('er-logement').value,
+      parrain_code: document.getElementById('er-parrain').value.trim(),
+      motifs: [...document.querySelectorAll('#er-motifs button.on')].map(b => b.dataset.motif).join(', '),
+      mkt_consent: document.getElementById('er-mkt').checked,
+      creneau_recuperation: document.getElementById('er-cren-recup').value || null,
+      date_recuperation_souhaitee: document.getElementById('er-date-recup').value || null,
+      ...typeClientPayload('er'),
+      ...logisticsPayload('er'),
+    };
+    delete body.creneau_livraison; // pas de champ créneau ici, ne rien écraser par erreur
+    // Même garde-fou que la création d'une réservation (nr-prenom/nr-nom/nr-adresse) :
+    // sans ça, cette fenêtre pouvait enregistrer un nom ou une adresse vides.
+    const missing = [
+      ['er-prenom', !body.prenom], ['er-nom', !body.nom], ['er-adresse', !body.adresse],
+    ].filter(([,bad]) => bad).map(([id]) => id);
+    if(missing.length){
+      missing.forEach(id => document.getElementById(id)?.classList.add('field-err'));
+      errEl.textContent = 'Prénom, nom et adresse sont obligatoires — les champs en rouge sont à compléter.';
+      errEl.style.display = 'block';
+      const first = document.getElementById(missing[0]);
+      first?.scrollIntoView({behavior:'smooth', block:'center'});
+      first?.focus();
+      return;
+    }
     okBtn.disabled = true;
     try{
-      const motifs = [...document.querySelectorAll('#er-motifs button.on')].map(b => b.dataset.motif).join(', ');
-      const body = {
-        action: 'update', id,
-        prenom: document.getElementById('er-prenom').value.trim(),
-        nom: document.getElementById('er-nom').value.trim(),
-        tel: document.getElementById('er-tel').value.trim(),
-        tel_secondaire: document.getElementById('er-tel2').value.trim(),
-        email: document.getElementById('er-email').value.trim(),
-        adresse: document.getElementById('er-adresse').value.trim(),
-        quantite: document.getElementById('er-qte').value,
-        prix_total_cents: Math.round((parseFloat(document.getElementById('er-prix').value)||0)*100),
-        logement: document.getElementById('er-logement').value,
-        parrain_code: document.getElementById('er-parrain').value.trim(),
-        motifs,
-        mkt_consent: document.getElementById('er-mkt').checked,
-        creneau_recuperation: document.getElementById('er-cren-recup').value || null,
-        date_recuperation_souhaitee: document.getElementById('er-date-recup').value || null,
-        ...typeClientPayload('er'),
-        ...logisticsPayload('er'),
-      };
-      delete body.creneau_livraison; // pas de champ créneau ici, ne rien écraser par erreur
       const r2 = await fetch(API('admin-reservations'), {method:'POST', headers:authHeaders(), body:JSON.stringify(body)});
       const d = await r2.json();
       if(!r2.ok) throw new Error(d.error||'Erreur');
@@ -3869,7 +3901,7 @@ function renderReservationsToolbar(){
       <div class="list-toolbar">
         <div style="position:relative;flex:1;min-width:160px">
           <span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--grey-soft);display:flex;pointer-events:none" aria-hidden="true">${IC_SEARCH}</span>
-          <input type="text" id="resa-search" placeholder="Client, adresse, référence…" style="padding-left:36px;margin-bottom:0" oninput="renderReservations()"/>
+          <input type="text" id="resa-search" placeholder="Client, adresse, référence…" style="padding-left:36px;margin-bottom:0" oninput="renderReservationsDebounced()"/>
         </div>
         ${!RESERVATIONS_SHOW_MASQUEES ? `<button class="btn ${RESA_SELECTION_MODE?'btn-blue':'btn-grey'}" style="padding:7px 14px;font-size:13px" onclick="toggleResaSelectMode()">${RESA_SELECTION_MODE?'✓ Sélection activée':'☑ Sélectionner'}</button>` : ''}
         <button class="list-toolbar-export" onclick="exportReservationsCsv()" title="Exporter la liste en CSV">${IC_DOWNLOAD} CSV</button>
@@ -4574,19 +4606,27 @@ async function ensurePricingConfigLoaded(){
     if(r.ok && d.pricing) TARIFS_CACHE = d.pricing;
   }catch(e){} // pas grave : prCalcBase retombe sur PR_DEFAULT_PRICING
 }
+// Staircase par paliers (1 → j1 → j2 → j3 → au-delà), en centimes — seule
+// implémentation du calcul, réutilisée par prCalcBase (aperçu
+// réservation/prolongation/devis) et tarifsPreviewCalc (aperçu de l'onglet
+// Tarifs) : avant l'audit du 2026-09-16, ce calcul était écrit deux fois en
+// parallèle et l'une des deux copies avait fini par tourner sur une grille
+// périmée sans que l'autre ne bouge.
+function tieredPriceCents(c, jours){
+  jours = Math.max(1, jours);
+  const j1 = c.palier1_max_jours, j2 = c.palier2_max_jours, j3 = c.palier3_max_jours;
+  const p1 = c.palier1_tarif_cents, p2 = c.palier2_tarif_cents, p3 = c.palier3_tarif_cents, p4 = c.palier4_tarif_cents;
+  if(jours<=j1) return jours*p1;
+  if(jours<=j2) return j1*p1+(jours-j1)*p2;
+  if(jours<=j3) return j1*p1+(j2-j1)*p2+(jours-j2)*p3;
+  return j1*p1+(j2-j1)*p2+(j3-j2)*p3+(jours-j3)*p4;
+}
 // Durée minimale de location : 7 jours par défaut (le palier 3-6 jours
 // n'existe plus) — pas de plancher forcé ici pour laisser l'admin composer
 // une durée plus courte à la main si besoin (ex. geste commercial), au tarif
 // du premier palier.
 function prCalcBase(d){
-  d = Math.max(1,d);
-  const c = TARIFS_CACHE || PR_DEFAULT_PRICING;
-  const j1 = c.palier1_max_jours, j2 = c.palier2_max_jours, j3 = c.palier3_max_jours;
-  const p1 = c.palier1_tarif_cents/100, p2 = c.palier2_tarif_cents/100, p3 = c.palier3_tarif_cents/100, p4 = c.palier4_tarif_cents/100;
-  if(d<=j1) return d*p1;
-  if(d<=j2) return j1*p1+(d-j1)*p2;
-  if(d<=j3) return j1*p1+(j2-j1)*p2+(d-j2)*p3;
-  return j1*p1+(j2-j1)*p2+(j3-j2)*p3+(d-j3)*p4;
+  return tieredPriceCents(TARIFS_CACHE || PR_DEFAULT_PRICING, d) / 100;
 }
 function prDiffDays(a,b){ return Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/86400000); }
 function prAddDay(iso){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+1); return d.toISOString().slice(0,10); }
@@ -5767,7 +5807,7 @@ function renderLivraisonsToolbar(){
     <div id="liv-liste-view" class="${LIVRAISONS_VIEW!=='liste'?'hidden':''}">
       <div style="position:relative">
         <span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--grey-soft);display:flex;pointer-events:none" aria-hidden="true">${IC_SEARCH}</span>
-        <input type="text" id="liv-search" placeholder="Client, adresse, référence…" style="padding-left:36px" oninput="renderLivraisons()"/>
+        <input type="text" id="liv-search" placeholder="Client, adresse, référence…" style="padding-left:36px" oninput="renderLivraisonsDebounced()"/>
       </div>
       <div class="filter-scroll" style="margin:16px 0">
         ${filters.map(f => `<button class="${!LIVRAISONS_SHOW_MASQUEES && LIVRAISONS_FILTER===f.key?'on':''}" onclick="setLivraisonsFilter('${f.key}')">${f.label}</button>`).join('')}
@@ -5805,18 +5845,15 @@ function toggleCreateMissionMode(value){
 }
 async function openCreateMissionModal(){
   closeModal();
-  let resas = [];
-  let appareilsDispo = [];
-  try{
-    const r = await fetch(API('admin-reservations'), {method:'POST', headers:authHeaders(), body:JSON.stringify({action:'list'})});
-    const d = await r.json();
-    resas = (d.reservations||[]).filter(res => res.statut==='confirmee' && !res.masquee);
-  }catch(e){}
-  try{
-    const r = await fetch(API('admin-stock'), {method:'POST', headers:authHeaders(), body:'{}'});
-    const d = await r.json();
-    appareilsDispo = (d.appareils||[]).filter(a => a.statut==='disponible' && !a.en_location);
-  }catch(e){}
+  // Les deux appels sont indépendants (réservations, puis stock) — lancés en
+  // même temps au lieu de l'un après l'autre, sinon l'ouverture de la fenêtre
+  // attendait deux fois la durée nécessaire.
+  const [resas, appareilsDispo] = await Promise.all([
+    fetch(API('admin-reservations'), {method:'POST', headers:authHeaders(), body:JSON.stringify({action:'list'})})
+      .then(r => r.json()).then(d => (d.reservations||[]).filter(res => res.statut==='confirmee' && !res.masquee)).catch(() => []),
+    fetch(API('admin-stock'), {method:'POST', headers:authHeaders(), body:'{}'})
+      .then(r => r.json()).then(d => (d.appareils||[]).filter(a => a.statut==='disponible' && !a.en_location)).catch(() => []),
+  ]);
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   overlay.id = 'modal-overlay-el';
@@ -5826,7 +5863,7 @@ async function openCreateMissionModal(){
   const appareilOptions = appareilsDispo.map(a =>
     `<option value="${a.id}">n°${a.numero}${a.reference?' · '+escHtml(a.reference):''}</option>`
   ).join('');
-  const transpOptions = TRANSPORTEURS_CACHE.filter(t => t.actif && t.nom !== TEST_TRANSPORTEUR_NOM)
+  const transpOptions = TRANSPORTEURS_CACHE.filter(t => t.actif && !isTestTransporteur(t))
     .map(t => `<option value="${t.id}">${escHtml(t.nom)}</option>`).join('');
   const today = todayParisStr();
   overlay.innerHTML = `
@@ -6977,7 +7014,7 @@ function renderAffectBoard(){
   if(!AFFECT_STAGED) initAffectStaged();
   const missions = affectMissionsToday();
   const byId = new Map(missions.map(m => [String(m.id), m]));
-  const transporteurs = TRANSPORTEURS_CACHE.filter(t => t.actif && t.nom !== TEST_TRANSPORTEUR_NOM);
+  const transporteurs = TRANSPORTEURS_CACHE.filter(t => t.actif && !isTestTransporteur(t));
 
   const sortIds = ids => ids.map(id => byId.get(id)).filter(Boolean)
     .sort((a,b) => (a.creneau||'').localeCompare(b.creneau||'') || a.id-b.id);
@@ -7231,6 +7268,11 @@ function chargeJourHtml(transporteurId, livraisons){
 // virement réel ne puisse s'accumuler dessus même si une mission lui est
 // assignée par erreur pendant un test).
 const TEST_TRANSPORTEUR_NOM = '🧪 Test (aperçu admin)';
+// Seul point de comparaison (6 sites avant ce correctif) : si le nom réservé
+// change un jour, il n'y a plus qu'ici à le mettre à jour au lieu de risquer
+// d'en oublier un et de voir le transporteur de test réapparaître dans de
+// vraies listes de répartition.
+function isTestTransporteur(t){ return t?.nom === TEST_TRANSPORTEUR_NOM; }
 async function createTestTransporteur(){
   try{
     const r = await fetch(API('admin-transporteurs'), {method:'POST', headers:authHeaders(), body:JSON.stringify({action:'create', nom: TEST_TRANSPORTEUR_NOM, taux_livraison_cents:0, taux_recuperation_cents:0})});
@@ -7431,7 +7473,7 @@ async function loadTransporteursEquipe(silent){
     const statsByT = {};
     (sd.transporteurs||[]).forEach(s => { statsByT[s.id] = s; });
 
-    const testTransp = (d.transporteurs||[]).find(t => t.nom === TEST_TRANSPORTEUR_NOM);
+    const testTransp = (d.transporteurs||[]).find(t => isTestTransporteur(t));
     const testCardHtml = `
       <div class="card" style="border-color:var(--blue)">
         <h2>${IC_FLASK} Environnement de test</h2>
@@ -7446,7 +7488,7 @@ async function loadTransporteursEquipe(silent){
     // une mission maintenant), en pause ensuite, inactifs en dernier — sans
     // ça, un transporteur qui a quitté l'équipe se noyait au tri alphabétique
     // au milieu de ceux encore opérationnels.
-    const transpTries = [...(d.transporteurs||[]).filter(t => t.nom !== TEST_TRANSPORTEUR_NOM)]
+    const transpTries = [...(d.transporteurs||[]).filter(t => !isTestTransporteur(t))]
       .sort((a,b) => {
         const rang = t => !t.actif ? 2 : (t.en_pause ? 1 : 0);
         return rang(a) - rang(b);
@@ -7766,7 +7808,7 @@ async function loadTransporteursRevenus(silent){
     const r = await fetch(API('admin-virements'), {method:'POST', headers:authHeaders(), body:JSON.stringify({action:'summary'})});
     const d = await r.json();
     if(!r.ok) throw new Error(d.error||'Erreur');
-    const transporteurs = (d.transporteurs||[]).filter(t => t.nom !== TEST_TRANSPORTEUR_NOM);
+    const transporteurs = (d.transporteurs||[]).filter(t => !isTestTransporteur(t));
     if(!transporteurs.length){ zone.innerHTML = '<p class="empty">Aucun transporteur.</p>'; return; }
     zone.innerHTML = sortParUrgenceVirement(transporteurs).map(transporteurRevenusCardHtml).join('');
   }catch(e){
@@ -8256,7 +8298,7 @@ async function loadVirementsTab(silent){
     if(!tr.ok) throw new Error(td.error||'Erreur');
     if(!pr.ok) throw new Error(pd.error||'Erreur');
 
-    const transporteurs = (td.transporteurs||[]).filter(t => t.nom !== TEST_TRANSPORTEUR_NOM);
+    const transporteurs = (td.transporteurs||[]).filter(t => !isTestTransporteur(t));
     const partenaires   = pd.partenaires || [];
     const aVerserTransp = transporteurs.reduce((s,t)=>s+(t.non_verse_cents||0),0);
     const aVerserPart   = partenaires.reduce((s,p)=>s+(p.non_verse_cents||0),0);
@@ -9491,7 +9533,8 @@ function clientsTableHtml(items){
 }
 function renderClients(){
   const zone = document.getElementById('tab-clients');
-  const q = (document.getElementById('cli-search')?.value || '').trim().toLowerCase();
+  const oldSearch = document.getElementById('cli-search');
+  const q = (oldSearch?.value || '').trim().toLowerCase();
   let items = CLIENTS_CACHE;
   if(q){
     items = items.filter(c => [c.prenom,c.nom,c.tel,c.email].filter(Boolean).join(' ').toLowerCase().includes(q));
@@ -9499,12 +9542,22 @@ function renderClients(){
   const listHtml = items.length
     ? `<div class="table-toggle-zone"><div class="row-grid">${items.map(clientCardHtml).join('')}</div>${clientsTableHtml(items)}</div>`
     : '<p class="empty">👤 Aucun client pour l\'instant.</p>';
+  // Le champ de recherche est recréé à chaque rendu (il fait partie du HTML
+  // regénéré) — sans ça, il perdait le focus et la position du curseur
+  // pendant la frappe.
+  const hadFocus = document.activeElement === oldSearch;
+  const caret = oldSearch?.selectionStart;
   zone.innerHTML = `
     <div class="list-toolbar">
-      <input type="text" id="cli-search" placeholder="🔎 Rechercher un client, un téléphone…" oninput="renderClients()" value="${escHtml(document.getElementById('cli-search')?.value||'')}"/>
+      <input type="text" id="cli-search" placeholder="🔎 Rechercher un client, un téléphone…" oninput="renderClientsDebounced()" value="${escHtml(oldSearch?.value||'')}"/>
       <button class="list-toolbar-export" onclick="exportClientsCsv()" title="Exporter la liste en CSV">${IC_DOWNLOAD} CSV</button>
     </div>
     ${listHtml}`;
+  if(hadFocus){
+    const newSearch = document.getElementById('cli-search');
+    newSearch?.focus();
+    if(caret!=null) newSearch?.setSelectionRange(caret, caret);
+  }
 }
 function exportClientsCsv(){
   if(!CLIENTS_CACHE.length){ showToast('Aucun client à exporter', 'error'); return; }
@@ -11508,11 +11561,7 @@ async function loadTarifs(silent){
 // voie tout de suite l'effet concret d'un changement avant de valider,
 // plutôt que de deviner le résultat d'un calcul par palier dans sa tête.
 function tarifsPreviewCalc(c, jours){
-  jours = Math.max(1, jours);
-  if(jours <= c.palier1_max_jours) return jours * c.palier1_tarif_cents;
-  if(jours <= c.palier2_max_jours) return c.palier1_max_jours*c.palier1_tarif_cents + (jours-c.palier1_max_jours)*c.palier2_tarif_cents;
-  if(jours <= c.palier3_max_jours) return c.palier1_max_jours*c.palier1_tarif_cents + (c.palier2_max_jours-c.palier1_max_jours)*c.palier2_tarif_cents + (jours-c.palier2_max_jours)*c.palier3_tarif_cents;
-  return c.palier1_max_jours*c.palier1_tarif_cents + (c.palier2_max_jours-c.palier1_max_jours)*c.palier2_tarif_cents + (c.palier3_max_jours-c.palier2_max_jours)*c.palier3_tarif_cents + (jours-c.palier3_max_jours)*c.palier4_tarif_cents;
+  return tieredPriceCents(c, jours);
 }
 function readTarifsForm(){
   const num = (id) => parseFloat(document.getElementById(id).value);
@@ -11777,7 +11826,7 @@ function promoVilleName(id){
   return PROMO_VILLES_CACHE.find(v=>v.id===id)?.name || ('#'+id);
 }
 function promoStatusLabel(p){
-  const today = new Date().toISOString().slice(0,10);
+  const today = todayParisStr();
   if(!p.actif) return {txt:'Désactivée', cls:'inactif'};
   if(p.date_fin && today > p.date_fin) return {txt:'Expirée', cls:'inactif'};
   if(p.date_debut && today < p.date_debut) return {txt:'Pas encore active', cls:'inactif'};
@@ -12738,6 +12787,10 @@ async function geocodeAddress(address){
 }
 
 async function openLiveMap(transporteurId, transporteurNom, adresse){
+  // Ferme toute carte déjà ouverte avant d'en ouvrir une nouvelle — sinon le
+  // setInterval et l'instance Leaflet de l'ouverture précédente restaient en
+  // vie en arrière-plan, et s'accumulaient à chaque réouverture.
+  closeLiveMap();
   const overlay = document.createElement('div');
   overlay.className = 'map-overlay';
   overlay.id = 'map-overlay';

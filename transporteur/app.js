@@ -4,6 +4,12 @@ const API = (path) => '/api/' + path;
 // joignent Aly en pratique (aucun autre canal n'existait dans l'app jusqu'ici :
 // "Contacte Aly" en pause ou "signaler un problème" ne menaient nulle part
 // pour une question générale hors mission).
+// Ce numéro est aussi écrit en dur dans ~10 autres fichiers (reserver.html,
+// client/index.html, api/_lib/reservations.js…) : changer de numéro, ou
+// ouvrir une 2e ville avec un autre contact, demande de modifier chaque
+// fichier à la main. Le régler proprement demanderait un réglage dédié
+// (ex. colonne sur cities) plutôt qu'un simple remplacement de texte dans des
+// e-mails/SMS clients déjà en production — à faire dans une tâche à part.
 const ADMIN_CONTACT_TEL = '0663798756';
 // localStorage plutôt que sessionStorage : le jeton ne périme jamais côté
 // serveur tant que le PIN ne change pas, donc pas de raison de redemander le
@@ -1220,17 +1226,21 @@ function compareByCreneau(a, b){
 function weekAheadHtml(allCaughtUp, heroCoversToday){
   const todayStr = todayParisStr();
   STATE.weekOffset = Math.max(0, STATE.weekOffset||0);
-  const windowStart = new Date(); windowStart.setDate(windowStart.getDate() + STATE.weekOffset*7);
+  // Ancré sur la date-calendrier de Paris (minuit UTC de ce jour-là), jamais
+  // sur l'heure locale du téléphone — sinon les clés "iso" des jours de la
+  // bande pouvaient tomber un jour différent de todayStr autour de minuit
+  // heure de Paris, et "aujourd'hui" ne tombait plus sur la bonne case.
+  const windowStart = new Date(todayStr + 'T00:00:00Z'); windowStart.setUTCDate(windowStart.getUTCDate() + STATE.weekOffset*7);
   const activeMissions = STATE.missions.filter(m => !['annule','refusee'].includes(m.statut));
   const days = Array.from({length:7}, (_,i) => {
-    const d = new Date(windowStart); d.setDate(d.getDate()+i);
+    const d = new Date(windowStart); d.setUTCDate(d.getUTCDate()+i);
     const iso = d.toISOString().slice(0,10);
     const dayMissions = activeMissions.filter(m => m.date_prevue===iso);
     // Un jour avec un problème signalé n'a rien de visible qui le distingue
     // d'un jour avec une simple mission normale dans la bande — il fallait
     // taper sur chaque jour pour le découvrir. Un point rouge au lieu de bleu
     // permet de repérer d'un coup d'œil le jour qui a besoin d'attention.
-    return { iso, dow: d.getDay(), num: d.getDate(), month: d.getMonth(), count: dayMissions.length, hasProbleme: dayMissions.some(m => m.statut==='probleme'), isToday: iso===todayStr };
+    return { iso, dow: d.getUTCDay(), num: d.getUTCDate(), month: d.getUTCMonth(), count: dayMissions.length, hasProbleme: dayMissions.some(m => m.statut==='probleme'), isToday: iso===todayStr };
   });
   // La sélection doit toujours pointer sur un jour visible dans la fenêtre
   // affichée — sinon le détail resterait figé sur un jour d'une autre
