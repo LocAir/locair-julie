@@ -1,0 +1,643 @@
+:root{
+  /* Palette de la marque Loc'Air (voir MARQUE.md) — style « Marine premium »
+     choisi par Aly (2026-10-01) : marine pour les fonds forts, sarcelle pour
+     tout ce qu'on touche, or seulement sur fond sombre. Les anciens noms
+     (--blue, --navy…) sont gardés pour ne rien casser dans le JS : seules
+     leurs valeurs changent. --blue = la couleur d'action (sarcelle). */
+  --navy:#0E1726; --navy-d:#0A1220; --navy-bg:#F4F7FC; --navy-bg2:#DDE6F5;
+  --text:#0E1726; --text-2:#57687C; --text-3:#5F6E80; --card:#ffffff;
+  --blue:#1A5EDB; --blue-d:#0D3FA0; --blue-lt:#EFF4FD; /* style commun Loc'Air (21/11/2026) : bleu, plus de sarcelle */
+  --black:#0E1726; --black2:#1B2740; --bg:#F4F7FC; --white:#ffffff;
+  /* Gris de texte : tous ≥ 4,5:1 sur blanc (MARQUE.md §4) — compte en plein
+     soleil sur le terrain (audit ergonomie, 2026-08-05). */
+  --grey:#57687C; --grey2:#57687C; --grey-soft:#5F6E80; --rule:#DDE6F5;
+  --gold:#9CC4FF; --gold-txt:#0D3FA0; --gold-lt:#EFF4FD;
+  --green:#0F7A3D; --green-bg:#dcfce7; --red:#dc2626; --red-bg:#fee2e2; --amber:#B45309; --amber-bg:#fef3c7;
+  --disp:'DM Sans',system-ui,sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r-sm:8px; --r:14px; --r-lg:20px;
+  --sh-xs:0 1px 3px rgba(14,31,53,.05),0 1px 2px rgba(14,31,53,.04);
+  --sh-sm:0 2px 12px rgba(14,31,53,.06),0 1px 4px rgba(14,31,53,.04);
+  --sh-md:0 8px 28px rgba(14,31,53,.10),0 2px 8px rgba(14,31,53,.05);
+  --sh-lg:0 24px 80px rgba(14,31,53,.12),0 6px 24px rgba(14,31,53,.06);
+  --sh-blue:0 6px 24px rgba(14,31,53,.32);
+  /* Hauteur visuelle de .tabbar (hors zone de sécurité iPhone, ajoutée à
+     part via env(safe-area-inset-bottom) partout où c'est utilisé) — un
+     seul endroit à changer si la barre change de taille. */
+  --tabbar-h:80px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+/* Sans ça, Safari iOS peut agrandir automatiquement les petits textes serrés
+   (ex. badge "TERMINÉE" dans "Ma semaine") pour la lisibilité, ce qui casse
+   la mise en page prévue (retour à la ligne au milieu du mot, invisible en
+   test desktop puisque ce comportement est propre à Safari mobile). */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--black);font-family:var(--body);font-size:15px;-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px calc(var(--tabbar-h) + env(safe-area-inset-bottom));min-height:100vh}
+/* Barre supérieure retravaillée (chantier structurel, demande d'Aly :
+   "les meilleurs apps") : plus de bloc "Prénom NOM · changer" en texte —
+   juste des icônes d'action à droite (actualiser/aide/notifications/
+   déconnexion) et un message de bienvenue centré en dessous, comme la
+   plupart des apps mobiles pro (barre d'action épurée + salutation
+   personnalisée, pas un nom d'utilisateur qui traîne en petit texte). */
+.topbar{display:flex;flex-direction:column;gap:8px;padding:6px 2px 18px}
+.topbar-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-family:var(--disp);font-size:21px;font-weight:600;color:var(--blue);flex-shrink:0}
+.logo em{font-style:normal;color:var(--gold)}
+.topbar-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.logo-tag{font-size:12px;font-weight:500;color:var(--grey);font-family:var(--body);letter-spacing:.06em;text-transform:uppercase;vertical-align:middle;margin-left:4px}
+/* 4 icônes + logo tiennent large, mais sur un petit écran (iPhone SE et
+   plus étroit) ça dépassait de quelques pixels — l'étiquette "Transporteur"
+   est décorative (le message "Bonjour, ..." juste en dessous donne déjà le
+   contexte), elle cède la place en premier plutôt que de laisser les
+   boutons d'action se faire couper. */
+@media (max-width:370px){.logo-tag{display:none}}
+.tb-icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;border:none;background:var(--navy-bg2);color:var(--blue);font-size:15px;line-height:1;cursor:pointer;transition:background-color .15s ease}
+.tb-icon-btn:active{background-color:rgba(14,31,53,.16)}
+.tb-icon-btn .tab-badge{position:absolute;top:-4px;right:-4px}
+.topbar-greeting{font-family:var(--disp);font-size:16px;font-weight:600;color:var(--black);text-align:center}
+.eyebrow{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.09em;color:var(--grey);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:'';display:block;width:24px;height:1px;background:var(--blue);flex-shrink:0}
+.tracking-badge{background:var(--green-bg);color:var(--green);font-size:12.5px;font-weight:700;text-align:center;padding:9px 12px;border-radius:var(--r-sm);margin-bottom:14px}
+
+.card{background:var(--white);border:1px solid var(--rule);border-radius:var(--r-lg);padding:26px 22px;box-shadow:var(--sh-sm);margin-bottom:14px}
+h1{font-family:var(--disp);font-size:25px;font-weight:600;margin-bottom:6px}
+.sub{font-size:14px;color:var(--grey);margin-bottom:20px;line-height:1.55}
+label{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--grey);margin-bottom:7px}
+input[type=text],input[type=password],input[type=tel]{
+  width:100%;padding:16px;border:1.5px solid var(--rule);border-radius:var(--r-sm);font-size:17px;
+  font-family:var(--body);background:var(--white);color:var(--black);outline:none;
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-lt)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn{
+  width:100%;padding:18px;border:none;border-radius:12px;font-family:var(--body);
+  font-size:16.5px;font-weight:700;letter-spacing:-.005em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:58px;text-align:center;transition:transform .1s ease, opacity .15s ease, background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:var(--sh-xs)}
+.btn-blue:hover:not(:disabled){background:var(--blue-d)}
+.btn-green{background:var(--green);color:#fff;box-shadow:var(--sh-xs)}
+.btn-red{background:var(--white);color:var(--red);border:1.5px solid rgba(220,38,38,.2)}
+.btn-red:hover:not(:disabled){background:var(--red-bg)}
+.btn-amber{background:var(--amber);color:#fff;box-shadow:var(--sh-xs)}
+.btn-grey{background:transparent;color:var(--blue);border:1.5px solid rgba(14,31,53,.2)}
+.btn-grey:hover:not(:disabled){border-color:var(--grey-soft);color:var(--black)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn+.btn{margin-top:12px}
+.err{background:var(--red-bg);color:var(--red);border-radius:var(--r-sm);padding:12px 14px;font-size:14px;margin-top:14px;display:none;line-height:1.5}
+.banner-warning{background:var(--amber);color:#fff;border-radius:var(--r-sm);padding:10px 14px;margin-bottom:10px;font-weight:700;font-size:13px;line-height:1.4}
+.forgot-link{display:block;width:100%;background:none;border:none;color:var(--grey);text-decoration:underline;font-size:13px;font-family:var(--body);cursor:pointer;text-align:center;margin-top:16px;padding:4px}
+.ok-msg{background:var(--green-bg);color:var(--green);border-radius:var(--r-sm);padding:12px 14px;font-size:14px;margin-top:14px;display:none;line-height:1.5}
+.t-toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));background:var(--red);color:#fff;padding:14px 16px;border-radius:var(--r-sm);font-size:14px;font-weight:600;box-shadow:var(--sh-lg);z-index:200;animation:fadeInEl .2s ease}
+/* Bandeau hors-ligne : persistant (pas un toast qui disparaît), en haut de
+   l'écran — informe sans bloquer, l'app reste entièrement navigable derrière
+   (Aly, 2026-09-14). Ambre plutôt que rouge : ce n'est pas une erreur, juste
+   un état à savoir. */
+.offline-banner{position:fixed;top:0;left:0;right:0;background:var(--amber);color:#fff;padding:9px 16px;padding-top:calc(9px + env(safe-area-inset-top));font-size:12.5px;font-weight:600;text-align:center;z-index:250;box-shadow:var(--sh-sm)}
+
+.name-btn{width:100%;padding:20px;background:var(--white);border:1.5px solid var(--rule);border-radius:var(--r);font-size:18px;font-weight:700;color:var(--black);margin-bottom:12px;cursor:pointer;text-align:left;box-shadow:var(--sh-xs);transition:background-color .15s ease,border-color .15s ease}
+.name-btn:active{background:var(--bg)}
+
+.tour-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;background:var(--blue);color:#fff;border:none;border-radius:100px;font-weight:700;font-size:14px;margin-bottom:12px;cursor:pointer;text-decoration:none;box-shadow:var(--sh-xs)}
+.tour-btn-alt{background:var(--white);color:var(--blue);border:1.5px solid var(--blue);box-shadow:none}
+.section-title{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--grey-soft);margin:24px 2px 10px}
+
+/* Fiche mission plus grande et visuelle (chantier structurel, même
+   traitement que .row-item côté admin) : coin plus arrondi, plus d'air. */
+.mcard{background:var(--white);border-radius:var(--r-lg);padding:18px 20px;margin-bottom:12px;box-shadow:var(--sh-sm);cursor:pointer;border-left:5px solid var(--rule);transition:box-shadow .15s ease}
+.mcard:active{box-shadow:var(--sh-md)}
+.mcard.st-a_faire{border-left-color:var(--amber)}
+.mcard.st-acceptee{border-left-color:var(--blue)}
+.mcard.st-en_route{border-left-color:var(--blue)}
+.mcard.st-arrivee{border-left-color:var(--green)}
+.mcard.st-probleme{border-left-color:var(--red)}
+.mcard.st-fait{border-left-color:var(--rule)}
+/* Priorité de lecture : le nom du client d'abord (le plus gros repère visuel),
+   type/statut/prix relégués en une ligne de méta secondaire juste dessous. */
+.mcard-name{font-size:18px;font-weight:800;color:var(--black);letter-spacing:-.01em;line-height:1.25}
+.mcard-top{display:flex;align-items:center;gap:7px;margin-top:6px;flex-wrap:wrap}
+.mcard-icon{font-size:14px}
+.mcard-type{font-weight:600;font-size:12.5px;color:var(--grey);letter-spacing:-.005em}
+.mcard-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:3px 9px 3px 7px;border-radius:100px;background:var(--bg);color:var(--grey)}
+.mcard-earn{display:inline-flex;align-items:center;font-size:11px;font-weight:800;color:var(--green);background:var(--green-bg);padding:3px 9px;border-radius:100px}
+.mcard-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.mcard-late-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;padding:3px 9px;border-radius:100px;background:var(--amber-bg);color:var(--amber)}
+.detail-late-badge{display:inline-block;font-size:12px;font-weight:800;color:var(--amber);background:var(--amber-bg);border-radius:100px;padding:4px 12px;margin-bottom:10px}
+/* Jour de la mission, bien visible sous le titre — avant, seul le créneau
+   horaire apparaissait ici (dans .sub, en petit et gris), jamais le jour :
+   voir missionDateBadgeText() pour le contexte terrain qui a motivé ça. */
+.detail-date-badge{display:flex;align-items:center;gap:8px;font-family:var(--disp);font-size:18px;font-weight:600;color:var(--black);margin-bottom:10px}
+.detail-date-creneau{font-family:var(--body);font-size:12.5px;font-weight:700;color:var(--grey);background:var(--bg);padding:3px 10px;border-radius:100px}
+/* Le gain d'une mission (surtout une nouvelle, à accepter/refuser) était
+   noyé dans le sous-titre gris, à la même taille que le statut et le
+   créneau — pourtant l'info la plus utile pour décider. Même code couleur
+   que .mcard-earn (liste), en plus visible vu que c'est ici, sur l'écran
+   détail, que la décision se prend réellement. */
+.detail-earn{display:inline-block;font-size:15px;font-weight:800;color:var(--green);background:var(--green-bg);border-radius:100px;padding:6px 14px;margin-bottom:10px}
+.mcard-addr{font-size:13.5px;color:var(--grey);margin-top:7px;line-height:1.4}
+.mcard-meta{font-size:12.5px;color:var(--grey);margin-top:3px}
+/* Actions fusionnées : icônes compact (carte/tél) + boutons accept/refuse sur 1 ligne */
+.mcard-actions{display:flex;gap:7px;margin-top:12px;align-items:center;padding-top:12px;border-top:1px solid var(--rule)}
+.mcard-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--rule);background:var(--bg);font-size:17px;text-decoration:none;flex-shrink:0;color:var(--black)}
+
+.empty{text-align:center;color:var(--grey);font-size:14px;padding:44px 10px}
+
+.detail-back{background:none;border:none;color:var(--blue);font-weight:700;font-size:14px;margin-bottom:14px;cursor:pointer;padding:10px 4px;min-height:44px}
+/* "Faire plus tard" est une vraie action (la mission repart en "à faire",
+   plus seulement de la navigation) — jusqu'ici stylée à l'identique de
+   "← Retour" (même lien texte discret), invisible au milieu de l'écran alors
+   que c'est la porte de sortie utile quand une mission bloque (client
+   injoignable, accès compliqué...). Pilule pleine, même vocabulaire que
+   .btn-amber (ex. "PROBLÈME") pour qu'elle se voie au premier coup d'œil
+   sans dominer l'écran. */
+.detail-postpone{background:var(--amber);color:#fff;border:none;font-weight:700;font-size:13px;margin-bottom:14px;cursor:pointer;padding:10px 16px;min-height:44px;border-radius:100px;box-shadow:var(--sh-xs)}
+/* Couleur de coche cohérente avec le bleu de l'app — sans ça, les cases à
+   cocher gardent le rendu par défaut du téléphone, peu contrasté en plein
+   soleil, sur des actions qui débloquent la suite de la mission. */
+input[type="checkbox"]{accent-color:var(--blue)}
+.info-row{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:14.5px}
+.info-row:last-child{border-bottom:none}
+.info-ic{width:22px;flex-shrink:0;text-align:center}
+.info-label{color:var(--grey);width:90px;flex-shrink:0}
+.info-val{font-weight:600;flex:1}
+.maps-link{display:block;text-align:center;padding:14px;background:var(--bg);border-radius:100px;font-weight:700;color:var(--blue);text-decoration:none;margin:16px 0}
+/* Zone de tap agrandie (audit ergonomie, 2026-08-05) : ~24px de haut avant
+   ce correctif, sous les 40-44px déjà appliqués partout ailleurs dans
+   l'appli (mcard-icon-btn, detail-back, btn-problem-discreet…) — utilisé
+   pour de vraies actions ("Tout cocher", "Voir photo"), pas juste un détail
+   visuel, donc doit rester facile à taper d'un geste rapide sur le terrain. */
+.btn-chip{margin-left:6px;font-size:12.5px;font-weight:700;padding:9px 14px;min-height:40px;border:1px solid var(--rule);border-radius:var(--r-sm);background:var(--white);cursor:pointer;color:var(--blue)}
+.pill-badge{display:inline-flex;align-items:center;gap:4px;background:var(--blue-lt);color:var(--blue);font-weight:700;font-size:13px;padding:6px 12px;border-radius:100px}
+/* Livraison Express : heure limite (pas une simple préférence client comme le
+   créneau normal) — ambre plutôt que bleu pour que ça saute aux yeux comme
+   une vraie urgence, cohérent avec le badge "⏰ En retard" (mcard-late-badge). */
+.pill-badge-urgent{background:var(--amber-bg);color:var(--amber)}
+
+.media-btn{display:flex;align-items:center;gap:10px;width:100%;padding:16px 22px;border:1.5px solid var(--rule);border-radius:100px;background:var(--white);font-weight:700;font-size:15px;color:var(--black);margin-bottom:12px;cursor:pointer}
+/* Action pas encore faite : plus de poids visuel qu'un simple bouton
+   secondaire (bordure épaisse + fond teinté), pour ne pas être moins visible
+   qu'un bouton "Suivant" qui n'est qu'une navigation. */
+.media-btn:not(.done){border-width:2px;border-color:var(--blue);background:var(--blue-lt)}
+.media-btn.done{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.media-btn .ic{font-size:20px}
+/* Pulse en ombre plutôt qu'en opacité : reste lisible en plein soleil au
+   lieu de faire disparaître le texte à moitié du cycle. */
+.media-btn.pulse{animation:media-btn-pulse 1.4s ease-in-out infinite}
+@keyframes media-btn-pulse{0%,100%{box-shadow:0 0 0 0 rgba(14,31,53,.3)}50%{box-shadow:0 0 0 7px rgba(14,31,53,0)}}
+/* "Prévenir de mon arrivée" : geste à faire avant tout le reste (photo,
+   installation...) — même logique d'ombre pulsée que .media-btn.pulse
+   ci-dessus (jamais d'opacité, reste lisible en plein soleil), plus un léger
+   grossissement pour que ça "bouge" vraiment à l'œil, comme demandé. Anneau
+   doré plutôt que bleu : doit se détacher du bouton bleu lui-même. S'arrête
+   dès que le client est prévenu (classe retirée côté rendu).*/
+.detail-notify-pulse{animation:detail-notify-pulse 1.6s ease-in-out infinite}
+@keyframes detail-notify-pulse{0%,100%{box-shadow:0 0 0 0 rgba(197,169,108,.6);transform:scale(1)}50%{box-shadow:0 0 0 9px rgba(197,169,108,0);transform:scale(1.02)}}
+@media (prefers-reduced-motion: reduce){
+  .detail-notify-pulse{animation:none}
+}
+/* Version discrète du bouton "PROBLÈME" (.btn-amber plein) pour l'étape
+   Arrivée : l'action reste possible en un tap mais ne doit plus dominer
+   l'écran à côté des vrais boutons d'action (message/appel/Aly/Suivant). */
+.btn-problem-discreet{display:block;width:100%;background:none;border:1.5px solid var(--amber);color:var(--amber);font-weight:700;font-size:12.5px;padding:9px 14px;border-radius:100px;cursor:pointer;text-align:center;margin-top:14px;min-height:40px;font-family:var(--body)}
+.btn-problem-discreet:active{background:var(--amber-bg)}
+
+.step-hint{font-size:14px;font-weight:700;color:var(--blue);background:var(--blue-lt);border-radius:var(--r-sm);padding:11px 14px;margin-bottom:14px}
+/* Encart mis en avant pour le/les n° d'appareil à récupérer avant de partir
+   (étape "En route") — doit sauter aux yeux, contrairement au reste des
+   infos mission qui restent en texte discret. */
+.pickup-card{display:flex;align-items:center;gap:14px;background:var(--blue);border-radius:var(--r-lg);padding:16px 18px;margin-bottom:14px;box-shadow:var(--sh-md)}
+/* color:#fff explicite : les icônes sont maintenant vectorielles
+   (stroke="currentColor") plutôt que des emojis en couleur — sans ce
+   réglage, currentColor retombait sur le texte noir par défaut, invisible
+   sur le fond bleu foncé de la carte. */
+.pickup-card-ic{color:#fff;flex-shrink:0;line-height:1}
+.pickup-card-body{flex:1;min-width:0}
+.pickup-card-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.72)}
+.pickup-card-nums{font-size:26px;font-weight:800;color:#fff;letter-spacing:.01em;line-height:1.2;margin-top:2px}
+.pickup-card-extra{font-size:12.5px;color:rgba(255,255,255,.88);margin-top:5px;line-height:1.4}
+.btn-missing-hint{text-align:center;font-size:12.5px;color:var(--grey);margin:-6px 0 12px}
+.month-details summary::-webkit-details-marker{display:none}
+.month-chevron{display:inline-block;font-size:17px;line-height:1;color:var(--grey-soft);transition:transform .15s ease}
+.month-details[open] .month-chevron{transform:rotate(90deg)}
+.upload-preview{margin-bottom:14px}
+.upload-preview img,.upload-preview video{width:100%;max-height:240px;object-fit:cover;border-radius:var(--r);display:block;box-shadow:var(--sh-xs);background:#000}
+.probleme-box{background:var(--red-bg);border-radius:var(--r);padding:16px}
+.probleme-box p{font-size:14px;color:var(--red);line-height:1.55;font-weight:600}
+/* Contrainte de planning normale (mission pas encore démarrable, mission en
+   cours à terminer d'abord) — pas une urgence, ne doit pas emprunter le
+   rouge des vrais signalements de problème. */
+.info-box{background:var(--blue-lt);border-radius:var(--r);padding:16px}
+.info-box p{font-size:14px;color:var(--blue);line-height:1.55;font-weight:600}
+.probleme-list{display:flex;flex-direction:column;gap:12px}
+.probleme-list .btn{margin-top:0}
+
+.overlay{position:fixed;inset:0;background:rgba(14,31,53,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50;backdrop-filter:blur(2px);animation:fadeInEl .2s ease}
+.sheet{background:var(--white);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:26px 22px 34px;box-shadow:var(--sh-lg);max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:slideUpEl .26s cubic-bezier(.22,.61,.36,1)}
+@keyframes fadeInEl{from{opacity:0}to{opacity:1}}
+@keyframes slideUpEl{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+.hidden{display:none !important}
+/* Changement d'écran (show()) : léger fondu plutôt qu'une bascule instantanée,
+   cohérent avec le fade déjà utilisé sur les overlays/sheets. */
+.screen-fade{animation:fadeInEl .2s ease}
+
+/* Scan QR climatiseur (livraison + retour) — plein écran plutôt qu'un sheet,
+   la caméra a besoin de toute la place. z-index sous .t-toast (200) : un
+   mauvais scan doit quand même afficher le toast d'alerte par-dessus. */
+.qr-scan-overlay{position:fixed;inset:0;background:#000;z-index:80;display:flex;flex-direction:column;animation:fadeInEl .2s ease}
+.qr-scan-overlay video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qr-scan-frame{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(70vw,260px);height:min(70vw,260px);border:3px solid #fff;border-radius:20px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
+.qr-scan-top{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 16px 12px}
+.qr-scan-close{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;border:none;font-size:18px;flex-shrink:0}
+.qr-scan-title{color:#fff;font-weight:700;font-size:15px}
+.qr-scan-bottom{position:relative;z-index:1;margin-top:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.qr-scan-hint{color:#fff;text-align:center;font-size:13px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.btn-ghost-dark{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+
+/* #tuto-fab / #notif-fab : avant flottants en bas d'écran (voir git blame),
+   remontés dans la barre supérieure (.tb-icon-btn, voir plus haut) —
+   chantier structurel, demande d'Aly. show()/updateWhoBadge() continuent de
+   les afficher/masquer par leurs mêmes id, aucune autre logique à changer. */
+.tuto-cat-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:var(--r);background:var(--white);box-shadow:var(--sh-xs);margin-bottom:8px}
+.tuto-cat-row.disabled{opacity:.55;box-shadow:none;background:var(--bg)}
+.tuto-video-row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:10px;border-radius:var(--r);background:var(--white);box-shadow:var(--sh-xs);margin-bottom:8px}
+.tuto-video-row .done{color:var(--green,#1a7f4b);font-weight:700;font-size:12px}
+.tuto-empty{font-size:13px;color:var(--grey);margin:2px 0 8px}
+#tuto-player-wrap{position:relative;background:#000;border-radius:var(--r);overflow:hidden}
+#tuto-player-wrap video{width:100%;display:block;max-height:60vh}
+.tuto-progress-track{height:5px;background:rgba(255,255,255,.25);border-radius:100px;margin-top:10px;overflow:hidden}
+.tuto-progress-fill{height:100%;background:var(--blue);width:0%}
+
+/* Stepper de progression mission */
+.stepper{display:flex;align-items:flex-start;margin:4px 0 24px}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative}
+.step-dot{width:30px;height:30px;border-radius:50%;background:var(--rule);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;z-index:1;transition:background-color .2s ease}
+.step.done .step-dot{background:var(--green)}
+.step.active .step-dot{background:var(--blue);box-shadow:0 0 0 4px var(--blue-lt)}
+.step-label{font-size:10.5px;color:var(--grey-soft);margin-top:7px;text-align:center;font-weight:700;line-height:1.2}
+.step.done .step-label,.step.active .step-label{color:var(--black)}
+.step-line{position:absolute;top:15px;left:-50%;width:100%;height:2px;background:var(--rule);z-index:0}
+.step.done .step-line{background:var(--green)}
+.step:first-child .step-line{display:none}
+
+/* Parcours mission étape par étape — une action par écran, même principe que
+   le tunnel de réservation du site public (index.html, .mob-progress). */
+.wiz-progress{margin:2px 0 18px}
+.wiz-progress-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.wiz-progress-step{font-size:11px;font-weight:800;color:var(--blue);letter-spacing:.06em;text-transform:uppercase}
+.wiz-progress-name{font-size:12.5px;color:var(--grey);font-weight:600}
+.wiz-progress-track{height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+.wiz-progress-fill{height:100%;background:var(--blue);border-radius:2px;transition:width .35s cubic-bezier(.25,.46,.45,.94)}
+
+/* Toutes les étapes nommées, listées d'un coup à la verticale — même langage
+   visuel que la sidebar du tunnel de réservation du site (index.html,
+   .modal-sidebar/.stepper), adapté en pleine largeur pour l'app mobile
+   (max-width:520px, pas de place pour une colonne à côté). Le livreur voit
+   d'emblée toutes les étapes à venir, pas juste "Étape 3/6". Remplace
+   l'ancienne barre de progression horizontale (.wiz-progress ci-dessus,
+   conservée mais plus utilisée par le wizard — voir missionWizardProgressHtml). */
+.wiz-steps{display:flex;flex-direction:column;margin:2px 0 14px}
+.wiz-step-item{display:flex;align-items:center;gap:12px}
+.wiz-step-item.wsi-clickable{cursor:pointer}
+/* Pastille agrandie (chantier structurel) : margin-left = (largeur pastille -
+   largeur trait)/2, pour garder le trait de liaison centré sous les pastilles. */
+.wiz-step-conn{width:2px;height:16px;background:var(--rule);margin-left:15px;flex-shrink:0}
+.wiz-step-conn.wsc-done{background:var(--blue)}
+.wiz-step-dot{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;transition:background-color .2s ease}
+.wiz-step-dot.wsd-done{background:var(--blue);color:#fff}
+.wiz-step-dot.wsd-cur{background:var(--navy);color:#fff;box-shadow:0 0 0 4px var(--blue-lt)}
+.wiz-step-dot.wsd-pnd{background:var(--rule);color:var(--grey2)}
+.wiz-step-name{font-size:13.5px;color:var(--grey-soft);font-weight:500;line-height:1.2;transition:color .15s ease}
+.wiz-step-item.wsi-cur .wiz-step-name{color:var(--black);font-weight:700}
+.wiz-step-item.wsi-done .wiz-step-name{color:var(--grey)}
+
+/* Nav bas Accueil / Missions / Activité / Calendrier — chantier structurel
+   (2026-08-12, demande d'Aly : "une vraie appli mobile", même traitement que
+   l'admin) : barre fixée en bas de l'écran plutôt qu'un sélecteur segmenté
+   en haut de page, icône au-dessus du libellé. Dupliquée telle quelle dans
+   chacun des 4 écrans principaux (comme avant, une copie par écran, "on"
+   déjà posé à la bonne position par écran) — seule une des copies est
+   jamais visible à la fois puisque les écrans inactifs sont display:none,
+   donc la fixer en position:fixed ne fait apparaître qu'une seule barre à
+   l'écran. Aucune logique JS à dupliquer : switchTab() et les mises à jour
+   de badge (updateMissionsBadge/updateActiviteBadge, qui ciblent déjà TOUTES
+   les copies via querySelectorAll) fonctionnent sans changement. */
+.tabbar{
+  display:flex;gap:2px;margin:0;position:fixed;left:0;right:0;bottom:0;z-index:45;
+  background:var(--white);border-top:1px solid var(--rule);
+  padding:7px 6px calc(7px + env(safe-area-inset-bottom));
+  box-shadow:0 -4px 20px rgba(14,31,53,.08);
+}
+.tabbar button{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:7px 2px 6px;border-radius:14px;border:none;background:transparent;position:relative;
+  font-family:var(--body);font-weight:700;font-size:10.5px;letter-spacing:-.005em;color:var(--grey);
+  cursor:pointer;transition:background-color .15s ease,color .15s ease;
+}
+.tabbar button .tab-ic{width:21px;height:21px;flex-shrink:0;opacity:.72;transition:opacity .15s ease}
+.tabbar button.on{background:var(--blue-lt);color:var(--blue);font-weight:800}
+.tabbar button.on .tab-ic{opacity:1}
+.tab-badge{position:absolute;top:1px;right:calc(50% - 22px);display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:100px;background:var(--red);color:#fff;font-size:10px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;border:1.5px solid var(--white)}
+
+.day-progress{background:var(--white);border:1px solid var(--rule);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;box-shadow:var(--sh-xs)}
+.day-progress .dp-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-size:13px;font-weight:700}
+.day-progress .dp-bar{height:10px;border-radius:100px;background:var(--bg);overflow:hidden}
+.day-progress .dp-fill{height:100%;border-radius:100px;background:var(--blue);transition:width .4s ease}
+.day-progress .dp-fill.over{background:var(--red)}
+
+/* Activité */
+.stat-big{background:linear-gradient(150deg,var(--navy) 0%,var(--navy-d) 100%);color:#fff;border-radius:var(--r-lg);padding:26px 22px;margin-bottom:14px;box-shadow:var(--sh-md)}
+.stat-big .amount{font-family:var(--disp);font-size:42px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.stat-big .caption{font-size:13px;opacity:.8;margin-top:8px;font-weight:500;line-height:1.5}
+.stat-row{display:flex;gap:12px;margin-bottom:14px}
+/* Même traitement que .stat-tile côté admin (chantier structurel) : coin plus
+   arrondi, plus d'air — ces tuiles étaient restées à l'ancien format compact. */
+.stat-tile{flex:1;background:var(--white);border:1px solid var(--rule);border-radius:var(--r-lg);padding:18px 16px;text-align:center;box-shadow:var(--sh-sm)}
+.stat-tile.tap{cursor:pointer}
+.stat-tile .n{font-family:var(--disp);font-size:28px;font-weight:600;color:var(--black);font-variant-numeric:tabular-nums;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;gap:7px}
+.stat-tile .l{font-size:11px;color:var(--grey);font-weight:600;margin-top:6px;text-transform:uppercase;letter-spacing:.03em}
+.vlist{margin-top:6px}
+
+/* Accueil (dashboard) : 1 seule action prioritaire mise en avant, le reste
+   en second plan — "qu'est-ce que je fais maintenant" ne doit jamais
+   demander de parcourir une liste. */
+.dash-hero{background:linear-gradient(150deg,var(--navy) 0%,var(--navy-d) 100%);color:#fff;border-radius:var(--r-lg);padding:24px 22px;margin-bottom:14px;box-shadow:var(--sh-md)}
+.dash-hero .eyebrow{color:rgba(255,255,255,.65);margin-bottom:10px}
+.dash-hero h2{font-family:var(--disp);font-size:22px;font-weight:600;margin-bottom:6px;line-height:1.25}
+.dash-hero p{font-size:13.5px;opacity:.85;margin-bottom:18px;line-height:1.5}
+.dash-hero.calm{background:var(--white);color:var(--black);border:1px solid var(--rule);box-shadow:var(--sh-xs)}
+.dash-hero.calm .eyebrow{color:var(--grey)}
+.dash-hero.calm p{opacity:1;color:var(--grey)}
+.dash-link-card{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid var(--rule);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;box-shadow:var(--sh-xs);cursor:pointer;text-align:left}
+.dash-link-card .ic{font-size:22px;flex-shrink:0}
+.dash-link-card .tx{flex:1;min-width:0}
+
+/* Ma semaine (Accueil) : vue d'ensemble des 7 prochains jours — une bande de
+   jours cliquables + le détail du jour sélectionné juste en dessous, pour
+   que "qu'est-ce qui m'attend cette semaine" tienne en un coup d'œil sans
+   quitter l'Accueil. */
+.week-card{background:var(--white);border:1px solid var(--rule);border-radius:var(--r-lg);padding:18px 16px;box-shadow:var(--sh-sm);margin-bottom:14px}
+.week-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.week-card-title{font-family:var(--disp);font-size:17px;font-weight:600;color:var(--black);display:flex;align-items:center;gap:8px}
+.week-nav{display:flex;align-items:center;gap:8px}
+.week-nav-btn{background:var(--bg);border:1px solid var(--rule);border-radius:50%;width:44px;height:44px;line-height:1;font-size:11px;color:var(--blue);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.week-nav-btn:disabled{opacity:.35;cursor:default}
+.week-nav-range{font-size:12px;font-weight:600;color:var(--grey2);white-space:nowrap}
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:4px}
+.week-day{background:none;border:1.5px solid transparent;border-radius:var(--r-sm);padding:8px 2px 7px;text-align:center;cursor:pointer;font-family:var(--body);transition:background .15s ease,border-color .15s ease}
+.week-day-dow{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--grey2);margin-bottom:4px}
+.week-day-num{display:block;font-size:16px;font-weight:700;color:var(--black);line-height:1}
+.week-day-dot{display:block;width:16px;height:16px;line-height:16px;border-radius:50%;margin:5px auto 0;font-size:9.5px;font-weight:700;color:#fff;background:var(--blue)}
+.week-day.today{border-color:var(--gold)}
+.week-day.active{background:var(--blue);border-color:var(--blue)}
+.week-day.active .week-day-dow,.week-day.active .week-day-num{color:#fff}
+.week-day.active .week-day-dot{background:#fff;color:var(--blue)}
+.week-day.empty .week-day-dot{visibility:hidden}
+.week-day.has-probleme .week-day-dot{background:var(--red)}
+.week-day.active.has-probleme .week-day-dot{color:var(--red)}
+.week-day-list{margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+.week-day-item+.week-day-item{border-top:1px solid var(--rule)}
+.week-day-row{display:flex;align-items:center;gap:10px;padding:9px 2px 9px 8px;margin-left:-8px;cursor:pointer;border-left:3px solid transparent}
+/* Même code couleur que .mcard.st-* (Mes missions) sur la bordure gauche —
+   sans repère de statut, une mission déjà terminée ou en problème se
+   confondait dans la liste avec une mission simplement à venir. */
+.week-day-row.st-a_faire{border-left-color:var(--amber)}
+.week-day-row.st-acceptee{border-left-color:var(--blue)}
+.week-day-row.st-en_route{border-left-color:var(--blue)}
+.week-day-row.st-arrivee{border-left-color:var(--green)}
+.week-day-row.st-probleme{border-left-color:var(--red)}
+.week-day-row.st-fait{border-left-color:var(--rule)}
+/* Créneau affiché devant la mission (icône type + nom), comme une colonne
+   d'horaire d'agenda — demandé par Aly : jusqu'ici le créneau était noyé
+   dans la ligne grise du dessous, avec l'adresse, pas assez visible pour
+   repérer d'un coup d'œil l'ordre de la journée. Absent (la plupart des
+   récupérations, jamais choisies par le client) : pas de badge, pas
+   d'espace vide réservé. */
+.week-day-cren{flex-shrink:0;font-size:10.5px;font-weight:800;color:var(--blue);background:var(--blue-lt);border-radius:100px;padding:3px 8px;white-space:nowrap}
+.week-day-row .ic{font-size:18px;flex-shrink:0}
+.week-day-row .tx{flex:1;min-width:0}
+.week-day-row .name{font-size:13.5px;font-weight:600;color:var(--black);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week-day-row .meta{font-size:12px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week-day-row .chev{color:var(--grey-soft);font-size:13px;flex-shrink:0;transition:transform .15s ease}
+.week-day-row.expanded .chev{transform:rotate(90deg)}
+.week-day-status{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:3px 8px 3px 6px;border-radius:100px;flex-shrink:0;white-space:nowrap;background:var(--bg);color:var(--grey)}
+.week-day-status::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.week-day-status.st-probleme{background:var(--red-bg);color:var(--red)}
+.week-day-empty{font-size:13px;color:var(--grey);text-align:center;padding:10px 0 2px}
+/* Synthèse dépliée d'une mission de "Ma semaine" : mêmes .info-row/.step-hint
+   que la fiche mission détaillée, pour que le livreur retrouve les mêmes
+   repères visuels — juste indentée sous l'icône de la ligne parente. */
+.week-day-detail{padding:0 2px 14px 28px}
+.week-day-detail .info-row{padding:7px 0;font-size:13.5px}
+.week-day-detail .step-hint{font-size:12.5px;padding:9px 12px;margin-bottom:8px}
+.week-day-detail .mcard-actions{margin-top:6px}
+.dash-link-card .tx .t{font-weight:700;font-size:14px;color:var(--black)}
+.dash-link-card .tx .s{font-size:12px;color:var(--grey);margin-top:2px}
+.dash-link-card .chev{color:var(--grey-soft);font-size:18px;flex-shrink:0}
+.vrow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.vrow:last-child{border-bottom:none}
+/* Fil de messages éclair avec l'admin (demande d'Aly, 2026-11-16) — bulles
+   gauche/droite, même recette visuelle que le panneau Assistant côté admin. */
+.msg-thread{display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto;margin:14px 0;padding-right:2px}
+.msg-bubble{max-width:82%;padding:10px 14px;border-radius:16px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;text-align:left}
+.msg-bubble.self{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.msg-bubble.other{align-self:flex-start;background:var(--bg);color:var(--black);border-bottom-left-radius:4px}
+.msg-bubble .msg-time{display:block;font-size:10.5px;opacity:.65;margin-top:3px}
+.msg-send-row{display:flex;gap:8px;align-items:flex-end}
+.msg-send-row textarea{flex:1;margin-bottom:0;resize:none;max-height:90px}
+.vchip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:4px 10px 4px 8px;border-radius:100px}
+.vchip::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.vchip.demande{background:var(--amber-bg);color:var(--amber)}
+.vchip.verse{background:var(--green-bg);color:var(--green)}
+
+/* Célébration */
+.celebrate{position:fixed;inset:0;background:rgba(14,31,53,.72);display:flex;align-items:center;justify-content:center;z-index:60;padding:20px;backdrop-filter:blur(3px)}
+.celebrate-card{background:var(--white);border-radius:var(--r-lg);padding:38px 28px;text-align:center;max-width:360px;box-shadow:var(--sh-lg)}
+.celebrate-emoji{font-size:50px;margin-bottom:12px}
+.celebrate-title{font-family:var(--disp);font-size:24px;font-weight:600;margin-bottom:8px}
+.celebrate-sub{font-size:15px;color:var(--grey);margin-bottom:22px;line-height:1.55}
+.celebrate-amount{display:inline-block;font-family:var(--disp);font-size:34px;font-weight:600;color:var(--blue);background:var(--gold-lt);padding:6px 24px;border-radius:100px;margin-bottom:22px}
+
+/* Carte du jour */
+.tools-group{background:var(--white);border:1px solid var(--rule);border-radius:var(--r);margin:0 0 14px;overflow:hidden}
+.tools-group summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:13px;color:var(--grey)}
+.tools-group summary::-webkit-details-marker{display:none}
+.tools-group summary::after{content:"›";font-size:19px;line-height:1;color:var(--grey-soft);transition:transform .15s ease}
+.tools-group[open] summary::after{transform:rotate(90deg)}
+.tools-group[open] summary{border-bottom:1px solid var(--rule)}
+.tools-group-body{padding:12px 14px 4px}
+.tools-group summary .tg-label{display:inline-flex;align-items:center;gap:7px}
+.tools-group summary .tg-label .tab-ic{width:15px;height:15px;opacity:.75}
+.tools-group-body .map-filters{margin-top:0}
+.map-filters{display:flex;gap:4px;margin:8px 0 14px;background:var(--bg);border:1px solid var(--rule);padding:4px;border-radius:100px}
+.map-filters button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:10px;border-radius:100px;border:none;background:transparent;font-family:var(--body);font-weight:600;font-size:12.5px;letter-spacing:-.005em;color:var(--grey);cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.map-filters button .tab-ic{width:14px;height:14px;flex-shrink:0;opacity:.7;transition:opacity .15s ease}
+#mission-filters button{padding:9px 4px;font-size:11.5px}
+/* Le nombre de secteurs (codes postaux) du jour n'est pas borné comme les 4
+   onglets de statut — flex:1 les écraserait illisibles dès 6-7 secteurs le
+   même jour. Défilement horizontal plutôt que rétrécissement. */
+#postal-filters{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#postal-filters::-webkit-scrollbar{display:none}
+#postal-filters button{flex:none}
+.map-filters button.on{background:var(--white);color:var(--blue);font-weight:700;box-shadow:var(--sh-xs)}
+.map-filters button.on .tab-ic{opacity:1}
+#day-map{height:calc(100vh - 180px);border-radius:var(--r-lg);overflow:hidden;background:#e8e6e0;box-shadow:var(--sh-sm)}
+.map-popup-btn{display:block;width:100%;margin-top:8px;padding:9px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;font-family:var(--body)}
+.map-pin-teardrop{
+  width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+  box-shadow:0 3px 10px rgba(14,31,53,.35);
+  display:flex;align-items:center;justify-content:center;
+}
+.map-pin-teardrop span{transform:rotate(45deg);font-size:15px}
+.map-pin-teardrop.livraison{background:var(--blue)}
+.map-pin-teardrop.recuperation{background:var(--amber)}
+.map-pin-teardrop.future{opacity:.55}
+.leaflet-popup-content-wrapper{border-radius:12px;box-shadow:0 8px 28px rgba(14,31,53,.22)}
+.leaflet-popup-content{font-family:var(--body);margin:12px 14px;font-size:13.5px;line-height:1.5}
+
+/* Calendrier planning — identique à admin/index.html (même composant, mêmes
+   classes) pour que le transporteur voie la même vue d'ensemble du parc. */
+.gantt-nav{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.gantt-range{font-weight:700;font-size:13.5px;color:var(--black)}
+/* .btn est plein-largeur par défaut ici (gros boutons tactiles mobiles) —
+   inadapté aux petites flèches de nav du calendrier, d'où ce style dédié
+   plutôt que de réutiliser .btn/.btn-grey comme dans admin/index.html. */
+.gantt-nav-btn{width:auto;min-height:auto;padding:7px 16px;border-radius:100px;border:1.5px solid var(--rule);background:var(--white);color:var(--grey);font-family:var(--body);font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:border-color .15s ease,color .15s ease}
+.gantt-nav-btn:hover{border-color:var(--grey-soft);color:var(--black)}
+.gantt-wrap{border:1px solid var(--rule);border-radius:var(--r);background:var(--white);box-shadow:var(--sh-xs);max-height:min(60vh,560px);overflow:auto}
+.gantt-table{display:grid;grid-template-columns:60px repeat(var(--gantt-days),minmax(30px,1fr));grid-auto-rows:40px;min-width:max-content}
+.gantt-corner{position:sticky;top:0;left:0;z-index:4;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.05em;background:var(--bg);border-bottom:1px solid var(--rule);border-right:1px solid var(--rule)}
+.gantt-label-row{position:sticky;left:0;z-index:2;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--bg);border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);font-size:12.5px;font-weight:700;color:var(--black);white-space:nowrap}
+.gantt-label-row.gantt-label-out{color:var(--grey-soft)}
+.gantt-status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.gantt-status-dot-actif{background:var(--green)}
+.gantt-status-dot-annulee{background:var(--red)}
+.gantt-status-dot-a_faire{background:var(--amber)}
+.gantt-status-dot-en_location{background:var(--blue)}
+.gantt-status-dot-terminee{background:var(--grey-soft)}
+.gantt-cell{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.gantt-cell.gantt-head{position:sticky;top:0;z-index:3;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.gantt-dow{font-size:9px;color:var(--grey);text-transform:uppercase;font-weight:700}
+.gantt-dnum{font-size:12.5px;font-weight:700;color:var(--black)}
+.gantt-today{background:var(--blue-lt)}
+.gantt-weekend{background:rgba(14,31,53,.05)}
+/* .gantt-cell.gantt-head (2 classes) est plus spécifique que .gantt-today
+   (1 classe) et gagnait toujours sur la case d'en-tête du jour "aujourd'hui"
+   — elle restait blanche alors que toute la colonne en dessous était
+   surlignée en bleu, cassant le repère visuel du jour actuel. */
+.gantt-cell.gantt-head.gantt-today{background:var(--blue-lt)}
+.gantt-bar{z-index:1;align-self:center;height:26px;margin:0 1px;border-radius:100px;border:1.5px solid var(--white);padding:0 10px;display:flex;align-items:center;min-width:0;color:#fff;font-size:11.5px;font-weight:700;box-shadow:var(--sh-xs)}
+.gantt-bar-attente{background:var(--amber)}
+.gantt-bar-confirmee{background:var(--green)}
+.gantt-bar-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gantt-legend{display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--grey);flex-wrap:wrap}
+.gantt-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.gantt-dot-attente{background:var(--amber)}
+.gantt-dot-confirmee{background:var(--green)}
+.gantt-legend .gantt-status-dot{margin-right:5px}
+@media(max-width:640px){.gantt-nav{justify-content:space-between}}
+
+/* ── Style « Marine premium » (choisi par Aly, 2026-10-01) ──────────────────
+   Maquette : https://claude.ai/artifact/RgfPf9UUDdDa9Mrq9zvEo6 (style A).
+   Un bandeau marine en haut d'écran (logo + goutte dorée + salutation), la
+   carte de la mission du moment posée par-dessus en blanc, la sarcelle pour
+   tout ce qui se touche. Regroupé ici, après les règles d'origine, pour que
+   le changement de style se lise d'un bloc. */
+@font-face{
+  font-family:'Bricolage';src:url('/polices/bricolage-latin.woff2') format('woff2');
+  font-weight:700;font-style:normal;font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,
+    U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face{
+  font-family:'Bricolage';src:url('/polices/bricolage-latin-ext.woff2') format('woff2');
+  font-weight:700;font-style:normal;font-display:swap;
+  unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,
+    U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+h1,h2,.dash-hero h2,.week-card-title,.stat-big .amount,.stat-tile .n,.celebrate-title,.celebrate-amount,.detail-date-badge{font-weight:700;letter-spacing:-.015em}
+
+/* Bandeau marine : pleine largeur même quand .wrap est centré (ombre géante
+   coupée sur les côtés par clip-path, sans toucher à la mise en page). */
+.topbar{
+  background:var(--navy);color:#fff;
+  margin:-20px -16px 18px;padding:calc(14px + env(safe-area-inset-top)) 18px 22px;
+  box-shadow:0 0 0 100vmax var(--navy);clip-path:inset(0 -100vmax);
+  gap:14px;
+}
+.logo{font-family:var(--disp);font-size:23px;font-weight:700;color:#fff;letter-spacing:-.01em}
+.logo-tag{color:rgba(255,255,255,.74);font-size:11px;font-weight:700;letter-spacing:.12em;margin-left:6px}
+.gt{position:relative;color:transparent;margin:0 .06em;font-style:normal}
+.gt::before{content:"";position:absolute;left:50%;top:.21em;width:.30em;height:.30em;margin-left:-.15em;
+  background:var(--gold);border-radius:50% 50% 50% 0;transform:rotate(-25deg)}
+.tb-icon-btn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.10);color:#fff}
+.tb-icon-btn:active{background-color:rgba(255,255,255,.2)}
+.tb-icon-btn svg{width:19px;height:19px}
+.tb-icon-btn .tab-badge{border-color:var(--navy)}
+/* Logo + 4 icônes (actualiser/aide/notifs/déconnexion) ne tiennent pas avec
+   l'étiquette « Transporteur » sur un téléphone courant (390px) : elle cède
+   la place, les actions restent toutes visibles. */
+@media (max-width:440px){.logo-tag{display:none}}
+.topbar-greeting{font-family:var(--disp);font-size:28px;font-weight:700;line-height:1.1;letter-spacing:-.02em;color:#fff;text-align:left}
+button.tb-icon-btn:focus-visible,.topbar a:focus-visible{outline-color:#fff}
+
+/* Sur l'Accueil, la première carte « flotte » à cheval sur le bandeau.
+   Pas quand un bandeau (position partagée, hors-ligne) s'intercale entre
+   les deux : la carte le recouvrirait. */
+@supports selector(:has(a)){
+  .wrap:has(#dashboard-screen:not(.hidden)):not(:has(#tracking-badge:not(.hidden),#offline-banner:not(.hidden))) .topbar{padding-bottom:70px}
+  .wrap:has(#dashboard-screen:not(.hidden)):not(:has(#tracking-badge:not(.hidden),#offline-banner:not(.hidden))) #dashboard-screen{margin-top:-62px;position:relative}
+}
+
+/* Carte de la mission du moment : blanche, posée sur le marine. */
+.dash-hero,.dash-hero.calm{background:var(--white);color:var(--black);border:1px solid var(--rule);border-radius:var(--r-lg);padding:22px 20px;box-shadow:0 10px 32px rgba(14,31,53,.14)}
+.dash-hero .eyebrow,.dash-hero.calm .eyebrow{color:var(--gold-txt);font-weight:700;letter-spacing:.12em}
+.dash-hero .eyebrow::before{background:var(--gold-txt)}
+.dash-hero h2{font-size:25px;line-height:1.1;margin-bottom:8px}
+.dash-hero p{opacity:1;color:var(--grey);font-size:14.5px}
+.dash-hero .stepper{margin:2px 0 18px;padding-top:16px;border-top:1px solid var(--rule)}
+
+/* Boutons : sarcelle, coins de 14px comme la maquette. */
+.btn{border-radius:14px}
+.btn-grey{color:var(--blue);border-color:rgba(8,110,96,.28)}
+.eyebrow::before{background:var(--blue)}
+
+/* Progression Départ → Chez le client → Terminé : sarcelle. */
+.step.done .step-dot,.step.done .step-line{background:var(--blue)}
+.step.active .step-dot{background:var(--white);color:var(--blue);border:2px solid var(--blue);box-shadow:0 0 0 4px var(--blue-lt)}
+.step-label{font-size:11.5px}
+.wiz-step-dot.wsd-cur{background:var(--navy)}
+
+/* Solde « Mes gains » : marine plein, montant en or (fond sombre). */
+.stat-big{background:var(--navy)}
+.stat-big .amount{color:var(--gold)}
+.tabbar{box-shadow:0 -4px 20px rgba(14,31,53,.06)}
+.tabbar button{font-size:11px}
+
+/* ── Chatbot mission ───────────────────────────────────────── */
+#chat-screen{display:flex;flex-direction:column;height:100%;background:var(--bg);overflow:hidden;}
+.chat-header{background:var(--navy);color:#fff;padding:16px 18px 14px;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.chat-header-back{background:none;border:none;color:rgba(255,255,255,.65);font-size:22px;cursor:pointer;padding:0;line-height:1;}
+.chat-header-title{font-size:15px;font-weight:700;color:#fff;}
+.chat-header-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chat-messages{flex:1;overflow-y:auto;padding:16px 16px 12px;display:flex;flex-direction:column;gap:10px;}
+.chat-bubble{max-width:86%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.55;animation:cb-in .22s ease;}
+@keyframes cb-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.chat-bubble-bot{align-self:flex-start;background:#fff;color:var(--text);border:1px solid var(--rule);border-bottom-left-radius:4px;box-shadow:var(--sh-xs);}
+.chat-bubble-user{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px;}
+.chat-actions{padding:10px 14px 16px;flex-shrink:0;display:flex;flex-direction:column;gap:7px;background:#fff;border-top:1px solid var(--rule);}
+.chat-action-btn{width:100%;padding:14px 16px;border:none;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .13s;text-align:left;display:flex;align-items:center;gap:9px;letter-spacing:.01em;}
+.chat-action-btn:active{opacity:.72;}
+.chat-action-primary{background:var(--blue);color:#fff;}
+.chat-action-secondary{background:var(--navy-bg2);color:var(--text);}
+.chat-action-danger{background:var(--red-bg);color:var(--red);}
+.chat-action-teal{background:var(--blue-lt);color:var(--blue-d);}
+.chat-typing{align-self:flex-start;padding:10px 14px;background:#fff;border:1px solid var(--rule);border-radius:16px;border-bottom-left-radius:4px;display:flex;gap:5px;align-items:center;min-height:38px;}
+.chat-dot{width:6px;height:6px;border-radius:50%;background:var(--grey2);animation:chat-dot-blink 1.1s infinite;}
+.chat-dot:nth-child(2){animation-delay:.18s;}.chat-dot:nth-child(3){animation-delay:.36s;}
+@keyframes chat-dot-blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+/* logo Loc’Air commun (21/11/2026) */
+.la-air{font-style:italic;font-weight:inherit}
+.logo{font-family:'DM Sans',system-ui,sans-serif;font-weight:900;letter-spacing:-.04em}
