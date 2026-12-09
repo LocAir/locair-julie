@@ -1,0 +1,1102 @@
+:root{
+  /* Palette de la marque Loc'Air (voir MARQUE.md) — style « Marine premium »,
+     déjà appliqué côté transporteur (2026-10-01). Les anciens noms de jetons
+     (--blue, --navy, --black…) sont gardés pour ne rien casser dans le JS de
+     cette page (des centaines d'appels à var(--blue) etc.) : seules leurs
+     valeurs changent. --blue reste la couleur d'action — c'est le sarcelle
+     maintenant, plus le bleu roi d'origine. --gold-d est la version de l'or
+     lisible sur fond clair (= --gold-txt de MARQUE.md) ; --gold lui-même ne
+     se pose que sur fond sombre (voir .stat-tile.gold et .gt plus bas). */
+  --blue:#1A5EDB; --blue-d:#0D3FA0; --blue-lt:#EFF4FD; /* style commun Loc'Air (21/11/2026) : bleu, plus de sarcelle */
+  --black:#0E1726; --bg:#F4F7FC; --white:#ffffff;
+  /* Gris de texte : tous ≥ 4,5:1 sur blanc (MARQUE.md §4). */
+  --grey:#57687C; --grey-soft:#5F6E80; --rule:#DDE6F5; --gold:#9CC4FF; --gold-lt:#EFF4FD; --gold-d:#0D3FA0;
+  --green:#0F7A3D; --green-bg:#e6f0ea;
+  --red:#9b2c1a; --red-bg:#f8e9e6;
+  --amber:#B45309; --amber-bg:#f6eed9;
+  --navy:#0E1726;
+  --disp:'DM Sans',system-ui,sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r-sm:8px; --r:12px; --r-lg:20px;
+  /* Ombres teintées marine, jamais de noir pur (MARQUE.md §8). */
+  --sh-xs:0 1px 3px rgba(14,31,53,.05),0 1px 2px rgba(14,31,53,.04);
+  --sh-sm:0 2px 12px rgba(14,31,53,.06),0 1px 4px rgba(14,31,53,.04);
+  --sh-md:0 8px 40px rgba(14,31,53,.10),0 2px 10px rgba(14,31,53,.05);
+  --sh-lg:0 24px 80px rgba(14,31,53,.12),0 6px 24px rgba(14,31,53,.06);
+  --sh-blue:0 6px 24px rgba(14,31,53,.32);
+  /* La courbe de mouvement de la marque (MARQUE.md §8) — avant, chaque
+     transition avait son propre "ease" générique, sans rien de délibéré
+     ni de cohérent d'un composant à l'autre (chantier ergonomie,
+     2026-10-03). */
+  --ease:cubic-bezier(.32,.72,.28,1);
+}
+@font-face{
+  font-family:'Bricolage';src:url('/polices/bricolage-latin.woff2') format('woff2');
+  font-weight:700;font-style:normal;font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,
+    U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face{
+  font-family:'Bricolage';src:url('/polices/bricolage-latin-ext.woff2') format('woff2');
+  font-weight:700;font-style:normal;font-display:swap;
+  unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,
+    U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--black);font-family:var(--body);font-size:14.5px;-webkit-font-smoothing:antialiased;min-height:100vh;letter-spacing:-.005em}
+::selection{background:var(--gold-lt);color:var(--black)}
+.wrap{max-width:760px;margin:0 auto;padding:32px 18px 80px}
+/* Barre supérieure retravaillée (amélioration UX, demande d'Aly) : même
+   principe que le chantier structurel déjà fait côté transporteur — icônes
+   d'action compactes plutôt que des boutons texte+emoji ("🔄 Actualiser",
+   "🚪 Déconnexion") qui, avec "Loc'Air · Admin" à côté, passaient à la
+   ligne sur mobile et donnaient un rendu bancal. */
+.logo{font-family:var(--disp);font-size:23px;font-weight:700;color:var(--black);margin-bottom:26px;letter-spacing:-.01em;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* La goutte dorée : seule signature graphique de la marque (MARQUE.md §1),
+   remplace l'apostrophe. Trois coins ronds + un coin pointu, penchée à
+   -25°. --gold-d (or assombri) ici car le bandeau admin reste clair —
+   --gold plein ne se pose que sur fond sombre. */
+.gt{position:relative;color:transparent;margin:0 .06em;font-style:normal}
+.gt::before{content:"";position:absolute;left:50%;top:.21em;width:.30em;height:.30em;margin-left:-.15em;
+  background:var(--gold-d);border-radius:50% 50% 50% 0;transform:rotate(-25deg)}
+.logo-tag{font-size:11px;font-weight:600;color:var(--grey-soft);font-family:var(--body);letter-spacing:.06em;text-transform:uppercase;margin-left:6px;vertical-align:middle}
+.a-topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.tb-icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;border:none;background:var(--bg);color:var(--blue);font-size:16px;line-height:1;cursor:pointer;transition:background-color .15s var(--ease)}
+.tb-icon-btn:active{background-color:var(--blue-lt)}
+.logout-link{font-family:var(--body);font-size:12.5px;font-weight:700;color:var(--grey);background:none;border:none;cursor:pointer;letter-spacing:normal}
+.logout-link:hover{color:var(--red)}
+.forgot-link{display:block;width:100%;text-align:center;font-family:var(--body);font-size:13px;font-weight:700;color:var(--blue);background:none;border:none;cursor:pointer;padding:6px}
+.eyebrow{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.09em;color:var(--grey);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:'';display:block;width:24px;height:1px;background:var(--blue);flex-shrink:0}
+
+.login-screen{min-height:calc(100vh - 80px);display:flex;align-items:center;justify-content:center}
+.login-card{max-width:380px;width:100%;box-shadow:var(--sh-lg)}
+
+.card{background:var(--white);border:1px solid var(--rule);border-radius:var(--r-lg);padding:28px 26px;box-shadow:var(--sh-sm);margin-bottom:20px}
+h1{font-family:var(--disp);font-size:28px;font-weight:600;margin-bottom:6px;letter-spacing:.005em}
+h2{font-family:var(--disp);font-size:19px;font-weight:600;margin-bottom:14px;color:var(--black)}
+.sub{font-size:13.5px;color:var(--grey);margin-bottom:20px;line-height:1.55}
+label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--grey);margin-bottom:6px}
+input[type=text],input[type=password],input[type=number],input[type=tel],input[type=date],select,textarea{
+  width:100%;padding:12px 14px;border:1.5px solid var(--rule);border-radius:var(--r-sm);font-size:14.5px;
+  font-family:var(--body);background:var(--white);color:var(--black);outline:none;margin-bottom:14px;
+  transition:border-color .15s var(--ease), box-shadow .15s var(--ease);
+  text-overflow:ellipsis;
+}
+/* input[type=date] n'a pas d'apparence par défaut cohérente d'un téléphone à
+   l'autre (certains l'affichent sans bordure ni fond blanc) — on force la
+   même police que les autres champs pour que le texte de la date ("jj/mm/
+   aaaa") ne soit pas plus petit/différent du reste du formulaire. */
+input[type=date]{font-family:var(--body);color:var(--black)}
+textarea{resize:vertical;min-height:70px;line-height:1.5}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-lt)}
+/* Champ obligatoire manquant à la validation — pointé directement plutôt que
+   de laisser l'admin deviner lequel parmi tous les champs de "Nouvelle
+   réservation" a été oublié. Retiré au premier caractère retapé. */
+.field-err{border-color:var(--red) !important;background:var(--red-bg)}
+.field-err:focus{box-shadow:0 0 0 3px rgba(155,44,26,.15)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn{padding:12px 22px;border:none;border-radius:100px;font-family:var(--body);font-size:13.5px;font-weight:700;letter-spacing:.005em;cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),box-shadow .18s var(--ease),transform .18s var(--ease),opacity .15s var(--ease)}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:var(--sh-xs)}
+.btn-blue:hover:not(:disabled){background:var(--blue-d);box-shadow:0 8px 22px rgba(6,90,78,.28);transform:translateY(-1px)}
+.btn-green{background:var(--green);color:#fff;box-shadow:var(--sh-xs)}
+.btn-green:hover:not(:disabled){box-shadow:0 8px 22px rgba(15,122,61,.28);transform:translateY(-1px)}
+.btn-amber{background:var(--amber);color:#fff;box-shadow:var(--sh-xs)}
+.btn-amber:hover:not(:disabled){box-shadow:0 8px 22px rgba(180,83,9,.28);transform:translateY(-1px)}
+/* Rouge/gris : boutons "contour", sans remplissage — le survol gagne quand
+   même un léger relief (avant : juste un changement de couleur, aucune des
+   deux seules variantes "pleines" n'avait ce traitement, incohérent). */
+.btn-red{background:var(--white);color:var(--red);border:1.5px solid rgba(155,44,26,.2)}
+.btn-red:hover:not(:disabled){background:var(--red-bg);box-shadow:var(--sh-sm);transform:translateY(-1px)}
+.btn-grey{background:var(--white);color:var(--grey);border:1.5px solid var(--rule)}
+.btn-grey:hover:not(:disabled){border-color:var(--grey-soft);color:var(--black);box-shadow:var(--sh-sm);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-block{width:100%}
+/* Tuile d'action (Accueil : "Nouvelle réservation" / "Créer une mission") —
+   icône au-dessus du libellé plutôt qu'à côté : un libellé de 2 mots à
+   côté d'une icône dans un bouton à moitié de la largeur de l'écran finit
+   presque toujours par passer à la ligne, avec un rendu bancal (icône
+   collée au premier mot, le reste esseulé en dessous). Empilé et centré,
+   le passage à la ligne du libellé reste propre quelle que soit la
+   largeur (amélioration UX, demande d'Aly). */
+.a-cta-tile{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 10px;font-size:13px;line-height:1.25;text-align:center}
+.a-cta-tile svg{flex-shrink:0}
+/* Bouton "+" accueil — accès rapide mission / prolongation */
+.a-quick-wrap{position:relative;flex-shrink:0}
+.a-quick-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:16px 18px;font-size:13px;font-weight:700;border-radius:var(--r);background:var(--navy);color:#fff;border:none;cursor:pointer;transition:background-color .15s var(--ease);line-height:1;height:100%}
+.a-quick-btn:hover{background:var(--blue)}
+.a-quick-btn .a-quick-plus{font-size:22px;line-height:1;font-weight:300}
+.a-quick-menu{position:absolute;top:calc(100% + 6px);right:0;min-width:220px;background:var(--white);border:1.5px solid var(--rule);border-radius:var(--r);box-shadow:var(--sh-md);z-index:200;overflow:hidden;display:none}
+.a-quick-menu.open{display:block}
+.a-quick-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;background:none;border:none;font-size:14px;font-weight:500;color:var(--black);cursor:pointer;text-align:left;transition:background-color .1s var(--ease);border-bottom:1px solid var(--rule)}
+.a-quick-menu button:last-child{border-bottom:none}
+.a-quick-menu button:hover{background:var(--blue-lt)}
+.err{background:var(--red-bg);color:var(--red);border-radius:var(--r-sm);padding:11px 14px;font-size:13px;margin-top:10px;display:none;line-height:1.5}
+.hidden{display:none !important}
+
+.tabs{display:flex;gap:5px;overflow-x:auto;margin-bottom:20px;padding-bottom:2px;mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent 100%);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent 100%)}
+.tabs button{flex-shrink:0;padding:9px 15px;border-radius:100px;border:1.5px solid transparent;background:transparent;font-weight:600;font-size:13px;color:var(--grey);cursor:pointer;transition:background-color .15s var(--ease), color .15s var(--ease)}
+.tabs button:hover{background:rgba(20,30,48,.04);color:var(--black)}
+.tabs button.on{background:var(--blue);color:#fff;box-shadow:var(--sh-xs)}
+.tabs button.on:hover{background:var(--blue-d)}
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;margin-left:6px;border-radius:100px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;line-height:1;vertical-align:2px}
+/* Caché par défaut (mobile) : dans la bande horizontale scrollable, un
+   groupe accordéon prend de la place sans rien apporter — visible
+   seulement une fois la barre verticale (tiroir mobile ou desktop). Le
+   chevron/ouverture est géré nativement par <details>/<summary> (même
+   mécanique que .tools-group dans transporteur/index.html), aucun JS de
+   toggle n'est nécessaire. */
+.tabs-group{display:none}
+.tabs-group summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--grey-soft);padding:9px 15px;white-space:nowrap}
+.tabs-group summary::-webkit-details-marker{display:none}
+.tabs-group summary::after{content:"›";font-size:15px;font-weight:400;text-transform:none;letter-spacing:0;line-height:1;color:var(--grey-soft);transition:transform .15s ease}
+.tabs-group[open] summary::after{transform:rotate(90deg)}
+.tabs-group-body{display:flex;flex-direction:column;gap:5px}
+.tabs-group-dot{width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0}
+
+.resa-details{margin-top:4px}
+.resa-details summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--grey);padding:3px 0;user-select:none}
+.resa-details summary::-webkit-details-marker{display:none}
+.resa-details summary::after{content:"▾";font-size:9px;transition:transform .15s ease}
+.resa-details[open] summary::after{transform:rotate(180deg)}
+.resa-details-body{padding:4px 0 2px}
+
+/* Menu mobile : la barre horizontale scrollable cachait des onglets sans
+   affordance claire (juste un léger fondu de 28px) — sur mobile elle devient
+   un tiroir latéral qu'on ouvre explicitement, avec tous les onglets et
+   labels de groupe visibles d'un coup, plutôt que de compter sur un scroll
+   qu'une bonne partie des utilisateurs ne découvre jamais.
+   Refonte structurelle (2026-08-12, demande d'Aly : "une vraie appli
+   mobile") : le vieux bouton "☰ Menu" en haut de page est remplacé par une
+   barre de navigation fixe en bas d'écran (.bottom-nav, 4 destinations les
+   plus utilisées + "Plus"), pattern standard des applis mobiles. "Plus"
+   ouvre exactement le même tiroir qu'avant (.tabs.mobile-open) — aucune
+   logique de navigation dupliquée, juste un nouveau déclencheur. */
+.mobile-menu-btn{display:none}
+.mobile-menu-backdrop{display:none}
+.bottom-nav{display:none}
+@media (max-width:859px){
+  .mobile-menu-btn{display:none !important}
+  .mobile-menu-backdrop{
+    display:none;position:fixed;inset:0;background:rgba(20,30,48,.45);z-index:199;
+  }
+  .mobile-menu-backdrop.show{display:block}
+  .tabs{
+    position:fixed;top:0;left:0;bottom:0;z-index:200;width:min(80vw,300px);
+    background:var(--bg);flex-direction:column;overflow-x:visible;overflow-y:auto;
+    margin-bottom:0;padding:20px 14px;gap:6px;
+    mask-image:none;-webkit-mask-image:none;
+    transform:translateX(-105%);transition:transform .25s ease;
+    box-shadow:2px 0 28px rgba(14,31,53,.18);
+  }
+  .tabs.mobile-open{transform:translateX(0)}
+  .tabs button{width:100%;text-align:left;padding:12px 16px;border-radius:12px}
+  .tabs-group{display:block}
+  .wrap{padding-bottom:104px}
+  .bottom-nav{
+    display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+    z-index:150;background:var(--white);border:1px solid var(--rule);border-radius:100px;
+    padding:6px;gap:2px;box-shadow:var(--sh-lg);
+  }
+  .bottom-nav button{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:9px 2px 8px;border:none;background:transparent;border-radius:100px;position:relative;
+    font-family:var(--body);font-size:9.5px;font-weight:700;color:var(--grey);cursor:pointer;
+    transition:background-color .15s ease,color .15s ease;
+  }
+  .bottom-nav button .bn-ic{font-size:19px;line-height:1;display:flex}
+  .bottom-nav button .bn-ic svg{width:19px;height:19px}
+  .bottom-nav button.on{background:var(--blue);color:#fff;box-shadow:var(--sh-xs)}
+  .bottom-nav .bn-dot{position:absolute;top:6px;right:calc(50% - 15px);width:8px;height:8px;border-radius:50%;background:var(--red);border:1.5px solid var(--white)}
+  /* Sans ce décalage, la barre "N sélectionné(s) / Supprimer" (mode
+     sélection, Stock/Réservations…) se posait pile sur la barre de
+     navigation du bas — les deux fixed en bas d'écran se chevauchaient,
+     "Supprimer" recouvrant Stock/Plus et rendant la nav illisible/
+     inutilisable tant qu'une sélection était en cours. Remonte la barre de
+     sélection au-dessus du bottom-nav. */
+  .bulk-select-bar{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+
+.a-search{position:relative;margin-bottom:16px}
+.a-search input{width:100%;padding:12px 16px;border:1.5px solid var(--rule);border-radius:var(--r);font-size:14.5px;background:var(--white)}
+.a-search-results{position:absolute;top:100%;left:0;right:0;margin-top:4px;background:var(--white);border:1.5px solid var(--rule);border-radius:var(--r);box-shadow:var(--sh-lg);max-height:60vh;overflow-y:auto;z-index:60}
+.a-search-group-title{font-size:11px;font-weight:800;color:var(--grey);text-transform:uppercase;letter-spacing:.03em;padding:10px 14px 4px}
+.a-search-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;cursor:pointer;border-top:1px solid var(--rule)}
+.a-search-row:hover{background:var(--bg)}
+.a-search-row-main{font-weight:700;font-size:13.5px}
+.a-search-row-sub{font-size:12px;color:var(--grey)}
+.a-search-empty{padding:16px 14px;color:var(--grey);font-size:13px}
+.a-search-recent{padding:6px 14px 10px;display:flex;flex-wrap:wrap;gap:6px}
+.a-search-recent button{font-size:12px;padding:4px 10px;border-radius:100px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;color:var(--grey)}
+
+.periods{display:flex;gap:4px;margin-bottom:18px;background:var(--bg);padding:4px;border-radius:100px}
+.periods button{flex:1;padding:8px;border-radius:100px;border:none;background:transparent;font-weight:600;font-size:12.5px;color:var(--grey);cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.periods button.on{background:var(--white);color:var(--black);box-shadow:var(--sh-xs)}
+/* Boutons "Durée rapide" du devis (fond transparent posé sur .devis-box,
+   pas la piste grise habituelle de .periods) — la sélection doit se voir
+   d'un coup d'œil, un simple texte plus foncé (ancien état, cf. audit
+   2026-08-11) se fondait presque dans le fond bleu clair de la boîte.
+   Sélecteur à 2 classes pour battre la spécificité de .periods button
+   ci-dessus sans !important. */
+.periods .nr-dur-btn,.periods .nr-install-btn{background:var(--white);border:1.5px solid var(--rule);color:var(--grey)}
+.periods .nr-dur-btn.on,.periods .nr-install-btn.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:var(--sh-xs)}
+
+/* Rangée de filtres nombreuse (ex. 8 filtres Livraisons) : scroll horizontal
+   plutôt que le flex:1 de .periods qui écrase le texte. Ne réutilise pas
+   .tabs (son bloc mobile en fait un tiroir fixe hors-écran par défaut). */
+.filter-scroll{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent 100%);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent 100%)}
+.filter-scroll button{flex-shrink:0;padding:8px 14px;border-radius:100px;border:1.5px solid var(--rule);background:var(--white);font-weight:600;font-size:12.5px;color:var(--grey);cursor:pointer;white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
+.filter-scroll button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* Barre recherche + export d'une liste (Réservations, Stock, Clients) — la
+   recherche est ce qu'on utilise pour trouver vite (priorité, prend toute la
+   place), l'export est une action rare qui n'a pas à peser autant à l'écran
+   qu'avant (un gros bouton pleine largeur avant même la recherche). */
+.list-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.list-toolbar input[type=text]{flex:1;margin-bottom:0}
+.list-toolbar-export{flex-shrink:0;background:var(--white);border:1.5px solid var(--rule);color:var(--grey);border-radius:var(--r-sm);padding:0 14px;height:44px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:border-color .15s var(--ease),color .15s var(--ease)}
+.list-toolbar-export:hover{border-color:var(--grey-soft);color:var(--black)}
+
+/* Cartes agrandies (2026-08-12, chantier structurel demandé par Aly) : plus
+   d'air (padding, gap), chiffre plus grand, coin plus arrondi (--r-lg au
+   lieu de --r) — moins de tuiles visibles d'un coup mais chacune se lit
+   d'un vrai coup d'œil, plutôt qu'une mosaïque dense de petits chiffres. */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat-tile{background:var(--white);border:1px solid var(--rule);border-radius:var(--r-lg);padding:22px 22px 20px;box-shadow:var(--sh-sm)}
+.stat-tile .ic{font-size:20px;line-height:1;margin-bottom:10px;opacity:.85}
+.stat-tile .n{font-family:var(--disp);font-size:36px;font-weight:400;color:var(--black);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1}
+.stat-tile .l{font-size:11.5px;color:var(--grey);font-weight:600;margin-top:9px;letter-spacing:.03em;text-transform:uppercase}
+.stat-tile.warn .n{color:var(--red)}
+/* Grille bento (demande d'Aly, 2026-08-19 — même traitement que la section
+   "En un coup d'œil" du site public) : au lieu d'une mosaïque uniforme, une
+   tuile "vedette" (le chiffre le plus important de l'écran) ressort en bleu
+   nuit ou or, prend plus de place, avec une icône décorative en filigrane —
+   les autres tuiles restent blanches, discrètes. .feat/.gold sont facultatifs
+   à poser au cas par cas ; le reste (les 81 grilles existantes) hérite déjà
+   du style de base sans rien changer.*/
+.stat-tile{position:relative;overflow:hidden}
+.stat-tile.feat,.stat-tile.gold{border:none;color:#fff}
+.stat-tile.feat{background:var(--blue-d)}
+/* L'or en blanc sur fond doré ne passe pas (2,42:1, MARQUE.md §3) — fond
+   marine à la place, avec le chiffre en or : seule combinaison validée
+   pour cette couleur (6,86:1), déjà utilisée pour "Mes gains" côté
+   transporteur. */
+.stat-tile.gold{background:var(--navy)}
+.stat-tile.feat .n{color:#fff}
+.stat-tile.gold .n{color:var(--gold)}
+.stat-tile.feat .l,.stat-tile.gold .l{color:#fff;opacity:.7}
+.stat-tile.feat .ic,.stat-tile.gold .ic{opacity:.9}
+.stat-tile .deco{position:absolute;right:14px;bottom:6px;font-size:44px;opacity:.14;line-height:1;pointer-events:none;user-select:none}
+@media(max-width:520px){.stat-tile .deco{font-size:34px}}
+
+/* Assistant IA (demande d'Aly, 2026-08-20) — voir renderAssistant() */
+.assist-messages{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.assist-msg{max-width:82%;padding:10px 14px;border-radius:16px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.assist-msg.user{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.assist-msg.bot{align-self:flex-start;background:var(--bg);color:var(--black);border-bottom-left-radius:4px}
+.assist-msg.assist-typing{opacity:.5;font-weight:700;letter-spacing:.1em}
+.assist-confirm{align-self:stretch;border:1.5px solid var(--gold);background:var(--gold-lt);border-radius:var(--r);padding:14px 16px}
+.assist-confirm-label{font-weight:700;font-size:13.5px;margin-bottom:12px;color:var(--gold-d);line-height:1.5}
+.assist-confirm-actions{display:flex;gap:10px;justify-content:flex-end}
+
+/* Panneau Assistant permanent (demande d'Aly, 2026-10-17 : "rendre
+   opérationnel un nouveau collaborateur en quelques minutes/heures de
+   façon autonome") — remplace l'ancien onglet "🤖 Assistant IA" : au lieu
+   d'être une destination qu'on doit penser à ouvrir, il reste visible en
+   permanence à côté de tout le reste de l'admin, comme un collègue qu'on
+   peut interpeller sans quitter l'écran en cours. Mobile : tiroir plein
+   écran ouvert via le bouton flottant .assist-fab (même mécanique que
+   .tabs.mobile-open pour la nav, voir plus bas).
+   Couleurs : mêmes tokens que le reste de la marque (--navy/--blue), pas
+   de nouvelle couleur inventée pour ce panneau. */
+.assist-panel{display:flex;flex-direction:column;background:var(--white);border:1px solid var(--rule);border-radius:var(--r-lg);box-shadow:var(--sh-sm);overflow:hidden;height:calc(100vh - 64px);max-height:860px}
+.assist-panel-head{background:var(--navy);color:#fff;padding:16px 18px;flex-shrink:0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.assist-panel-title{display:flex;align-items:center;gap:8px;font-family:var(--disp);font-weight:700;font-size:15px}
+.assist-panel-status{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:#fff;opacity:.75}
+.assist-panel-status .dot{width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px rgba(8,110,96,.35);flex-shrink:0}
+/* Visible seulement sur mobile : desktop n'a rien à "fermer" (le panneau
+   reste toujours ouvert, voir .assist-panel en desktop plus bas).
+   Seuil à 1180px, PAS les 860px du reste de l'admin : le panneau prend
+   340px en plus de la nav existante, un écran "tablette/petit portable"
+   qui passait déjà en mode desktop à 860px (barre latérale fixe, grille de
+   stats sur 4 colonnes) n'a pas la place pour un 3e bloc à côté sans que
+   tout se tasse — en dessous de 1180px il reste donc en tiroir plein écran,
+   comme sur mobile. */
+.assist-panel-close{display:none}
+@media (max-width:1179px){
+  .assist-panel-close{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;flex-shrink:0}
+}
+.assist-quick{display:flex;flex-direction:column;gap:8px;padding:14px 18px}
+.assist-quick-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--rule);border-radius:var(--r);padding:10px 12px;font-size:13px;font-weight:600;color:var(--black);cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.assist-quick-btn:hover{background:var(--blue-lt);border-color:var(--blue)}
+.assist-fab{display:none}
+@media (max-width:1179px){
+  .assist-panel{position:fixed;inset:0;z-index:210;border-radius:0;height:100vh;max-height:none;transform:translateY(105%);transition:transform .25s var(--ease)}
+  .assist-panel.mobile-open{transform:translateY(0)}
+  .assist-fab{
+    display:flex;align-items:center;justify-content:center;position:fixed;right:16px;bottom:84px;z-index:150;
+    width:52px;height:52px;border-radius:50%;background:var(--navy);color:#fff;border:none;box-shadow:var(--sh-md);cursor:pointer;
+  }
+}
+@media (min-width:1180px){
+  .assist-panel{width:340px;flex-shrink:0;position:sticky;top:32px}
+}
+/* Entre 860 et 1179px : .bottom-nav (mobile) n'existe plus (coupure à
+   859px), donc rien à éviter en bas d'écran pour le FAB — contrairement à
+   en dessous de 860px où bottom:84px le place juste au-dessus. */
+@media (min-width:860px) and (max-width:1179px){
+  .assist-fab{bottom:24px}
+}
+
+.morning-banner{background:var(--navy);color:#fff;border-radius:var(--r-lg);padding:18px 44px 18px 20px;margin-bottom:16px;box-shadow:var(--sh-blue);position:relative}
+.morning-banner .mb-title{font-family:var(--disp);font-size:17px;font-weight:600;margin-bottom:6px;color:var(--gold)}
+.morning-banner .mb-text{font-size:13px;line-height:1.6;opacity:.85}
+.morning-banner .mb-close{position:absolute;top:12px;right:12px;background:none;border:none;color:#fff;opacity:.7;cursor:pointer;font-size:15px;padding:6px}
+.morning-banner .mb-close:hover{opacity:1}
+
+/* Tableau de bord — autre présentation (maquette Figma validée par Aly,
+   2026-10-18) : cartes "pilule" avec icône pour Logistique, carte dédiée
+   pour Ambassadeurs. Classes isolées (préfixe .dsh-) pour ne toucher à
+   aucune des ~81 grilles .stat-grid/.stat-tile existantes ailleurs dans
+   l'admin (voir commentaire au-dessus de .stat-tile). */
+.dsh-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:10px}
+.dsh-stat{background:var(--bg);border-radius:var(--r-lg);padding:16px 14px;cursor:pointer;transition:transform .15s var(--ease)}
+.dsh-stat:hover{transform:translateY(-1px)}
+.dsh-stat .dsh-ic{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:999px;background:rgba(14,31,53,.08);color:var(--navy);margin-bottom:10px}
+.dsh-stat .n{font-family:var(--disp);font-size:26px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.1}
+.dsh-stat .l{font-size:11.5px;color:var(--grey);font-weight:600;margin-top:5px;letter-spacing:.02em}
+.dsh-stat.warn{background:var(--amber-bg)}
+.dsh-stat.warn .dsh-ic{background:rgba(180,83,9,.16);color:var(--amber)}
+.dsh-stat.ok .dsh-ic{background:rgba(8,110,96,.14);color:var(--blue)}
+
+.dsh-amb{background:var(--white);border:1px solid var(--rule);border-radius:var(--r-lg);padding:20px;box-shadow:var(--sh-sm);margin-bottom:20px}
+.dsh-amb-head{display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:16px}
+.dsh-amb-head .dsh-ic{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:rgba(8,110,96,.12);color:var(--blue);flex-shrink:0}
+.dsh-amb-title{margin:0;font-size:17px}
+.dsh-amb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
+.dsh-amb-grid .n{font-family:var(--disp);font-size:22px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.1}
+.dsh-amb-grid .n.warn{color:var(--amber)}
+.dsh-amb-grid .l{font-size:11.5px;color:var(--grey);font-weight:600;margin-top:4px;letter-spacing:.02em}
+@media(max-width:380px){.dsh-amb-grid{grid-template-columns:1fr}}
+
+.week-header{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.week-header:first-child{margin-top:0}
+.week-header .wk-label{font-family:var(--disp);font-size:16px;font-weight:600}
+.week-header .wk-ca{font-size:12px;color:var(--grey);font-weight:600}
+.cal-day-item{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--rule);font-size:13.5px}
+.cal-day-item:last-of-type{border-bottom:none}
+.cal-day-item .cal-day-name{font-weight:600;color:var(--black)}
+.cal-day-item .cal-day-sub{color:var(--grey);font-size:12.5px}
+
+.gantt-nav{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.gantt-range{font-weight:700;font-size:13.5px;color:var(--black)}
+.gantt-wrap{border:1px solid var(--rule);border-radius:var(--r);background:var(--white);box-shadow:var(--sh-xs);max-height:min(60vh,560px);overflow:auto}
+.gantt-table{display:grid;grid-template-columns:60px repeat(var(--gantt-days),minmax(30px,1fr));grid-auto-rows:40px;min-width:max-content}
+.gantt-corner{position:sticky;top:0;left:0;z-index:4;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.05em;background:var(--bg);border-bottom:1px solid var(--rule);border-right:1px solid var(--rule)}
+.gantt-label-row{position:sticky;left:0;z-index:2;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--bg);border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);font-size:12.5px;font-weight:700;color:var(--black);white-space:nowrap}
+.gantt-label-row.gantt-label-out{color:var(--grey-soft)}
+.gantt-status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.gantt-status-dot-actif{background:var(--green)}
+.gantt-status-dot-annulee{background:var(--red)}
+.gantt-status-dot-a_faire{background:var(--amber)}
+.gantt-status-dot-en_location{background:var(--blue)}
+.gantt-status-dot-terminee{background:var(--grey-soft)}
+.gantt-cell{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.gantt-cell.gantt-head{position:sticky;top:0;z-index:3;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.gantt-dow{font-size:9px;color:var(--grey);text-transform:uppercase;font-weight:700}
+.gantt-dnum{font-size:12.5px;font-weight:700;color:var(--black)}
+.gantt-today{background:var(--blue-lt)}
+.gantt-weekend{background:rgba(20,30,48,.05)}
+.gantt-bar{z-index:1;align-self:center;height:26px;margin:0 1px;border-radius:100px;border:1.5px solid var(--white);padding:0 10px;display:flex;align-items:center;min-width:0;color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:var(--sh-xs);transition:filter .15s ease}
+.gantt-bar:hover{filter:brightness(.92)}
+.gantt-bar-attente{background:var(--amber)}
+.gantt-bar-confirmee{background:var(--green)}
+.gantt-bar-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gantt-bar-sub{font-weight:400;opacity:.85;font-size:10.5px}
+.gantt-legend{display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--grey);flex-wrap:wrap}
+.gantt-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.gantt-dot-attente{background:var(--amber)}
+.gantt-dot-confirmee{background:var(--green)}
+.gantt-legend .gantt-status-dot{margin-right:5px}
+@media(max-width:640px){.gantt-nav{justify-content:space-between}}
+
+/* Calendrier des récupérations (onglet Livraisons) : même principe que le
+   Gantt du stock ci-dessus (colonne figée à gauche, en-tête figé en haut,
+   seul .recup-cal-wrap défile), mais une ligne PAR TRANSPORTEUR plutôt que
+   par appareil, et des cases à hauteur libre puisqu'une récupération est
+   ponctuelle (1 jour) et non une barre sur plusieurs jours — plusieurs
+   récupérations le même jour pour le même livreur s'empilent simplement. */
+.recup-cal-wrap{border:1px solid var(--rule);border-radius:var(--r);background:var(--white);box-shadow:var(--sh-xs);max-height:min(65vh,600px);overflow:auto}
+.recup-cal-table{display:grid;grid-template-columns:130px repeat(var(--recup-cal-days),minmax(96px,1fr));min-width:max-content}
+.recup-cal-corner{position:sticky;top:0;left:0;z-index:4;display:flex;align-items:center;padding:0 10px;font-size:10px;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.05em;background:var(--bg);border-bottom:1px solid var(--rule);border-right:1px solid var(--rule)}
+.recup-cal-head{position:sticky;top:0;z-index:3;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 0;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule)}
+.recup-cal-label{position:sticky;left:0;z-index:2;display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);font-size:12.5px;font-weight:700;color:var(--black)}
+.recup-cal-label.out{color:var(--grey-soft)}
+.recup-cal-cell{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:4px;display:flex;flex-direction:column;gap:3px;min-height:48px}
+.recup-cal-today{background:var(--blue-lt)}
+.recup-cal-weekend{background:rgba(20,30,48,.05)}
+.recup-chip{display:block;width:100%;text-align:left;border:none;border-radius:8px;padding:4px 7px;font-size:10.5px;font-weight:700;color:#fff;cursor:pointer;line-height:1.35;box-shadow:var(--sh-xs);transition:filter .15s ease}
+.recup-chip:hover{filter:brightness(.92)}
+.recup-chip-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recup-chip-sub{display:block;font-weight:400;opacity:.85;font-size:9.5px}
+.recup-chip-a_faire{background:var(--amber)}
+.recup-chip-encours{background:var(--blue)}
+.recup-chip-fait{background:var(--green)}
+.recup-chip-probleme{background:var(--red)}
+.recup-cal-legend{display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--grey);flex-wrap:wrap}
+.recup-cal-legend .gantt-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+.section-title{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--grey-soft);margin:24px 2px 10px}
+.section-title:first-child{margin-top:0}
+/* En-tête de groupe "par pays" (onglet Villes, multi-pays) — traitement
+   éditorial haut de gamme plutôt qu'un simple label utilitaire : grand
+   drapeau, nom en serif d'affichage (même police que les titres du site),
+   filet or fin en dessous. Rendu en SVG/emoji système (jamais une image
+   bitmap) : net à n'importe quelle taille d'écran ou de zoom. */
+.country-group-title{
+  display:flex;align-items:baseline;gap:12px;
+  margin:36px 2px 16px;padding-bottom:14px;
+  position:relative;
+}
+.country-group-title::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:1.5px;
+  background:linear-gradient(90deg,var(--gold) 0%,var(--gold) 30%,transparent 100%);
+}
+.country-group-title:first-child{margin-top:0}
+.country-group-flag{
+  font-size:28px;line-height:1;flex-shrink:0;
+  filter:drop-shadow(0 1px 2px rgba(14,31,53,.12));
+}
+.country-group-title>span:nth-child(2){
+  font-family:var(--disp);font-size:23px;font-weight:600;color:var(--black);
+  letter-spacing:-.01em;
+}
+.country-group-count{
+  margin-left:auto;font-size:10.5px;font-weight:700;color:var(--gold-d);
+  text-transform:uppercase;letter-spacing:.08em;
+  background:var(--gold-lt);padding:4px 10px;border-radius:100px;
+  align-self:center;
+}
+/* Petit drapeau discret sur chaque carte ville — repère instantané même
+   hors contexte (recherche, capture d'écran isolée), sans dupliquer le
+   poids visuel du grand en-tête de groupe. */
+.ville-flag-badge{font-size:15px;margin-right:5px;vertical-align:-1px}
+/* Formulaire "Nouvelle réservation" (admin) — le devis (zone, dates,
+   quantité, installation) passe en premier et reste visuellement à part
+   (fond teinté) : c'est ce qu'un admin au téléphone doit pouvoir donner en
+   quelques secondes, avant même d'avoir demandé le nom du client. Le total
+   en gros chiffre (même traitement typographique --disp que .resa-price/
+   .stat-tile) se met à jour en direct à chaque champ touché. */
+.devis-box{background:var(--blue-lt);border:1.5px solid var(--blue);border-radius:var(--r-lg);padding:18px 20px 20px;margin-bottom:6px}
+.devis-box label:first-child{margin-top:0}
+/* --rule (#E6EBF1) est presque la même couleur que le fond teinté de cet
+   encart (--blue-lt, #E7F3F0) : la bordure grise par défaut des champs/pills
+   devient quasi invisible dessus (champ code postal, dates, pastilles durée/
+   installation — remonté par Aly sur un cas réel, appel client en cours).
+   On fonce juste la bordure ici pour qu'elle se détache nettement. */
+.devis-box input[type=text],.devis-box input[type=date],.devis-box input[type=number],
+.devis-box .periods .nr-dur-btn,.devis-box .periods .nr-install-btn,
+.devis-box .qty-btn-minus{border-color:rgba(8,110,96,.3)}
+.devis-box input[type=text]:focus,.devis-box input[type=date]:focus,.devis-box input[type=number]:focus{border-color:var(--blue)}
+/* flex-wrap + min-width : à largeur mobile étroite (~375px), sans ça les
+   deux blocs se partageaient la ligne à égalité et le total lui-même
+   ("144,00 €") se retrouvait coupé au milieu, "€" tombant seul à la ligne
+   suivante — illisible pour le chiffre qu'on veut justement lire d'un coup
+   d'œil au téléphone. Avec le wrap, chaque bloc garde assez de place pour
+   son propre contenu, quitte à passer sur 2 lignes au lieu de 2 colonnes. */
+.devis-total-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 16px;margin-top:14px;padding-top:14px;border-top:1px dashed rgba(14,31,53,.25)}
+.devis-total-row>div{min-width:130px}
+.devis-total-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--blue)}
+.devis-total-amt{font-family:var(--disp);font-size:30px;font-weight:600;color:var(--black);letter-spacing:-.01em;line-height:1}
+.devis-box .nr-price-detail{font-size:12px;color:var(--grey);line-height:1.6;margin-top:6px}
+.devis-box input[type=number]#nr-prix{max-width:140px;margin-bottom:0}
+/* Compteur +/- façon panier d'achat (chantier structurel, 2026-08-12,
+   maquette fournie par Aly) — remplace le simple champ numérique de la
+   quantité, mêmes id/valeur en dessous (masqué) pour ne rien changer à la
+   logique existante (nrClampQte/nrCalcTotal/createReservation). */
+.qty-stepper{display:inline-flex;align-items:center;gap:14px;margin-top:4px}
+.qty-btn{width:38px;height:38px;border-radius:11px;border:none;font-size:19px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:filter .15s ease,transform .1s ease}
+.qty-btn:active{transform:scale(.94)}
+.qty-btn-plus{background:var(--blue);color:#fff;box-shadow:var(--sh-xs)}
+.qty-btn-plus:hover{background:var(--blue-d)}
+.qty-btn-minus{background:var(--white);color:var(--blue);border:1.5px solid var(--rule)}
+.qty-btn-minus:hover{border-color:var(--blue)}
+.qty-btn:disabled{opacity:.35;cursor:not-allowed}
+.qty-val{min-width:26px;text-align:center;font-family:var(--disp);font-size:22px;font-weight:600;color:var(--black)}
+/* Livraison Express (comme la carte "⚡ Express" du site, index.html) —
+   +60€, livraison aujourd'hui sous 2h. Toggle simple : au clic, force la
+   date de livraison à aujourd'hui (nrToggleExpress), comme selectExpress()
+   côté site. */
+.nr-express-card{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid var(--green);border-radius:var(--r-sm);padding:12px 16px;background:var(--green-bg);cursor:pointer;font-family:var(--body);margin:10px 0 2px;transition:background-color .15s var(--ease),box-shadow .15s var(--ease)}
+/* Avant : seule différence entre coché/décoché était un fin liseré
+   (box-shadow 2.5px), quasi impossible à voir d'un coup d'œil pendant un
+   appel — risque de facturer ou d'oublier les +60€ sans s'en rendre compte.
+   Même logique "sélectionné = rempli" que les pastilles durée/installation
+   juste en dessous (.nr-dur-btn.on/.nr-install-btn.on), pour que ce
+   formulaire reste cohérent avec lui-même. */
+.nr-express-card.on{background:var(--green);box-shadow:var(--sh-xs)}
+.nr-express-left{display:flex;flex-direction:column;gap:3px;text-align:left}
+.nr-express-badge{display:inline-flex;align-items:center;gap:4px;background:var(--green);color:#fff;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:100px}
+.nr-express-card.on .nr-express-badge{background:#fff;color:var(--green)}
+.nr-express-title{font-size:12.5px;font-weight:700;color:var(--green)}
+.nr-express-price{font-size:14px;font-weight:800;color:var(--green);white-space:nowrap;flex-shrink:0}
+.nr-express-card.on .nr-express-title,.nr-express-card.on .nr-express-price{color:#fff}
+/* Récap façon "Sous-total / Livraison / Remise / Total" d'un panier d'achat
+   — remplace la ligne de détail texte unique par des lignes structurées,
+   plus proche de la lecture d'un ticket que d'une phrase à parser. */
+.cart-summary{margin-top:14px;padding-top:14px;border-top:1px dashed rgba(14,31,53,.25);display:flex;flex-direction:column;gap:7px}
+.cart-summary-row{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:var(--grey)}
+.cart-summary-row span:last-child{font-weight:600;color:var(--black);font-variant-numeric:tabular-nums}
+.cart-summary-row.cart-summary-discount span:last-child{color:var(--green)}
+.cart-summary-total{margin-top:5px;padding-top:11px;border-top:1px solid var(--blue)}
+.cart-summary-total span:first-child{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--blue)}
+.cart-summary-total span:last-child{font-family:var(--disp);font-size:30px;font-weight:600;color:var(--black);letter-spacing:-.01em}
+/* Code promo façon "Bike30 [Apply]" de la maquette : champ + bouton collés
+   sur la même ligne plutôt qu'empilés. */
+.promo-row{display:flex;gap:8px;margin-top:8px}
+.promo-row input{flex:1;margin-bottom:0}
+.promo-row .btn{flex-shrink:0;padding:0 20px;height:44px}
+/* Section repliable pour les champs secondaires (utilisés occasionnellement :
+   parrainage, motif, tél. secours...) — même principe que .resa-details
+   (déjà utilisé pour "Détails d'accès" sur les cartes réservation), un peu
+   plus visible ici car c'est un vrai contrôle de formulaire, pas juste un
+   repli d'infos. */
+.nr-advanced{margin-top:20px;border-top:1px solid var(--rule);padding-top:4px}
+.nr-advanced summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:10px 2px;font-size:12.5px;font-weight:700;color:var(--grey);user-select:none}
+.nr-advanced summary::-webkit-details-marker{display:none}
+.nr-advanced summary::after{content:"▾";font-size:10px;margin-left:auto;transition:transform .15s ease}
+.nr-advanced[open] summary::after{transform:rotate(180deg)}
+.nr-advanced-body{padding:2px 0 4px}
+/* Fiche/carte partagée par toutes les listes (Réservations, Stock, Missions,
+   Clients…) — un seul point de réglage. Coin plus arrondi (--r-lg, même
+   traitement que les cartes du tableau de bord) + plus d'air, pour des
+   fiches "grandes et visuelles" au lieu de lignes compactes (chantier
+   structurel demandé par Aly, maquette catalogue/fiche). */
+.row-item{padding:20px 22px;border:1px solid var(--rule);border-radius:var(--r-lg);margin-bottom:14px;background:var(--white);box-shadow:var(--sh-sm)}
+/* flex-wrap : avec 2 chips (ex. "Hors zone" + "Confirmée") à côté d'un nom
+   sur un écran étroit, les deux se disputaient la même ligne et le nom
+   finissait écrasé, forcé à passer à la ligne au milieu d'un mot — les
+   chips passent maintenant proprement à la ligne suivante s'il manque de
+   place, plutôt que de comprimer le titre (amélioration UX, demande d'Aly,
+   partagé par tous les écrans qui utilisent .row-item). */
+.row-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.row-title{font-family:var(--disp);font-weight:600;font-size:19px;letter-spacing:0}
+.row-meta{font-size:12.5px;color:var(--grey);line-height:1.6}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:6px 12px 6px 10px;border-radius:100px;background:var(--bg);color:var(--grey);white-space:nowrap;flex-shrink:0}
+.chip::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.chip.confirmee,.chip.fait,.chip.verse,.chip.actif,.chip.terminee{background:var(--green-bg);color:var(--green)}
+.chip.en_attente,.chip.a_faire,.chip.acceptee,.chip.demande,.chip.en_route,.chip.arrivee{background:var(--amber-bg);color:var(--amber)}
+.chip.annulee,.chip.annule,.chip.probleme,.chip.refusee,.chip.remboursee{background:var(--red-bg);color:var(--red)}
+.chip.en_location{background:var(--blue-lt);color:var(--blue)}
+.chip.inactif{background:var(--bg);color:var(--grey)}
+.chip.type-livraison{background:var(--blue-lt);color:var(--blue)}
+.chip.type-recuperation{background:var(--amber-bg);color:var(--amber)}
+.chip.type-changement{background:var(--gold-lt);color:var(--gold-d)}
+
+/* Référence de commande cliquable (copie dans le presse-papiers, voir
+   copyText()) — un simple soulignement en pointillés suffit à indiquer que
+   ce n'est pas juste du texte, sans faire croire à un lien qui navigue. */
+.ref-copy{cursor:pointer;border-bottom:1px dashed var(--rule);transition:color .15s ease,border-color .15s ease}
+.ref-copy:hover{color:var(--blue);border-color:var(--blue)}
+
+/* ── Livraisons : priorité temporelle, urgence, instructions ────────────── */
+.mission-datetime{font-size:15px;font-weight:700;color:var(--black);margin:6px 0 4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mission-datetime .creneau{font-size:12px;font-weight:600;color:var(--blue);background:var(--blue-lt);border-radius:100px;padding:2px 10px;font-family:var(--body)}
+.row-item.urgence-retard{border-left:3px solid var(--red)}
+.row-item.urgence-aujourd-hui{border-left:3px solid var(--amber)}
+.instructions-block{background:var(--amber-bg);border-left:3px solid var(--amber);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:8px 12px;margin:8px 0 2px;font-size:13px;font-weight:600;color:var(--amber);line-height:1.5}
+.missions-date-header{grid-column:1/-1;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--grey);padding:14px 2px 6px;border-bottom:1px solid var(--rule);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.missions-date-header.today{color:var(--blue)}
+.missions-date-header.overdue{color:var(--red)}
+.missions-date-header .count{font-weight:400;opacity:.65;font-size:10.5px;letter-spacing:.02em;text-transform:none}
+.liv-toolbar-top{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+/* Même traitement que .stat-tile (Accueil) : coin plus arrondi, plus d'air —
+   ces pastilles étaient volontairement compactes, mais le chantier
+   structurel demande des tuiles "grandes et visuelles" partout, tableau de
+   bord Missions/Livraisons compris. */
+/* 2 colonnes en dessous de 480px (téléphone) : 4 pastilles sur une seule
+   ligne n'ont pas la place d'un libellé complet à cette taille — au-delà,
+   assez de place pour les 4 côte à côte. */
+.liv-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+@media (max-width:479px){.liv-stats-row{grid-template-columns:repeat(2,1fr)}}
+.liv-stat-pill{background:var(--white);border:1px solid var(--rule);border-radius:var(--r-lg);padding:14px 16px;box-shadow:var(--sh-sm);min-width:0}
+.liv-stat-pill .n{font-family:var(--disp);font-size:26px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.liv-stat-pill .n small{font-size:14px;font-weight:400;font-family:var(--body)}
+.liv-stat-pill .l{font-size:10.5px;color:var(--grey);font-weight:600;margin-top:5px;letter-spacing:.03em;text-transform:uppercase;line-height:1.3}
+.liv-stat-pill.warn .n{color:var(--red)}
+/* Grille 2 colonnes pour les détails secondaires d'une mission (étage,
+   ascenseur, fenêtre, appareil…) — remplace l'ancienne ligne unique jointe
+   par des "·" qui wrappait mal dès que plusieurs infos s'accumulaient. */
+.mission-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
+@media (max-width:379px){.mission-meta-grid{grid-template-columns:1fr}}
+.mission-meta-item{font-size:12px;color:var(--grey);line-height:1.4}
+.btn-resa-rapide{background:var(--green);color:#fff;border:none;border-radius:var(--r-sm);padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.btn-resa-rapide:hover{filter:brightness(1.08)}
+/* Barre de sélection multiple + case à cocher — générique, partagée par
+   toutes les listes avec sélection en masse (Stock, Réservations…). */
+.bulk-select-bar{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--blue-d);color:#fff;border-radius:100px;padding:12px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 20px rgba(14,31,53,.35);font-size:14px;font-weight:600;z-index:900;transition:opacity .15s}
+.bulk-select-bar.hidden{display:none}
+.row-item.bulk-selected{outline:2px solid var(--blue);background:var(--blue-lt)}
+.bulk-select-cb{width:18px;height:18px;accent-color:var(--blue);cursor:pointer;flex-shrink:0}
+/* Table (grand écran) : case à cocher en 1re colonne + ligne surlignée. */
+tr.bulk-selected td{background:var(--blue-lt)}
+
+/* Carte réservation : hiérarchie client → dates → prix, au lieu d'une seule
+   ligne de métadonnées à parser. Le prix reprend le traitement typographique
+   des tuiles chiffrées de l'Accueil (police --disp) pour rester cohérent. */
+.resa-addr{font-size:12.5px;color:var(--grey);margin-bottom:8px;display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+/* L'ellipse doit s'appliquer au TEXTE de l'adresse, pas au conteneur flex
+   dans son ensemble — depuis que l'icône est un <svg> (élément à part, plus
+   un simple emoji dans le flux de texte), .resa-addr a 2 enfants flex ;
+   sans ce sous-conteneur dédié, l'ellipse ne coupait plus correctement une
+   adresse trop longue. */
+.resa-addr-txt{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.resa-dates{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;font-size:13px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px dashed var(--rule)}
+.resa-date-range{font-family:var(--disp);font-size:17px;font-weight:600;color:var(--black);letter-spacing:-.01em;white-space:nowrap}
+.resa-rel{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--grey);white-space:nowrap;flex-shrink:0}
+.resa-rel.urgent{color:var(--red)}
+.resa-bottom{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:2px}
+.resa-price{font-family:var(--disp);font-size:23px;font-weight:600;color:var(--black);letter-spacing:-.01em;white-space:nowrap;flex-shrink:0}
+.resa-sub{font-size:11px;color:var(--grey-soft);text-align:right;min-width:0;line-height:1.5}
+/* Badges "extra" (forfait/code promo/partenaire) — chacun sur son propre
+   pill, en rangée qui passe à la ligne si besoin, plutôt que concaténés en
+   une seule phrase à droite qui pouvait déborder de la carte (amélioration
+   UX, demande d'Aly). */
+.resa-badges-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:8px}
+.resa-badge{font-size:11px;padding:3px 9px;border-radius:100px;border:1px solid;white-space:nowrap}
+
+.row-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.row-actions .btn{padding:8px 13px;font-size:12.5px}
+/* Menu "⋯" pour les actions secondaires/rares d'une carte — garde les 1-3
+   actions les plus utilisées visibles en permanence, range le reste
+   (édition ponctuelle, actions destructives) derrière un clic plutôt que de
+   les afficher toutes au même poids visuel. */
+.more-actions{position:relative;display:inline-block}
+.more-actions summary{list-style:none;cursor:pointer;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:100px;border:1.5px solid var(--rule);background:var(--white);font-size:18px;font-weight:700;color:var(--grey)}
+.more-actions summary::-webkit-details-marker{display:none}
+.more-actions[open] summary{background:var(--bg);border-color:var(--grey-soft)}
+.more-actions-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:50;background:var(--white);border:1px solid var(--rule);border-radius:var(--r-sm);box-shadow:var(--sh-md);min-width:200px;padding:6px;display:flex;flex-direction:column;gap:2px}
+.more-actions-menu button,.more-actions-menu a{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:8px;border:none;background:none;font-family:var(--body);font-size:13.5px;font-weight:600;color:var(--black);cursor:pointer;text-decoration:none}
+.more-actions-menu button:hover,.more-actions-menu a:hover{background:var(--bg)}
+.more-actions-menu button.danger,.more-actions-menu a.danger{color:var(--red)}
+.more-actions.compact summary{width:32px;height:32px;font-size:15px}
+
+/* Raccourci ville/zone dans l'en-tête (remplace l'ancienne barre
+   "🏙️ Ville / zone" toujours affichée en pleine largeur, cachée tant qu'il
+   n'y avait qu'une seule ville active) — même mécanique de menu déroulant
+   que .more-actions (ouverture/fermeture au clic extérieur déjà gérées par
+   le listener global, voir plus bas dans le fichier), juste un habillage en
+   pastille avec le nom de la ville courante au lieu d'un simple symbole,
+   pour rester lisible d'un coup d'œil sans avoir à l'ouvrir. */
+.more-actions.city-quick summary{width:auto;height:auto;padding:7px 13px;border-radius:100px;gap:5px;font-size:12.5px;font-weight:700;color:var(--grey)}
+.more-actions.city-quick[open] summary,.more-actions.city-quick summary:hover{color:var(--black)}
+.more-actions.city-quick .more-actions-menu{min-width:225px}
+/* Une ligne par ville dans le menu : le nom (change la vue affichée) +
+   un petit bouton séparé pour bloquer/débloquer les réservations de CETTE
+   ville en 1 clic, sans devoir d'abord passer par l'onglet Villes ni
+   changer la vue affichée pour la ville qu'on bloque. */
+.city-quick-row{display:flex;align-items:center;gap:2px}
+/* Sélecteurs alignés sur .more-actions-menu button (specificité 0,1,1) pour
+   pouvoir la surcharger de façon fiable — un simple .city-quick-block{...}
+   perdait face à elle (largeur/affichage du bouton "⋯" par défaut), le
+   bouton bloquer prenait alors toute la ligne au lieu du nom de la ville. */
+.more-actions-menu button.city-quick-item{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.more-actions-menu .city-quick-row button.city-quick-item{flex:1;width:auto;min-width:0}
+.more-actions-menu button.city-quick-block{flex:0 0 30px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:8px;background:none;font-size:14px;opacity:.55;transition:opacity .15s ease,background-color .15s ease}
+.more-actions-menu button.city-quick-block:hover{opacity:1;background:var(--bg)}
+.more-actions-menu button.city-quick-block.is-blocked{opacity:1;background:var(--red-bg)}
+.more-actions-menu button.city-quick-item.current{color:var(--blue)}
+.more-actions-menu .chk{color:var(--blue);font-weight:800;flex-shrink:0;visibility:hidden}
+.more-actions-menu button.city-quick-item.current .chk{visibility:visible}
+
+/* ── Composant tableau (grand écran) ─────────────────────────────────────
+   Sous 1000px : on garde les cartes (row-grid), déjà optimisées mobile/
+   tablette, inchangées. Au-dessus, un vrai <table> scannable remplace la
+   grille de cartes — mêmes données, même logique de filtre/recherche/
+   actions, juste une autre mise en forme pour lire vite une longue liste. */
+/* overflow-x:auto — sans lui, un tableau plus large que l'écran (beaucoup de
+   colonnes : type/client/adresse/date/transporteur/actions...) coupait
+   simplement les dernières colonnes hors champ, sans aucun moyen de les voir
+   (signalé par Aly, 2026-08-20 — écran Missions). */
+.admin-table-wrap{display:none;overflow-x:auto}
+.admin-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--white);border:1px solid var(--rule);box-shadow:var(--sh-sm);font-size:13px}
+.admin-table th{position:sticky;top:0;z-index:1;text-align:left;padding:11px 14px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--grey);background:var(--bg);border-bottom:1.5px solid var(--rule);white-space:nowrap;cursor:pointer;user-select:none}
+.admin-table th:hover{color:var(--black)}
+.admin-table th.sorted{color:var(--blue)}
+.admin-table th .sort-arrow{font-size:9px;margin-left:3px;opacity:.45}
+.admin-table th.sorted .sort-arrow{opacity:1}
+.admin-table td{padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.admin-table tbody tr:hover td{background:var(--bg)}
+.admin-table tbody tr:last-child td{border-bottom:none}
+.admin-table td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.admin-table td.ellipsis{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-table thead th:first-child{border-top-left-radius:var(--r-lg)}
+.admin-table thead th:last-child{border-top-right-radius:var(--r-lg)}
+.admin-table tbody tr:last-child td:first-child{border-bottom-left-radius:var(--r-lg)}
+.admin-table tbody tr:last-child td:last-child{border-bottom-right-radius:var(--r-lg)}
+.table-actions{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.admin-table select{width:auto;min-width:110px;margin-bottom:0;padding:7px 10px;font-size:12.5px}
+.table-actions .btn{padding:6px 9px;font-size:12px}
+/* Séparateur de groupe par date (voir livraisonsTableHtml) — repérer d'un
+   coup d'œil les missions d'un même jour sans devoir lire chaque ligne. */
+.admin-table tr.date-group-row td{padding:8px 14px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--grey);background:var(--bg);border-bottom:1px solid var(--rule);cursor:default}
+.admin-table tr.date-group-row:hover td{background:var(--bg)}
+.admin-table tr.date-group-row.today td{color:var(--blue)}
+.admin-table tr.date-group-row.overdue td{color:var(--red)}
+.admin-table tr.date-group-row .count{font-weight:400;opacity:.7;text-transform:none;letter-spacing:0;margin-left:6px}
+@media (min-width:1000px){
+  .table-toggle-zone > .row-grid{display:none}
+  .table-toggle-zone > .admin-table-wrap{display:block}
+}
+.empty{text-align:center;color:var(--grey);padding:44px 20px;font-size:14px}
+.inline-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Affectation par glisser-déposer — deux colonnes toujours côte à côte, y
+   compris sur mobile (le geste est volontairement gauche/droite, un
+   empilement vertical le casserait). */
+.affect-hint{background:var(--blue-lt);color:var(--blue);font-size:12.5px;font-weight:600;border-radius:var(--r-sm);padding:10px 13px;margin-bottom:14px;line-height:1.4}
+.affect-cols{display:flex;gap:8px;align-items:flex-start}
+.affect-col{flex:1;min-width:0}
+.affect-col-title{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--grey-soft);margin-bottom:8px;padding:0 2px}
+.affect-unassigned-zone{background:var(--bg);border:1.5px dashed var(--rule);border-radius:var(--r);padding:8px;min-height:70px}
+.affect-transp-zone{background:var(--white);border:1px solid var(--rule);border-radius:var(--r);padding:8px;margin-bottom:8px;box-shadow:var(--sh-xs);transition:background-color .15s ease,border-color .15s ease}
+.affect-transp-zone.affect-drop-hover,.affect-unassigned-zone.affect-drop-hover{border-color:var(--blue);background:var(--blue-lt)}
+.affect-transp-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:12.5px;margin-bottom:6px;padding:0 2px}
+.affect-transp-count{background:var(--bg);color:var(--grey);font-size:10.5px;font-weight:800;border-radius:100px;padding:2px 7px;flex-shrink:0}
+.affect-transp-body{min-height:36px}
+.affect-empty-hint{font-size:11px;color:var(--grey-soft);text-align:center;padding:8px 2px}
+.affect-card{background:var(--white);border:1px solid var(--rule);border-radius:var(--r-sm);padding:8px 9px;margin-bottom:6px;cursor:grab;touch-action:none;user-select:none;box-shadow:var(--sh-xs)}
+.affect-card.dirty{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-lt)}
+.affect-card-top{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:700;color:var(--blue);gap:6px}
+.affect-card-cren{font-size:10.5px;color:var(--grey);font-weight:600;white-space:nowrap;flex-shrink:0}
+.affect-card-name{font-size:12.5px;font-weight:700;color:var(--black);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.affect-card-addr{font-size:10.5px;color:var(--grey);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.affect-ghost{position:fixed;top:0;left:0;z-index:500;pointer-events:none;box-shadow:var(--sh-lg);opacity:.95;transform:rotate(-2deg)}
+.affect-confirm-bar{position:sticky;bottom:14px;display:flex;align-items:center;gap:8px;background:var(--black);color:#fff;border-radius:100px;padding:8px 8px 8px 16px;box-shadow:var(--sh-lg);margin-top:16px}
+.affect-confirm-bar span{flex:1;font-weight:700;font-size:12.5px}
+.affect-confirm-bar .btn{padding:8px 14px;font-size:12px}
+
+.stock-gauge{height:12px;border-radius:100px;background:var(--green-bg);overflow:hidden;margin-bottom:14px}
+.stock-gauge-fill{height:100%;background:var(--blue);border-radius:100px;transition:width .4s ease}
+
+.previsions-row{display:flex;align-items:flex-end;gap:6px;margin-top:2px}
+.previsions-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.previsions-bar-track{width:100%;height:52px;background:var(--bg);border-radius:var(--r-sm);display:flex;align-items:flex-end;overflow:hidden}
+.previsions-bar-fill{width:100%;border-radius:var(--r-sm) var(--r-sm) 0 0;transition:height .3s ease}
+/* Pas de nowrap/ellipsis : sur 8 colonnes serrées (mobile), une étiquette
+   d'1-2 caractères plus large que ses voisines ("26 sept." vs "3 oct.")
+   suffisait à se faire tronquer toute seule ("26 se..."), illisible et
+   arbitraire vu que les autres semaines s'affichaient en entier juste à
+   côté. Laisser le texte passer sur 2 lignes avec une hauteur réservée
+   fixe (min-height) affiche toujours la date complète, sans désaligner les
+   barres entre elles. */
+.previsions-bar-lbl{font-size:9px;color:var(--grey-soft);font-weight:700;text-align:center;line-height:1.25;width:100%;min-height:23px}
+
+.day-progress .dp-top{display:flex;justify-content:space-between;font-size:11.5px;color:var(--grey);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.day-progress .dp-bar{height:8px;border-radius:100px;background:var(--bg);overflow:hidden}
+.day-progress .dp-fill{height:100%;border-radius:100px;background:var(--blue);transition:width .4s ease}
+.day-progress .dp-fill.over{background:var(--red)}
+.stock-legend{display:flex;gap:20px;font-size:13px;color:var(--black);font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:7px}
+.dot-green{background:var(--green)}
+.dot-blue{background:var(--blue)}
+
+/* Modales (remplacent confirm()/prompt()/alert() natifs du navigateur) */
+@keyframes overlayFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalPopIn{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
+.modal-overlay{position:fixed;inset:0;background:rgba(13,24,41,.6);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;backdrop-filter:blur(2px);animation:overlayFadeIn .18s ease}
+.modal-box{background:var(--white);border-radius:var(--r-lg);padding:26px 24px;max-width:380px;width:100%;box-shadow:var(--sh-lg);animation:modalPopIn .2s cubic-bezier(.22,.61,.36,1)}
+.modal-box h2{font-size:18px}
+.modal-msg{font-size:14.5px;line-height:1.55;color:var(--black);margin-bottom:20px}
+.modal-msg strong{color:var(--blue)}
+.modal-actions{display:flex;gap:10px;margin-top:4px}
+.modal-actions .btn{flex:1}
+.modal-actions-2col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ville-checks{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:4px}
+.ville-checks label{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--black);margin:0}
+.dispo-grid{display:flex;flex-direction:column;gap:6px}
+.dispo-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dispo-row .dispo-day{font-size:13px;color:var(--grey);flex:1}
+.dispo-row select{width:auto;flex:1.3;padding:8px 10px;margin:0;font-size:13px}
+
+.toast-wrap{position:fixed;left:0;right:0;bottom:24px;display:flex;justify-content:center;z-index:300;pointer-events:none}
+.toast{background:var(--black);color:#fff;padding:13px 20px;border-radius:100px;font-size:13.5px;font-weight:600;box-shadow:var(--sh-md);opacity:0;transform:translateY(12px);transition:opacity .25s var(--ease), transform .25s var(--ease);max-width:90vw}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.toast-error{background:var(--red)}
+.toast.toast-success{background:var(--green)}
+
+.map-overlay{position:fixed;inset:0;background:rgba(13,24,41,.72);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;backdrop-filter:blur(2px);animation:overlayFadeIn .18s ease}
+.map-modal{background:#fff;border-radius:20px;max-width:560px;width:100%;overflow:hidden;box-shadow:0 24px 64px rgba(13,24,41,.35);animation:modalPopIn .2s cubic-bezier(.22,.61,.36,1)}
+.map-modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px}
+.map-modal-head h2{margin:0;font-family:var(--disp);font-weight:600;font-size:19px}
+.map-modal-head button{background:var(--bg);border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;color:var(--grey);line-height:1}
+.media-modal-body{background:#0E1726;display:flex;align-items:center;justify-content:center;max-height:70vh}
+.media-modal-body img,.media-modal-body video{width:100%;max-height:70vh;object-fit:contain;display:block}
+.media-modal-foot{display:flex;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--rule)}
+.media-modal-foot a{color:var(--grey);font-size:12.5px;font-weight:600}
+#live-map{height:380px;width:100%;background:#e8e6e0}
+.map-stats{padding:0 20px 14px;font-size:12.5px;color:var(--grey);line-height:1.6}
+.map-eta{padding:14px 20px;font-size:13.5px;color:var(--grey);display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule)}
+.map-eta strong{color:var(--black);font-size:15px;font-variant-numeric:tabular-nums}
+.map-stale{color:var(--amber) !important;font-weight:700}
+
+/* Marqueurs personnalisés (remplace les pins Leaflet par défaut) */
+.map-pin-live{
+  width:34px;height:34px;border-radius:50%;background:var(--blue);border:3px solid #fff;
+  display:flex;align-items:center;justify-content:center;font-size:16px;position:relative;
+  box-shadow:0 3px 10px rgba(13,24,41,.4);
+}
+.map-pin-live::after{
+  content:'';position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--blue);
+  animation:pinPulse 2s ease-out infinite;
+}
+@keyframes pinPulse{0%{transform:scale(.65);opacity:.7}100%{transform:scale(1.7);opacity:0}}
+.map-pin-teardrop{
+  width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+  background:var(--gold);box-shadow:0 3px 10px rgba(13,24,41,.35);
+  display:flex;align-items:center;justify-content:center;
+}
+.map-pin-teardrop span{transform:rotate(45deg);font-size:15px}
+.leaflet-popup-content-wrapper{border-radius:12px;box-shadow:0 8px 28px rgba(13,24,41,.22)}
+.leaflet-popup-content{font-family:var(--body);margin:12px 14px;font-size:13.5px;line-height:1.5}
+.spinner-wrap{display:flex;justify-content:center;padding:50px 0}
+.spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--rule);border-top-color:var(--blue);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* .btn a déjà sa propre liste complète de transitions (ligne 116 plus haut)
+   — ne pas la redéclarer ici évite deux timings concurrents sur les mêmes
+   propriétés. */
+.tabs button,.periods button,.row-item,.stat-tile{transition:box-shadow .15s var(--ease), transform .1s var(--ease), background-color .15s var(--ease), border-color .15s var(--ease)}
+.btn:active:not(:disabled){transform:scale(.98)}
+/* Relief au survol + léger retour au clic — même langage que les boutons,
+   pour les lignes de liste et les tuiles de stat qui sont parfois cliquables
+   (filtre rapide) et parfois non : un peu de vie au survol ne ment à
+   personne, et confirme l'action sur celles qui le sont vraiment. */
+.row-item:hover,.stat-tile:hover{box-shadow:var(--sh-md);border-color:var(--rule);transform:translateY(-1px)}
+.row-item:active,.stat-tile:active{transform:translateY(0) scale(.99)}
+
+/* ── Version ordinateur : barre latérale fixe + contenu plus large ── */
+@media (min-width:860px){
+  .wrap{max-width:1480px;padding:32px 32px 80px}
+  .a-layout{display:flex;align-items:flex-start;gap:28px}
+  .tabs{flex-direction:column;overflow-x:visible;width:200px;flex-shrink:0;position:sticky;top:32px;gap:8px;mask-image:none;-webkit-mask-image:none}
+  .tabs button{width:100%;text-align:left;padding:12px 16px;border-radius:12px}
+  .tabs-group{display:block}
+  .a-content{flex:1;min-width:0}
+  .stat-grid{grid-template-columns:repeat(4,1fr)}
+  .card{padding:28px}
+  .row-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start}
+  .row-grid .row-item{margin-bottom:0}
+}
+
+/* Étiquettes de scan (Stock) — invisible à l'écran, n'apparaît qu'à
+   l'impression (voir printStockLabels() dans le script). */
+#print-labels-area{display:none}
+@media print{
+  body > *:not(#print-labels-area){display:none !important}
+  #print-labels-area{
+    display:grid !important;
+    grid-template-columns:repeat(3, 1fr);
+    gap:14px;
+    padding:16px;
+  }
+  .print-label-note{grid-column:1/-1;font-size:12px;color:#555;margin-bottom:6px}
+  .print-label{border:1px dashed #999;border-radius:6px;padding:10px;text-align:center;break-inside:avoid}
+  .print-label img{width:100%;max-width:140px;height:auto}
+  .print-label-num{font-size:18px;font-weight:800;margin-top:6px}
+  .print-label-brand{font-size:11px;color:#777;margin-top:2px}
+}
+
+/* Changement d'onglet : léger fondu plutôt qu'une bascule instantanée —
+   même principe que .screen-fade côté transporteur (chantier ergonomie,
+   2026-10-03). Les 22 panneaux d'onglet sont tous id="tab-xxx", aucun
+   autre id du fichier ne commence par ce préfixe. */
+@keyframes tabFadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+[id^="tab-"]:not(.hidden){animation:tabFadeIn .2s var(--ease)}
+
+/* MARQUE.md §8, règle non négociable : tout ce qui bouge doit s'arrêter
+   pour qui a réglé son appareil sur "moins d'animations" — jusqu'ici
+   aucune des animations de cette page (modale, spinner, tiroir mobile,
+   pastille carte en direct...) n'en tenait compte. */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+}
+/* logo Loc’Air commun (21/11/2026) */
+.la-air{font-style:italic;font-weight:inherit}
+.logo{font-family:'DM Sans',system-ui,sans-serif;font-weight:900;letter-spacing:-.04em;color:#1A5EDB}
+.logo .la-air{color:#0D3FA0}
+
+/* ── Points de retrait (onglet dédié) ── repères : vert ✓ retrait, bleu ↩ retour, rouge = retard */
+.pr-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.pr-tete h2{font:900 26px var(--disp);letter-spacing:-.03em;margin:0;color:var(--black)}
+.pr-tete p{margin:4px 0 0;color:var(--grey);font-size:13.5px}
+.pr-tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.pr-tuile{background:var(--white);border:1px solid var(--rule);border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--sh-xs)}
+.pr-tuile b{display:block;font:900 30px var(--disp);letter-spacing:-.03em;color:var(--black);line-height:1}
+.pr-tuile span{display:block;margin-top:6px;font-size:12.5px;color:var(--grey);font-weight:600}
+.pr-tuile.alerte{background:var(--red-bg);border-color:#efc7bf}.pr-tuile.alerte b{color:var(--red)}
+.pr-tuile.a-faire{background:var(--amber-bg);border-color:#ecd9a6}.pr-tuile.a-faire b{color:var(--amber)}
+.pr-jour{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:8px}
+.pr-col{background:var(--white);border:1px solid var(--rule);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-xs)}
+.pr-col h3{margin:0;padding:12px 16px;font:800 14px var(--body);display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--rule)}
+.pr-col h3 i{font-style:normal;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.pr-col h3 em{font-style:normal;margin-left:auto;font-size:13px;color:var(--grey)}
+.pr-col.vert h3 i{background:var(--green)}.pr-col.bleu h3 i{background:var(--blue)}.pr-col.rouge h3 i{background:var(--red)}
+.pr-col ul{list-style:none;margin:0;padding:4px 0}
+.pr-col li{padding:9px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13.5px}
+.pr-col li+li{border-top:1px solid var(--bg)}
+.pr-col li b{display:block;font-weight:700;color:var(--black)}
+.pr-col li small{color:var(--grey);font-size:12px}
+.pr-col li a{color:var(--blue);font-weight:700;text-decoration:none;white-space:nowrap;font-size:12.5px}
+.pr-cels{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:18px}
+.pr-cel{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;background:var(--white);border:1.5px solid var(--rule);border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--sh-xs);font-family:var(--body)}
+.pr-cel:hover,.pr-cel.on{border-color:var(--blue)}.pr-cel.on{box-shadow:0 0 0 3px rgba(26,94,219,.15)}
+.pr-cel-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.pr-cel-h b{font:800 15px var(--body);color:var(--black)}
+.pr-cel-n b{display:block;font:900 30px var(--disp);letter-spacing:-.03em;color:var(--black);line-height:1}.pr-cel-n small,.pr-cel-g small,.pr-cel-tous small{display:block;font-size:12px;color:var(--grey);font-weight:600;margin-top:3px}
+.pr-cel .stock-gauge{display:block}
+.pr-cel-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pr-cel-g b{font:800 16px var(--body);color:var(--black)}
+.pr-cel-g .rouge b{color:var(--red)}.pr-cel-g .ambre b{color:var(--amber)}.pr-cel-g .vert b{color:var(--green)}
+.pr-cel-p{font-size:12px;color:var(--grey);border-top:1px solid var(--rule);padding-top:8px}
+.pr-cel-tous{justify-content:center;align-items:flex-start}.pr-cel-tous b{font:800 16px var(--body);color:var(--black)}
+.pr-onglets{display:flex;gap:6px;overflow-x:auto;margin:0 0 18px;padding-bottom:2px;border-bottom:1px solid var(--rule)}
+.pr-onglets button{flex:none;border:0;background:none;padding:10px 14px;font:700 14px var(--body);color:var(--grey);border-bottom:3px solid transparent;cursor:pointer;margin-bottom:-1px}
+.pr-onglets button.on{color:var(--black);border-bottom-color:var(--blue)}
+.pr-onglets button.alerte:not(.on){color:var(--red)}
+.pr-phase{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--white);border:1px solid var(--rule);border-radius:100px;padding:8px 16px;margin:-4px 0 16px;font-size:13px;color:var(--grey);box-shadow:var(--sh-xs)}
+.pr-phase b{color:var(--black)}
+.pr-faire{margin-bottom:22px}
+.pr-faire li{align-items:center}
+.pr-faire li>i{flex:none;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;color:#fff;font-size:13px;margin-right:2px}
+.pr-faire li>span{flex:1}
+.pr-faire .n-urgent>i{background:var(--red)}.pr-faire .n-jour>i{background:var(--amber)}.pr-faire .n-info>i{background:var(--blue)}
+.pr-faire li button{border:1.5px solid var(--rule);background:var(--white);border-radius:100px;padding:7px 14px;font:700 12.5px var(--body);color:var(--black);cursor:pointer;white-space:nowrap}
+.pr-faire li button:hover{border-color:var(--blue);color:var(--blue)}
+.pr-faire .pr-rien{padding:14px 16px;margin:0;color:var(--green);font-weight:700}
+.pr-col .pr-rien{padding:14px 16px;color:var(--grey-soft);font-size:13px}
+.pr-filtres{display:flex;gap:8px;flex-wrap:wrap}
+.pr-filtres button{border:1.5px solid var(--rule);background:var(--white);border-radius:100px;padding:8px 14px;font:700 13px var(--body);color:var(--grey);cursor:pointer;min-height:38px}
+.pr-filtres button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.pr-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.pr-carte{background:var(--white);border:1px solid var(--rule);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-sm);display:flex;flex-direction:column;gap:12px}
+.pr-carte.exemple{background:#FAFBFD;border-style:dashed}
+.pr-c-haut{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pr-c-haut b{display:block;font:900 18px var(--disp);letter-spacing:-.02em;color:var(--black)}
+.pr-c-haut small{color:var(--grey);font-size:12.5px}
+.pr-etat{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:5px 10px;border-radius:100px;white-space:nowrap}
+.pr-etat.ouvert{background:var(--green-bg);color:var(--green)}.pr-etat.ferme{background:var(--bg);color:var(--grey)}
+.pr-etat.exemple{background:var(--amber-bg);color:var(--amber)}.pr-etat.test{background:var(--blue-lt);color:var(--blue-d)}
+.pr-stock{display:flex;align-items:center;gap:10px}
+.pr-stock .pr-pts{display:flex;gap:5px}
+.pr-stock .pr-pts i{width:14px;height:14px;border-radius:50%;background:var(--blue)}
+.pr-stock .pr-pts i.pris{background:var(--rule)}
+.pr-stock span{font-size:13.5px;color:var(--black);font-weight:700}
+.pr-stock small{color:var(--grey);font-weight:500}
+.pr-infos{display:grid;gap:7px;font-size:13px;color:var(--grey);margin:0}
+.pr-infos div{display:flex;justify-content:space-between;gap:10px}
+.pr-infos dt{margin:0}.pr-infos dd{margin:0;color:var(--black);font-weight:700;text-align:right}
+.pr-infos dd.manque{color:var(--amber)}
+.pr-code{font-family:var(--body);letter-spacing:.12em;border:0;background:var(--bg);border-radius:8px;padding:4px 10px;font-weight:900;color:var(--black);cursor:pointer;font-size:13px}
+/* Mode simple (« McDo », maquette Canva DAHb9tRSldg validée le 25/11/2026) :
+   4 grosses cartes, un chiffre géant, un clic = une liste, un bouton = une action. */
+.mc{margin:0 0 22px}
+.mc h2{font:900 34px var(--body);letter-spacing:-.045em;margin:0 0 18px;color:#0E1726}
+.mc-grille{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mc-tuile{position:relative;overflow:hidden;text-align:left;background:#fff;border:0;border-bottom:7px solid var(--mc);border-radius:22px;padding:22px 20px 18px;min-height:168px;cursor:pointer;box-shadow:0 1px 2px rgba(11,30,68,.05),0 14px 34px -20px rgba(11,30,68,.3);font-family:var(--body);display:flex;flex-direction:column;transition:transform .12s}
+.mc-tuile:active{transform:scale(.97)}
+.mc-tuile::before{content:"";position:absolute;top:0;left:0;border-style:solid;border-width:26px 26px 0 0;border-color:var(--mc) transparent transparent transparent}
+.mc-tuile b{font:900 64px/1 var(--body);letter-spacing:-.05em;color:var(--mc)}
+.mc-tuile span{font:900 18px/1.2 var(--body);letter-spacing:-.02em;color:var(--mc);margin-top:auto;padding-right:44px}
+.mc-tuile small{display:block;font:900 12px var(--body);letter-spacing:.1em;color:var(--mc);margin-top:4px}
+.mc-tuile svg{position:absolute;right:16px;bottom:16px;width:40px;height:40px;color:var(--mc);opacity:.9}
+.mc-bleu{--mc:#1A5EDB}.mc-encre{--mc:#0E1726}.mc-rouge{--mc:#D92D20}.mc-vert{--mc:#12B76A}
+.mc-tuile.mc-zero{--mc:#9AA6BC}
+.mc-nouv{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:16px 0 0;border:0;border-radius:100px;background:#1A5EDB;color:#fff;font:900 20px var(--body);letter-spacing:-.02em;padding:20px;cursor:pointer;box-shadow:0 14px 30px -14px rgba(26,94,219,.7)}
+.mc-nouv:active{transform:scale(.98)}
+.mc-nouv.mc-qr{background:#0E1726;margin-top:10px;font-size:18px;padding:17px;box-shadow:none}
+.mc-mode{display:block;margin:14px auto 0;background:none;border:0;color:#4B5873;font:700 14px var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.mc-feuille{position:fixed;inset:0;z-index:900;background:#F4F7FC;overflow-y:auto;padding:18px 16px 40px;animation:mcIn .18s ease-out}
+@keyframes mcIn{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.mc-feuille-in{max-width:560px;margin:0 auto}
+.mc-retour{background:#fff;border:0;border-radius:100px;padding:10px 18px;font:800 15px var(--body);color:#0E1726;cursor:pointer;box-shadow:0 1px 2px rgba(11,30,68,.08)}
+.mc-feuille h3{display:flex;align-items:center;gap:12px;font:900 38px var(--body);letter-spacing:-.045em;margin:20px 0 16px;color:#0E1726}
+.mc-feuille h3 i{width:16px;height:16px;border-radius:50%;background:var(--mc);flex:none}
+.mc-carte{background:#fff;border-radius:20px;padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 2px rgba(11,30,68,.05),0 12px 30px -20px rgba(11,30,68,.3)}
+.mc-carte .h{font:900 15px var(--body);color:#1A5EDB;margin:0 0 4px}
+.mc-carte .t{font:900 25px/1.15 var(--body);letter-spacing:-.03em;color:#0E1726;margin:0}
+.mc-carte .s{font-size:14px;color:#4B5873;margin:6px 0 0}
+.mc-carte.ok{opacity:.55}
+.mc-btns{display:flex;gap:10px;margin-top:14px}
+.mc-btns a,.mc-btns button{flex:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:100px;padding:13px 10px;font:900 16px var(--body);text-decoration:none;cursor:pointer;background:#0E1726;color:#fff}
+.mc-btns .bl{background:#1A5EDB}
+.mc-btns .cl{background:#EFF4FD;color:#0D3FA0}
+.pf label{display:block;font:800 14px var(--body);color:#0E1726;margin:0 0 14px;text-transform:none;letter-spacing:0}
+.pf label small{font-weight:600;color:#4B5873;text-transform:none;letter-spacing:0;font-size:13px}
+.pf input:not([type=checkbox]),.pf select{display:block;width:100%;box-sizing:border-box;margin-top:6px;border:1.5px solid #DDE6F5;border-radius:14px;padding:14px;font:600 17px var(--body);background:#fff;color:#0E1726}
+.pf-t{font:800 14px var(--body);margin:0 0 8px}
+.pf-choix{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.pf-jours{flex-wrap:nowrap}.pf-choix button{flex:1 1 0;min-width:0;border:2px solid #DDE6F5;background:#fff;border-radius:14px;padding:14px 0;font:900 20px var(--body);color:#0E1726;cursor:pointer}
+.pf-choix button.on{border-color:#1A5EDB;background:#1A5EDB;color:#fff}
+.pf-jours button.on{border-color:#D92D20;background:#D92D20}
+.pf-choix input{flex:1.4;min-width:80px;margin:0!important}
+.pf-h{display:flex;align-items:center;gap:10px;margin:0 0 16px}.pf-h select{margin:0!important}
+.pf-sugg button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #EEF1F6;padding:12px 14px;font:600 15px var(--body);cursor:pointer}
+.pf-sugg{border-radius:14px;overflow:hidden;margin:-8px 0 10px;box-shadow:0 10px 30px -14px rgba(11,30,68,.35)}
+.pf-ok{display:block;color:#12B76A;font-weight:800;margin:-6px 0 12px}
+.pf-liens{display:flex;justify-content:space-between;margin:-6px 0 16px}.pf-lien{background:none;border:0;color:#1A5EDB;font:800 14px var(--body);padding:0;cursor:pointer}
+#modal-overlay-el{z-index:950}
+.pf-case{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 10px}.pf-case input{width:22px;height:22px}.pf-case small{flex-basis:100%;padding-left:32px}
+.mc-vide{text-align:center;font:900 22px var(--body);color:#12B76A;padding:40px 0}
+@media(max-width:600px){.mc{padding-bottom:56px}.mc h2{font-size:30px}.mc-grille{gap:10px}.mc-tuile{min-height:150px;padding:18px 14px 14px}.mc-tuile b{font-size:54px}.mc-tuile span{font-size:16px;padding-right:34px}.mc-tuile svg{width:32px;height:32px;right:12px;bottom:12px}}
+.ck{margin:0 0 20px}
+.ck-tete{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ck-tete h2{font:900 30px var(--body);letter-spacing:-.04em;margin:0}
+.ck-tete p{margin:4px 0 0;color:var(--grey);font-size:14.5px}
+.ck-puce{background:#fff;border:1px solid var(--rule);border-radius:100px;padding:8px 14px;font-size:13px;font-weight:700}
+.ck-titre{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--grey);margin:0 0 10px}
+.ck-afaire{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:8px}
+.ck-act{background:#fff;border-radius:18px;padding:16px 16px 14px;border-left:6px solid #1A5EDB;box-shadow:0 1px 2px rgba(11,30,68,.05),0 12px 32px -18px rgba(11,30,68,.25);display:flex;flex-direction:column;gap:8px}
+.ck-act.ck-rouge{border-left-color:#B42318}.ck-act.ck-orange{border-left-color:#C2410C}
+.ck-act b{font-size:16.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25}
+.ck-act small{font-size:13px;color:var(--grey);line-height:1.4;flex:1}
+.ck-btn{align-self:flex-start;border:0;border-radius:100px;background:#1A5EDB;color:#fff;font:800 13.5px var(--body);padding:9px 16px;cursor:pointer}
+.ck-btn.cl{background:#EFF4FD;color:#0D3FA0}
+.ck-plus{background:none;border:0;color:#1A5EDB;font:700 14px var(--body);cursor:pointer;padding:4px 0 12px}
+.ck-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:8px 0 12px}
+.ck-kpi{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(11,30,68,.05)}
+.ck-kpi b{display:block;font:900 30px var(--body);letter-spacing:-.04em;line-height:1}
+.ck-kpi span{display:block;font-size:13px;color:var(--grey);margin-top:6px}
+.ck-reseau{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(11,30,68,.05);cursor:pointer}
+.ck-envoi{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(11,30,68,.05);margin:0 0 12px}
+.ck-envoi-l{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.6fr auto;gap:8px;align-items:center;margin-top:10px}
+.ck-envoi input{width:100%;min-width:0;box-sizing:border-box;border:1.5px solid #DDE6F5;border-radius:12px;padding:11px 12px;font:500 15px var(--body);background:#F4F7FC}
+.ck-envoi button{border:0;border-radius:100px;background:#1A5EDB;color:#fff;font:800 15px var(--body);padding:12px 20px;cursor:pointer;white-space:nowrap}
+.ck-envoi button:disabled{opacity:.5}
+.ck-envoi small{display:block;color:var(--grey);font-size:12.5px;margin-top:8px}
+.ck-envoi .ck-env-qr{display:block;width:100%;margin-top:10px;background:#EFF4FD;color:#0D3FA0;font:800 14px var(--body);padding:11px 14px}
+@media (max-width:600px){.ck-envoi-l{grid-template-columns:1fr 1fr}.ck-envoi-l input:first-child,.ck-envoi-l input[type=email]{grid-column:1/-1}.ck-envoi-l button{grid-column:1/-1}}
+.ck-r1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ck-r1 b{font:900 26px var(--body);letter-spacing:-.03em}
+.ck-jauge{height:10px;background:#EEF1F6;border-radius:100px;overflow:hidden;margin:10px 0 8px}
+.ck-jauge div{height:100%;background:#1A5EDB;border-radius:100px}
+.ck-reseau small{font-size:13px;color:var(--grey)}
+@media(max-width:600px){
+  .ck-tete h2{font-size:26px}
+  .ck-afaire{grid-template-columns:1fr;gap:8px}
+  .ck-act{flex-direction:row;align-items:center;gap:12px;padding:12px 12px 12px 14px}
+  .ck-act b{flex:1;font-size:15px}
+  .ck-act small{display:none}
+  .ck-act .ck-btn,.ck-act button{flex:none}
+  .ck-kpis{grid-template-columns:1fr 1fr}
+}
+.pr-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.pr-actions a,.pr-actions button{flex:1;cursor:pointer;background:none;text-align:center;text-decoration:none;border:1.5px solid var(--rule);border-radius:100px;padding:9px 10px;font:700 12.5px var(--body);color:var(--black);white-space:nowrap}
+.pr-actions a:hover,.pr-actions button:hover{border-color:var(--blue);color:var(--blue)}
+.pr-outils{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pr-outil{display:block;text-decoration:none;background:var(--white);border:1px solid var(--rule);border-radius:var(--r-lg);padding:16px;box-shadow:var(--sh-xs);color:var(--black)}
+.pr-outil b{display:block;font-size:14.5px}.pr-outil span{color:var(--grey);font-size:12.5px}
+.pr-outil:hover{border-color:var(--blue)}
+.pr-ouvrir{margin-top:14px;background:var(--blue-lt);border-radius:var(--r-lg);padding:4px 18px}
+.pr-ouvrir summary{cursor:pointer;font-weight:800;padding:12px 0;color:var(--blue-d)}
+.pr-ouvrir ol{margin:0 0 14px;padding-left:20px;display:grid;gap:8px;font-size:13.5px;color:var(--black)}
+.pr-ouvrir code{background:#fff;border-radius:6px;padding:1px 6px;font-size:12.5px}
+@media(max-width:900px){.pr-tuiles,.pr-outils{grid-template-columns:repeat(2,1fr)}.pr-jour{grid-template-columns:1fr}}
