@@ -681,8 +681,6 @@ corps="""
 <h2 id="dernier-moment">Un voyageur arrive ce soir&nbsp;?</h2>
 <p>L'Express livre <b>sous 2h</b> pour toute commande passée avant 18h (+60&nbsp;€). De quoi régler le problème avant l'arrivée.</p>
 
-<h2 id="conciergerie">Vous gérez plusieurs logements&nbsp;?</h2>
-<p>Loc'Air a aussi une <a href="/conciergerie">conciergerie Airbnb</a> sur la Côte d'Azur&nbsp;: annonce, voyageurs, clés, ménage et prix. Pour les propriétaires qui préfèrent ne rien gérer.</p>
 """,
 faq=[
  ("Le climatiseur laisse-t-il des traces dans le logement ?",
