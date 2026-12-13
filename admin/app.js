@@ -1791,6 +1791,7 @@ function missionsSimpleHtml(liste){
       ${tuile('mc-vert', 'm_demain', 'Demain', 'points')}
     </div>
     <button type="button" class="mc-nouv" onclick="openCreateMissionModal()"><span style="font-size:26px;line-height:0">+</span> Créer une mission</button>
+    ${testParcoursHtml()}
     <button type="button" class="mc-mode" onclick="changerMode(false)">Tout voir (mode complet)</button>
   </div>`;
 }
@@ -1829,6 +1830,40 @@ function simpleHtml(al, pr, livraisons){
     <button type="button" class="mc-nouv mc-qr" onclick="location.href='/prospection?visite=1'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3"/></svg> QR code · envoyer la présentation</button>
     <button type="button" class="mc-mode" onclick="changerMode(false)">Tout voir (mode complet)</button>
   </div>`;
+}
+// Bouton « Tester le parcours » (13/12/2026) : fausse réservation + fausse
+// mission donnée au livreur test (api/admin-test-resa.js, mode parcours).
+function testParcoursHtml(){
+  return `<div class="tp-test" style="display:flex;gap:8px;margin:10px 0 14px">
+    <button type="button" class="btn btn-grey" style="flex:1" onclick="lancerTestParcours(this)">🧪 Tester le parcours</button>
+    <button type="button" class="btn btn-grey" style="width:auto;padding:0 14px" title="Effacer les tests" onclick="effacerTestsParcours(this)">🗑</button>
+  </div>`;
+}
+async function lancerTestParcours(btn){
+  btn.disabled = true; const t = btn.textContent; btn.textContent = 'Création…';
+  try{
+    const r = await fetch(API('admin-test-resa'), {method:'POST', headers:authHeaders(), body:JSON.stringify({mode:'parcours'})});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error||'Erreur');
+    showInfo('🧪 Fausse mission créée',
+      `Réservation ${d.ref} · livraison aujourd’hui, donnée au livreur test.\n\n`+
+      `1. Ouvre locair.fr/transporteur\n2. Code du livreur test : ${d.pin}\n3. Fais la mission jusqu’au bout.\n\n`+
+      `Aucun client, aucun vrai livreur, aucun SMS. Le 🗑 efface tout à la fin.`);
+    loadDashboard(CURRENT_DASHBOARD_PERIODE || 'jour', true);
+  }catch(e){ showToast(e.message, 'error'); }
+  finally{ btn.disabled = false; btn.textContent = t; }
+}
+async function effacerTestsParcours(btn){
+  if(!confirm('Effacer toutes les réservations et missions de test ?')) return;
+  btn.disabled = true;
+  try{
+    const r = await fetch(API('admin-test-resa'), {method:'DELETE', headers:authHeaders()});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error||'Erreur');
+    showToast(d.deleted ? `${d.deleted} test${d.deleted>1?'s':''} effacé${d.deleted>1?'s':''}` : 'Aucun test à effacer', 'success');
+    loadDashboard(CURRENT_DASHBOARD_PERIODE || 'jour', true);
+  }catch(e){ showToast(e.message, 'error'); }
+  finally{ btn.disabled = false; }
 }
 function mcFermer(){ const f = document.getElementById('mc-feuille'); if(f) f.remove(); document.body.style.overflow = ''; }
 function mcOuvrir(quoi){
@@ -1933,6 +1968,7 @@ async function loadDashboard(periode, silent){
           </div>
         </div>
       </div>
+      ${testParcoursHtml()}
       ${d.agregat ? '' : boardHtml(ld.livraisons||[])}
       ${morningBannerHtml(d.hier)}
       <div class="periods">
