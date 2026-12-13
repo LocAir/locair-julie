@@ -1026,7 +1026,7 @@ l'année, l'agent continue juste la prospection de fond.
 - Source : Open-Meteo (gratuit, déjà utilisé par le site). Depuis la
   machine de l'agent, il refuse parfois (« limite du jour atteinte »,
   machine partagée). Solution prévue : une petite page du site (comme
-  `api/adstay-meteo.js`) qui donne la prévision de la semaine, appelée par
+  l'ancien `api/adstay-meteo.js`, supprimé le 13/12/2026) qui donne la prévision de la semaine, appelée par
   l'agent. À construire avant la première saison.
 - Si la météo est illisible : ne rien envoyer, prévenir le propriétaire.
 
