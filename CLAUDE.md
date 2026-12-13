@@ -351,6 +351,18 @@ panne le jour même, 7j/7) → avis → questions → pied de page. Photos :
 `accueil-*.webp`. La photo « Installation split » est provisoire (à
 remplacer par une vraie pose). Un prix change ? Le changer aussi ici.
 
+## Tester le parcours (13/12/2026)
+
+Accueil admin (mode simple et complet) : bouton **« 🧪 Tester le parcours »**
+→ `api/admin-test-resa.js` (`mode: 'parcours'`) crée une fausse réservation
+(`source = admin_test`, client « Client Test », aucun e-mail ni téléphone),
+une livraison **aujourd'hui** et sa récupération, données au livreur test
+« 🧪 Test (aperçu admin) » (créé s'il manque). Un **nouveau code** du livreur
+test est généré à chaque fois et affiché : ouvrir `/transporteur` avec ce
+code et faire la mission. Aucun e-mail, SMS, appareil du stock ni vrai
+livreur touché. Le bouton 🗑 à côté efface tous les tests (réservations,
+missions, notifications du livreur test).
+
 ## Location de déshumidificateur (04/12/2026)
 
 Page `location-deshumidificateur.html` (dégât des eaux, Nice), d'après le
