@@ -88,6 +88,15 @@ module.exports = async (req, res) => {
     push = { title: `🧼 Nettoyage — ${nom}`, body: `${n} split${n > 1 ? 's' : ''} · ${dateFr} · ${tel}` };
   }
 
+  // D'où vient la demande : pub Google (gclid / utm) ou autre site.
+  const src = b.source && typeof b.source === 'object' ? b.source : {};
+  const pub = !!clip(src.gclid, 200) || /google|ads|cpc/i.test(clip(src.utm_source, 40));
+  const origine = pub
+    ? `Google Ads${clip(src.utm_campaign, 80) ? ` · ${clip(src.utm_campaign, 80)}` : ''}${clip(src.utm_term, 80) ? ` · mot-clé « ${clip(src.utm_term, 80)} »` : ''}`
+    : (clip(src.utm_source, 40) || (clip(src.ref, 120) ? `Lien depuis ${clip(src.ref, 120)}` : 'Site (direct ou Google naturel)'));
+  lignes += ligne('Source', esc(origine));
+  if (pub) sujet = sujet.replace('Nettoyage clim', 'Nettoyage clim · PUB');
+
   const r = await sendBrevoEmail({
     to: process.env.CONTACT_EMAIL || 'contact@locair.fr',
     subject: sujet,
