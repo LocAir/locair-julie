@@ -336,6 +336,12 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
   si le téléphone demande « réduire les animations ».
 - Avant d'ajouter quoi que ce soit : « sans ça, le client réserve-t-il
   moins ? » Sinon, on n'ajoute pas.
+- Pub Google (16/12/2026) : campagne « Loc'Air - Recherche - Entretien clim »
+  (fichier Google Ads Editor préparé, en pause). La page note la source de
+  chaque demande (gclid / utm → ligne « Source » de l'e-mail, « PUB » dans
+  l'objet) et charge la mesure Google seulement après « Accepter ».
+  Conversions : étiquettes à coller dans `CONVERSIONS` (bas de la page) —
+  `demande` et `appel` ; vides = rien n'est compté.
 
 ## Page d'accueil « façon Domino's » (04/12/2026)
 
