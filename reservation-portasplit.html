@@ -484,10 +484,10 @@ body>:is(.ann,.nav,.bar,.mm):not(.ld-navbar):not(.annbar){display:none!important
 <script>
 (function () {
 
-  /* Date min = demain, pré-remplie */
+  /* Date min = demain (jour calendaire à Paris, pas celui du navigateur), pré-remplie */
   var dateInput = document.getElementById('date_debut');
-  var tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
+  var _tpToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-');
+  var tomorrow = new Date(Date.UTC(parseInt(_tpToday[0], 10), parseInt(_tpToday[1], 10) - 1, parseInt(_tpToday[2], 10) + 1));
   var tomorrowStr = tomorrow.toISOString().split('T')[0];
   dateInput.min   = tomorrowStr;
   dateInput.value = tomorrowStr;
@@ -659,6 +659,8 @@ body>:is(.ann,.nav,.bar,.mm):not(.ld-navbar):not(.annbar){display:none!important
       opt_install: optInstall.checked,
       etage: document.getElementById('etage').value.trim(),
       instructions_acces: document.getElementById('note').value.trim(),
+      cgv_accepted: document.getElementById('cgv').checked,
+      conditions_utilisation_accepted: document.getElementById('engagement').checked,
     };
 
     fetch('/api/checkout-portasplit', {

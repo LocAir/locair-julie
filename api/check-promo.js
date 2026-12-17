@@ -10,6 +10,7 @@
 
 const { getSupabase }        = require('./_lib/supabase');
 const { matchPromoPct }      = require('./_lib/promo');
+const { checkPromotionConditions } = require('./_lib/promotions');
 const { getClientIp, isRateLimited } = require('./_lib/ratelimit');
 
 module.exports = async (req, res) => {
@@ -24,6 +25,7 @@ module.exports = async (req, res) => {
   const code  = String(req.query.code   || '').trim().toUpperCase();
   const email = String(req.query.email  || '').trim().toLowerCase();
   const prenom= String(req.query.prenom || '').trim();
+  const days  = Number.isFinite(Number(req.query.days)) ? Number(req.query.days) : undefined;
 
   if (!code || code.length < 2 || code.length > 60) {
     return res.json({ eligible: false, type: 'none' });
@@ -37,18 +39,25 @@ module.exports = async (req, res) => {
   try {
     const { data: promo } = await supabase
       .from('promotions')
-      .select('id, type_remise, valeur, date_debut, date_fin, max_utilisations, nb_utilisations')
+      .select('id, type_remise, valeur, date_debut, date_fin, duree_min_jours, duree_max_jours, max_utilisations, nb_utilisations')
       .eq('actif', true)
       .ilike('code', code)
       .maybeSingle();
 
     if (promo && ['pourcentage', 'montant_fixe'].includes(promo.type_remise)
         && Number.isFinite(Number(promo.valeur)) && Number(promo.valeur) > 0) {
-      const today = require('./_lib/dates').todayParis(); // jour à Nice, pas à Londres
-      if (promo.date_debut && today < promo.date_debut)
-        return res.json({ eligible: false, type: 'admin', reason: 'pas_encore_active' });
-      if (promo.date_fin && today > promo.date_fin)
-        return res.json({ eligible: false, type: 'admin', reason: 'expiree' });
+      // Même contrôle que la vraie source de vérité (resolvePromotion → ici on
+      // ne recode plus les règles à la main : date_debut/date_fin, mais aussi
+      // duree_min_jours/duree_max_jours, que l'ancienne version de cet
+      // endpoint ne vérifiait pas, laissant afficher "code valide" pour une
+      // durée que le serveur allait ensuite refuser au paiement.
+      // villes_ids n'est pas vérifiable ici : la ville n'est connue côté
+      // client qu'à l'étape de paiement (adresse saisie plus tard) — passer
+      // cityId:null revient à ignorer cette condition, comme le fait déjà
+      // checkPromotionConditions() quand cityId est absent.
+      const rejection = checkPromotionConditions(promo, { days, cityId: null });
+      if (rejection === 'pas_encore_active' || rejection === 'expiree' || rejection === 'duree_trop_courte' || rejection === 'duree_trop_longue')
+        return res.json({ eligible: false, type: 'admin', reason: rejection });
       if (promo.max_utilisations != null && (promo.nb_utilisations || 0) >= promo.max_utilisations)
         return res.json({ eligible: false, type: 'admin', reason: 'epuise' });
 

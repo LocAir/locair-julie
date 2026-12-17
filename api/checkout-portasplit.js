@@ -28,8 +28,22 @@ module.exports = async (req, res) => {
 
   const data = req.body || {};
 
-  if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(data.email).trim())) {
-    return res.status(400).json({ error: 'Email invalide.' });
+  // Même garde que checkout.js/checkout-click-collect.js : le bouton
+  // "Réserver" est déjà désactivé tant que les cases ne sont pas cochées
+  // côté client, mais ce n'est qu'un confort d'UI — sans ce contrôle serveur,
+  // un appel direct à cette API pourrait créer un abonnement de 724 €
+  // sans qu'aucune des deux acceptations n'ait jamais été donnée.
+  if (data.cgv_accepted !== true || data.conditions_utilisation_accepted !== true) {
+    return res.status(400).json({ error: 'Merci d\'accepter les CGV et de confirmer l\'engagement 6 mois.' });
+  }
+
+  // !data.email || ... (jamais data.email && ...) : ce dernier court-circuitait
+  // la validation si l'email était vide — même correctif déjà fait dans
+  // checkout.js. Le champ est "required" dans reservation-portasplit.html
+  // (il sert à l'email de confirmation de souscription envoyé par le
+  // webhook), donc l'exiger ici aussi ne change rien pour le vrai appelant.
+  if (!data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(data.email).trim())) {
+    return res.status(400).json({ error: 'Adresse email requise et doit être valide.' });
   }
 
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
