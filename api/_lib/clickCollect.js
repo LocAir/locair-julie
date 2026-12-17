@@ -88,9 +88,13 @@ async function lignesEnPanne(supabase, points) {
     const adr = points.map((p) => `${p.nom} — ${p.adresse}`);
     const { data, error } = await supabase.from('livraisons').select('adresse_libre')
       .eq('type', 'changement').in('statut', MISSIONS_OUVERTES).in('adresse_libre', adr).limit(200);
-    if (error || !Array.isArray(data)) return [];
+    // Contrairement à tientDansLeStock, ignorer une erreur ici fait l'inverse
+    // d'un filet de sécurité : on sous-compte les appareils en panne, donc le
+    // point paraît plus disponible qu'il ne l'est (risque de survente). Pas
+    // de retour silencieux : au moins visible dans les logs Vercel.
+    if (error || !Array.isArray(data)) { console.error('[clickCollect] lignesEnPanne:', error?.message || 'réponse invalide'); return []; }
     return data.map((m) => { const p = points.find((x) => `${x.nom} — ${x.adresse}` === m.adresse_libre); return p ? { point_retrait_id: p.id, quantite: 1, date_debut: '0000-01-01', date_fin: '9999-12-31', panne: true } : null; }).filter(Boolean);
-  } catch (e) { return []; }
+  } catch (e) { console.error('[clickCollect] lignesEnPanne:', e.message); return []; }
 }
 
 async function lignesEnRetard(supabase, pointIds) {
@@ -99,10 +103,13 @@ async function lignesEnRetard(supabase, pointIds) {
     const { data, error } = await supabase.from('reservations').select('point_retrait_id, quantite, source, date_fin')
       .in('point_retrait_id', pointIds).in('statut', ['confirmee', 'remboursee', 'annulee'])
       .not('remis_at', 'is', null).is('rendu_at', null).lt('date_fin', auj).limit(500);
-    if (error || !Array.isArray(data)) return [];
+    // Même remarque que lignesEnPanne : sous-compter les retards gonfle la
+    // disponibilité affichée au lieu de la réduire — logguer plutôt
+    // qu'avaler l'erreur en silence.
+    if (error || !Array.isArray(data)) { console.error('[clickCollect] lignesEnRetard:', error?.message || 'réponse invalide'); return []; }
     return data.filter((r) => r.source !== 'site_prolongation')
       .map((r) => ({ point_retrait_id: r.point_retrait_id, quantite: r.quantite || 1, date_debut: auj, date_fin: addDaysISO(auj, 2), retard: true }));
-  } catch (e) { return []; }
+  } catch (e) { console.error('[clickCollect] lignesEnRetard:', e.message); return []; }
 }
 async function occupationParPoint(supabase, points, debut, fin, options = {}) {
   // Stock modifiable depuis l'admin : relu ici, avant toute comparaison au stock.
@@ -203,28 +210,6 @@ function codeIdentite(reservationId, ref) {
   const secret = process.env.TRANSPORTEUR_SECRET || '';
   return crypto.createHmac('sha256', secret).update(`identite:${reservationId}:${ref || ''}`).digest('hex').slice(0, 24);
 }
-// Code de « reprise » d'un paiement : après une carte refusée, le navigateur
-// le renvoie pour réutiliser le même paiement et la même réservation au lieu
-// d'en bloquer une deuxième (voir api/checkout-click-collect.js).
-function codeReprise(reservationId, ref) {
-  const secret = process.env.TRANSPORTEUR_SECRET || '';
-  return crypto.createHmac('sha256', secret).update(`reprise:${reservationId}:${ref || ''}`).digest('hex').slice(0, 24);
-}
-// Nouvelle référence de dossier, tirée au hasard par le serveur :
-// « CC- » + 8 lettres/chiffres (sans 0/O/1/I, faciles à confondre).
-function nouvelleRefCC() {
-  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const b = crypto.randomBytes(8);
-  let s = 'CC-';
-  for (let i = 0; i < 8; i++) s += A[b[i] % A.length];
-  return s;
-}
-// Montant au format de la langue du client : « 150,00 € » (fr, es),
-// « €150.00 » (en).
-function montantLangue(cents, lang) {
-  const v = (Math.round(Number(cents) || 0) / 100).toFixed(2);
-  return lang === 'en' ? '€' + v : v.replace('.', ',') + ' €';
-}
 // NUMÉRO DE COMMANDE À 4 CHIFFRES (décision du propriétaire, 21/11/2026) :
 // c'est ce que le client tape au comptoir après avoir scanné le QR code.
 // Tiré de la référence interne (CC-XXXXXXXX, qui reste pour les factures,
@@ -259,4 +244,4 @@ function codeRetour(point) {
   return c.join('');
 }
 
-module.exports = { lignesEnRetard, lignesEnPanne, numeroComptoir, codeRetour, prixClickCollect, occupationParPoint, tientDansLeStock, codeRemise, lienRemise, imageQrRemise, codeIdentite, codeReprise, nouvelleRefCC, montantLangue, SEUIL_PRIX_FORT, MAJORATION_PCT, ATTENTE_MAX_MIN, JOURS_MIN_CC, JOURS_MAX_CC, AVANCE_MAX_JOURS };
+module.exports = { lignesEnRetard, lignesEnPanne, numeroComptoir, codeRetour, prixClickCollect, occupationParPoint, tientDansLeStock, codeRemise, lienRemise, imageQrRemise, codeIdentite, SEUIL_PRIX_FORT, MAJORATION_PCT, ATTENTE_MAX_MIN, JOURS_MIN_CC, JOURS_MAX_CC, AVANCE_MAX_JOURS };
