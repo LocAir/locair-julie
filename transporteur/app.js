@@ -2249,6 +2249,15 @@ function actionBtnsForMission(m){
 // arriver, upload, vidange...) un simple renderDetail() retombe
 // automatiquement sur la bonne étape.
 function missionStepDefs(m){
+  // Mode « 3 écrans » (décidé le 17/12/2026, maquette Figma « Mode Musk ·
+  // Livreur ») : livraison = Je pars → Scanner → Signature (signer finit la
+  // mission) ; récupération = Je pars → Scanner → État (un toucher finit la
+  // mission). Plus d'écran « Arrivée » : le scan prouve qu'on est sur place.
+  if(isMuskMission(m)){
+    return m.type === 'livraison'
+      ? [{key:'route', title:'Je pars'}, {key:'qr', title:'Scanner'}, {key:'signature', title:'Signature'}]
+      : [{key:'route', title:'Je pars'}, {key:'qr', title:'Scanner'}, {key:'etat', title:'État'}];
+  }
   const steps = [{key:'route', title:'En route'}, {key:'arrivee', title:'Arrivée'}];
   // 'qr' : scan du QR collé sur le climatiseur, pour confirmer que c'est bien
   // le bon appareil — demandé par Aly, dans cet ordre précis : scan PUIS
@@ -2272,6 +2281,11 @@ function missionStepDoneFlag(m, key){
 }
 function missionStepIndex(m, steps){
   if(m.statut === 'acceptee') return 0;
+  if(isMuskMission(m)){
+    let i = 1;
+    while(i < steps.length-1 && missionStepDoneFlag(m, steps[i].key)) i++;
+    return i;
+  }
   if(m.statut === 'en_route') return 1;
   let idx = 2;
   while(idx < steps.length-1 && missionStepDoneFlag(m, steps[idx].key)) idx++;
@@ -2775,6 +2789,7 @@ function processQrScanResult(raw){
   if(navigator.vibrate) navigator.vibrate(60);
   renderDetail();
   if(scanAttendusDone(m.id, attendus)){
+    if(isMuskMission(m)) muskPrerequis(m).catch(() => {});
     closeQrScanner();
     showTToast(attendus.length>1 ? '✅ Tous les climatiseurs confirmés' : `✅ Climatiseur n°${numero} confirmé`);
   }else{
@@ -2807,6 +2822,7 @@ async function processSortieScanResult(raw){
     renderDetail();
     const needed = sortieScanNeeded(m);
     if(STATE.sortieConfirmed[m.id].length >= needed){
+      if(isMuskMission(m)) muskPrerequis(m).catch(() => {});
       closeQrScanner();
       showTToast(needed>1 ? '✅ Tous les climatiseurs confirmés' : `✅ Climatiseur n°${numero} confirmé`);
     }else{
@@ -2819,8 +2835,16 @@ async function processSortieScanResult(raw){
     relance();
   }
 }
-function openQrManualEntry(){
+function openQrManualEntry(photoPrise){
   closeQrScanner();
+  // Mode 3 écrans : plus de numéro tapé « à l'aveugle ». Code illisible =
+  // d'abord une photo de l'étiquette (gardée comme preuve sur la mission),
+  // puis le numéro. Ferme la porte à la triche du « je tape un numéro ».
+  const m = STATE.currentMission;
+  if(!photoPrise && m && isMuskMission(m)){
+    prendrePhotoEtiquette();
+    return;
+  }
   const overlay = document.createElement('div');
   overlay.className = 'overlay';
   overlay.id = 'qr-manual-overlay';
@@ -3361,12 +3385,12 @@ function renderDetail(){
   // sous peine de faire apparaître le parcours étape par étape à la place
   // du message "Problème signalé".
   const canPause = ['acceptee','en_route','arrivee','probleme'].includes(m.statut);
-  if(isWizard){
-    STATE.chatMode = true;
-    MissionChat.open(m);
+  if(isWizard && isMuskMission(m)){
+    STATE.chatMode = false;
+    renderMuskMission(m, mapsUrl, canPause);
     return;
   }
-  const bodyHtml = `${renderStepper(m)}${infoRows}<div id="action-zone" style="margin-top:18px">${actionBtnsForMission(m)}</div><div class="err" id="detail-err"></div>`;
+  const bodyHtml = isWizard ? missionWizardHtml(m, infoRows, mapsUrl) : `${renderStepper(m)}${infoRows}<div id="action-zone" style="margin-top:18px">${actionBtnsForMission(m)}</div><div class="err" id="detail-err"></div>`;
   document.getElementById('detail-screen').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center">
       <button class="detail-back" style="margin-bottom:14px" onclick="handleDetailBack()">← Retour</button>
@@ -3791,9 +3815,13 @@ async function putFileWithRetry(url, file, contentType, attempts){
 document.getElementById('media-input').addEventListener('change', async (e) => {
   const rawFile = e.target.files[0];
   if(!rawFile || !STATE.pendingUpload) return;
-  const {kind} = STATE.pendingUpload;
+  const {kind, ensuite} = STATE.pendingUpload;
   const mission = STATE.currentMission;
   uploadMedia(rawFile, kind, mission);
+  // Mode 3 écrans : la photo n'est qu'une preuve, la suite s'ouvre tout de
+  // suite (l'envoi continue en arrière-plan, voir uploadMedia).
+  if(ensuite === 'numero') openQrManualEntry(true);
+  else if(ensuite === 'etat_probleme') openEtatProblemeSheet();
 });
 // Relance le tout dernier envoi qui a échoué (voir STATE.lastFailedUpload,
 // posé dans uploadMedia ci-dessous) — sans repasser par l'appareil photo/la
@@ -5157,6 +5185,268 @@ function closeDayMap(){
     if(e.target.value.length===6 && !btn.disabled) doLogin();
   });
 })();
+
+// ── Mode « 3 écrans » : livraison et récupération (17/12/2026) ───────────────
+// Maquette validée : Figma « Mode Musk · Livreur ». Un écran = une action.
+//   Livraison    : Je pars → Scanner → Le client signe (= mission finie)
+//   Récupération : Je pars → Scanner (rappel vidange) → État (= mission finie)
+// Ce que le serveur exige toujours (arrivée, vidange, checklist) est envoyé
+// en coulisse au bon moment (muskPrerequis / muskTerminer) : le livreur n'a
+// plus d'écran ni de case pour ça. Les points de la checklist restent
+// affichés en rappel juste avant le geste final.
+function isMuskMission(m){
+  return !!m && (m.type === 'livraison' || m.type === 'recuperation');
+}
+async function muskAppel(action, missionId, extra){
+  const r = await fetch(API('transporteur-action'), {
+    method:'POST', headers:{'Content-Type':'application/json','x-transporteur-token':STATE.token},
+    body: JSON.stringify(Object.assign({action, livraison_id: missionId}, extra||{})),
+  });
+  const d = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error(d.error || 'Erreur');
+  return d;
+}
+// Arrivée (heure gardée pour l'admin) dès que le scan est fait, et vidange
+// confirmée pour une récupération (le rappel est affiché au-dessus du scan).
+async function muskPrerequis(m){
+  if(m.statut === 'en_route'){
+    try{ await muskAppel('arriver', m.id); }catch(e){ /* déjà arrivé : sans importance */ }
+    m.statut = 'arrivee';
+  }
+  if(m.type === 'recuperation' && !m.vidange_ok){
+    await muskAppel('confirmer_vidange', m.id);
+    m.vidange_ok = true;
+  }
+}
+async function muskChecklistReponses(workflow){
+  if(!STATE.checklistItems) await fetchChecklistItems();
+  const items = (STATE.checklistItems && STATE.checklistItems[workflow]) || [];
+  const rep = {};
+  items.forEach(it => { rep[it.id] = true; });
+  return rep;
+}
+function muskRappelChecklist(workflow){
+  if(!STATE.checklistItems && !STATE.checklistItemsError && !STATE._checklistEnCours){
+    STATE._checklistEnCours = true;
+    fetchChecklistItems().finally(() => { STATE._checklistEnCours = false; });
+  }
+  const items = (STATE.checklistItems && STATE.checklistItems[workflow]) || [];
+  if(!items.length) return '';
+  return `<p class="mk-rappel">Avant : ${items.map(it => escHtml(it.libelle)).join(' · ')}</p>`;
+}
+let _muskBusy = false;
+async function muskTerminer(etat, commentaire){
+  const m = STATE.currentMission;
+  if(!m || _muskBusy) return;
+  _muskBusy = true;
+  document.querySelectorAll('#detail-screen button').forEach(b => b.disabled = true);
+  try{
+    await muskPrerequis(m);
+    const workflow = m.type === 'livraison' ? 'installation' : 'recuperation';
+    const extra = { checklist_reponses: await muskChecklistReponses(workflow) };
+    _muskBusy = false;
+    if(m.type === 'livraison'){ doAction('livraison_ok', extra); return; }
+    extra.etat_materiel = etat;
+    extra.etat_materiel_commentaire = commentaire || '';
+    // Appareil réutilisable tel quel : « je le garde » ou « je le dépose ».
+    if(ETAT_MATERIEL_REUTILISABLE.includes(etat)){ confirmerDepotAppareil('retour_ok', extra); return; }
+    doAction('retour_ok', extra);
+  }catch(e){
+    _muskBusy = false;
+    showTToast('⚠️ ' + friendlyErrorMessage(e));
+    renderDetail();
+  }
+}
+// Code illisible : photo de l'étiquette (preuve), puis le numéro.
+function prendrePhotoEtiquette(){
+  const m = STATE.currentMission;
+  if(!m) return;
+  startUpload(m.type === 'livraison' ? 'photo_installation' : 'photo_retour', 'camera');
+  STATE.pendingUpload.ensuite = 'numero';
+}
+// Récupération « Problème » : photo obligatoire, puis ce qui ne va pas.
+function etatProblemePhoto(){
+  startUpload('photo_retour', 'camera');
+  STATE.pendingUpload.ensuite = 'etat_probleme';
+}
+function openEtatProblemeSheet(){
+  document.getElementById('etat-pb-overlay')?.remove();
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.id = 'etat-pb-overlay';
+  ov.innerHTML = `
+    <div class="sheet">
+      <h1 style="margin-bottom:12px">Qu'est-ce qui ne va pas ?</h1>
+      <textarea id="etat-pb-comment" rows="2" placeholder="En deux mots (facultatif)" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--rule);font-family:inherit;font-size:15px;margin-bottom:12px"></textarea>
+      <button class="btn btn-red btn-block mk-big" onclick="choisirEtatProbleme('hors_service')">🔌 Il ne marche plus</button>
+      <button class="btn btn-grey btn-block mk-big" onclick="choisirEtatProbleme('maintenance_necessaire')">🔧 Abîmé, à réparer</button>
+      <button class="forgot-link" onclick="document.getElementById('etat-pb-overlay')?.remove()">Annuler</button>
+    </div>`;
+  document.body.appendChild(ov);
+}
+function choisirEtatProbleme(etat){
+  const comment = (document.getElementById('etat-pb-comment') || {}).value || '';
+  document.getElementById('etat-pb-overlay')?.remove();
+  muskTerminer(etat, comment);
+}
+// Livraison : envoie la signature puis termine la mission, d'un seul geste.
+async function signerEtTerminer(missionId){
+  const m = STATE.currentMission;
+  if(!m) return;
+  if(!m.signature_client_ok){
+    const canvas = document.getElementById('sig-canvas');
+    if(!canvas || !_sigHasStroke){ showTToast('✍️ Le client doit d\'abord signer.'); return; }
+    await submitClientSig(missionId);
+    const apres = STATE.missions.find(x => x.id === missionId);
+    // Hors ligne : la signature est gardée et partira au retour du réseau ;
+    // la mission se termine ensuite avec le bouton qui reste affiché.
+    if(!apres || !apres.signature_client_ok || pendingOfflineSignatureFor(missionId)) return;
+  }
+  muskTerminer();
+}
+function toggleContratComplet(){
+  STATE.contratComplet = !STATE.contratComplet;
+  const el = document.getElementById('mk-contrat-complet');
+  if(el) el.style.display = STATE.contratComplet ? '' : 'none';
+}
+function muskVille(adresse){
+  const a = String(adresse || '');
+  const m = a.match(/\d{5}\s+([^,]+)/);
+  return m ? m[1].trim() : '';
+}
+function muskStepBody(m, key, mapsUrl){
+  const c = m.client || {};
+  const prenom = c.prenom || c.nom || 'le client';
+  if(key === 'route'){
+    if(m.type === 'recuperation') maybeShowVidangeWarning(m);
+    const ville = muskVille(c.adresse || m.adresse_libre);
+    const numeros = m.appareil_numeros || [];
+    const qte = c.quantite || 1;
+    let prendre = '';
+    if(m.type === 'livraison'){
+      const isVelux = c.fenetre && String(c.fenetre).toLowerCase().includes('lux');
+      prendre = `<div class="mk-card mk-card-soft">
+        <div class="mk-label">À prendre au box</div>
+        <div class="mk-strong">${qte} climatiseur${qte>1?'s':''}${numeros.length?` · ex. n°${numeros.join(', ')}`:''}</div>
+        <div class="mk-sub">+ ${qte} kit${qte>1?'s':''} de calfeutrage ${isVelux?'Vélux':'universel'}</div>
+      </div>`;
+    }
+    return `
+      <h1 class="mk-title">${escHtml(prenom)}${ville?' · '+escHtml(ville):''}</h1>
+      <div class="mk-card">
+        <div class="mk-addr">${escHtml(m.adresse_libre || c.adresse || '—')}</div>
+        ${(c.etage && c.etage!=='—')?`<div class="mk-sub">${escHtml(c.etage)}${(c.ascenseur && c.ascenseur!=='—')?' · ascenseur : '+escHtml(c.ascenseur):''}</div>`:''}
+        ${c.instructions_acces?`<div class="mk-sub">🔑 ${escHtml(c.instructions_acces)}</div>`:''}
+        ${m.creneau?`<div class="mk-creneau">🕘 ${escHtml(m.creneau)}</div>`:''}
+      </div>
+      ${prendre}
+      <div class="mk-row">
+        ${mapsUrl?`<a class="btn btn-grey mk-big" href="${mapsUrl}" target="_blank" rel="noopener">📍 GPS</a>`:''}
+        ${c.tel?`<a class="btn btn-grey mk-big" href="tel:${encodeURIComponent(c.tel)}">📞 Appeler</a>`:''}
+      </div>
+      <div class="mk-spacer"></div>
+      ${c.tel?`<p class="mk-hint">${escHtml(prenom)} reçoit un SMS : « Votre livreur arrive »</p>`:''}
+      ${m.statut==='acceptee'?`<button class="btn btn-blue btn-block mk-big" onclick="doAction('commencer')">Je pars →</button>`:''}`;
+  }
+  if(key === 'qr'){
+    let scanHtml;
+    if(m.type === 'livraison'){
+      STATE.scanMode = 'sortie';
+      const confirmes = (STATE.sortieConfirmed && STATE.sortieConfirmed[m.id]) || [];
+      const needed = sortieScanNeeded(m);
+      scanHtml = confirmes.length ? `<p class="mk-ok">✓ ${confirmes.length}/${needed} · n°${confirmes.join(', ')}</p>` : '';
+    }else{
+      STATE.scanMode = 'rentree';
+      const attendus = qrStepAttendus(m);
+      STATE.qrScanAttendus = attendus;
+      const confirmes = (STATE.qrConfirmed && STATE.qrConfirmed[m.id]) || [];
+      scanHtml = `<p class="mk-hint">À scanner : n°${attendus.join(', ')}</p>`
+        + (confirmes.length ? `<p class="mk-ok">✓ ${confirmes.length}/${attendus.length} confirmé${confirmes.length>1?'s':''}</p>` : '');
+    }
+    return `
+      <h1 class="mk-title">Scanne le climatiseur</h1>
+      ${m.type==='recuperation'?`<div class="mk-card mk-card-soft">
+        <div class="mk-label">Avant de scanner</div>
+        <div class="mk-strong">💧 Eau vidée · gaine · kit</div>
+        <div class="mk-sub">Garde l'appareil droit pendant la vidange.</div>
+      </div>`:''}
+      <button class="mk-viseur" onclick="openQrScanner()">
+        <span class="mk-viseur-cadre"></span>
+        <span>📷 Toucher pour scanner</span>
+      </button>
+      ${scanHtml}
+      <p class="mk-hint">Le scan prouve que tu es chez ${escHtml(prenom)}, avec le bon appareil.</p>
+      <div class="mk-spacer"></div>
+      <button class="btn btn-grey btn-block mk-big" onclick="prendrePhotoEtiquette()">Code illisible ? Photo de l'étiquette</button>`;
+  }
+  if(key === 'signature'){
+    const offline = pendingOfflineSignatureFor(m.id);
+    if(m.signature_client_ok || offline){
+      return `
+        <h1 class="mk-title">${escHtml(prenom)} a signé ✓</h1>
+        ${offline?'<p class="mk-hint">🔌 Signature gardée dans le téléphone : elle partira dès le retour du réseau.</p>':''}
+        <div class="mk-spacer"></div>
+        <button class="btn btn-green btn-block mk-big" onclick="muskTerminer()">✓ Mission finie</button>`;
+    }
+    const ct = (STATE.contratTexte && STATE.contratTexte.missionId === m.id) ? STATE.contratTexte : null;
+    if(!ct && !STATE.contratTexteError) fetchContratTexte(m.id);
+    const resume = ct ? (ct.recap || []).slice(0, 4).map(r => `<div class="mk-line"><span>${escHtml(r.label)}</span><b>${escHtml(r.value)}</b></div>`).join('') : '';
+    const complet = ct ? `<div id="mk-contrat-complet" class="mk-contrat" style="${STATE.contratComplet?'':'display:none'}">
+        ${ct.articles.map(a => `<p class="mk-art">Article ${a.num} — ${escHtml(a.titre)}</p><p style="white-space:pre-line">${escHtml(a.texte)}</p>`).join('')}
+      </div>` : '';
+    const contratHtml = ct
+      ? `<div class="mk-card">${resume}<button class="mk-link" onclick="toggleContratComplet()">Lire le contrat complet ›</button>${complet}</div>`
+      : STATE.contratTexteError
+        ? `<button class="btn btn-grey btn-block" onclick="fetchContratTexte(${m.id})">🔄 Recharger le contrat</button>`
+        : `<p class="mk-hint">Chargement du contrat…</p>`;
+    return `
+      <h1 class="mk-title">${escHtml(prenom)} signe</h1>
+      ${contratHtml}
+      <div id="sig-wrap" class="mk-sig">
+        <canvas id="sig-canvas" style="display:block;width:100%;height:170px"></canvas>
+        <span id="sig-hint" class="mk-sig-hint">✍️ Signez ici du doigt</span>
+      </div>
+      <button class="mk-link" onclick="clearSigPad()">Effacer</button>
+      ${muskRappelChecklist('installation')}
+      <div class="mk-spacer"></div>
+      <button class="btn btn-green btn-block mk-big" id="sig-submit-btn" disabled onclick="signerEtTerminer(${m.id})">✓ Signé — mission finie</button>`;
+  }
+  // 'etat' (récupération)
+  const dernier = isLastRecuperationOfDay(m);
+  return `
+    <h1 class="mk-title">Dans quel état ?</h1>
+    <p class="mk-hint">Un toucher = mission finie.</p>
+    ${dernier?'<div class="mk-card mk-card-soft"><div class="mk-strong">🎒 Dernière récup du jour</div><div class="mk-sub">Passe au box tout déposer et recharger ton sac.</div></div>':''}
+    <div class="mk-spacer"></div>
+    <button class="btn btn-green btn-block mk-big" onclick="muskTerminer('parfait_etat')">✓ Parfait</button>
+    <button class="btn btn-grey btn-block mk-big" onclick="muskTerminer('nettoyage_necessaire')">🧽 À nettoyer</button>
+    <button class="btn btn-block mk-big mk-danger" onclick="etatProblemePhoto()">⚠️ Problème · photo</button>`;
+}
+function renderMuskMission(m, mapsUrl, canPause){
+  const steps = missionStepDefs(m);
+  const idxReal = missionStepIndex(m, steps);
+  const idx = Math.min(STATE.wizardViewIdx==null ? idxReal : STATE.wizardViewIdx, idxReal);
+  const key = steps[idx].key;
+  const kind = m.type === 'livraison' ? 'Livraison' : 'Récupération';
+  const barre = steps.map((s, i) => `<span class="mk-seg${i<=idx?' on':''}"></span>`).join('');
+  const back = idx < idxReal
+    ? `<button class="btn btn-blue btn-block" onclick="goToCurrentWizardStep()">↻ Revenir à « ${escHtml(steps[idxReal].title)} »</button>` : '';
+  document.getElementById('detail-screen').innerHTML = `
+    <div class="mk">
+      <div class="mk-top">
+        <button class="detail-back" onclick="handleDetailBack()">← Retour</button>
+        ${canPause ? `<button class="detail-postpone" onclick="reporterMission()">⏪ Plus tard</button>` : ''}
+      </div>
+      <div class="mk-bar">${barre}</div>
+      <div class="mk-step">${kind} · étape ${idx+1} sur ${steps.length}</div>
+      ${tourneeBannerHtml(m)}
+      <div id="action-zone" class="mk-body">${muskStepBody(m, key, mapsUrl)}</div>
+      ${back}
+      ${key!=='route' && key!=='etat' ? `<button class="btn-problem-discreet" onclick="openProbleme()">Un problème ?</button>` : ''}
+      <div class="err" id="detail-err"></div>
+    </div>`;
+  if(key === 'signature' && !m.signature_client_ok && !pendingOfflineSignatureFor(m.id)) setTimeout(initSigCanvas, 60);
+}
 
 // ── Chatbot mission ────────────────────────────────────────────────────────────
 // Parcours conversationnel guidé pour les missions actives (livraison,

@@ -130,6 +130,24 @@ parti » de la présentation. Un mail ponctuel a aussi été envoyé le
 07/12/2026 pour rattraper l'équipe déjà active (à ce jour, pas de bouton
 « envoyer à toute l'équipe » dans l'admin — envoyé à la main).
 
+## Appli livreur en 3 écrans (17/12/2026)
+
+Maquette : Figma, page « Mode Musk · Livreur ». Livraison et récupération
+(`transporteur/app.js`, `renderMuskMission`) :
+- **Livraison** : Je pars → Scanner → le client signe (signer = mission
+  finie).
+- **Récupération** : Je pars → Scanner (rappel eau vidée · gaine · kit) →
+  État : ✓ Parfait / 🧽 À nettoyer / ⚠️ Problème (photo obligatoire).
+- « Je pars » envoie tout seul le SMS « votre livreur est en route »
+  (`commencer`, `api/transporteur-action.js`, une fois par mission, jamais
+  en Click & Collect).
+- Plus d'écran « Arrivée » ni de cases : l'arrivée, la vidange et la
+  checklist sont envoyées en coulisse (`muskPrerequis`, `muskTerminer`) ;
+  la checklist reste affichée en rappel avant la signature.
+- QR illisible : photo de l'étiquette d'abord (gardée sur la mission),
+  puis le numéro. Plus de numéro tapé sans preuve.
+- Le remplacement d'appareil garde l'ancien parcours pas à pas.
+
 ## Déploiement
 
 Quand une pull request de correctifs/améliorations est prête sur la branche de

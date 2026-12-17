@@ -179,6 +179,27 @@ module.exports = async (req, res) => {
         body:  `${liv.reservation?.adresse || 'Une mission'} — le transporteur vient de partir.`,
         tag:   `en-route-${liv.id}`,
       });
+      // SMS « votre livreur arrive » envoyé tout seul au départ (appli livreur
+      // en 3 écrans, 17/12/2026) : le livreur n'a plus rien à taper. Une
+      // seule fois par mission (client_notifie_at), jamais pour le Click &
+      // Collect, et il ne bloque jamais le départ.
+      const resaSms = liv.reservation || {};
+      if (resaSms.tel && !liv.client_notifie_at && resaSms.source_channel !== 'click_collect' && ['livraison', 'recuperation'].includes(liv.type)) {
+        try {
+          const { data: tr } = await supabase.from('transporteurs').select('nom').eq('id', transporteurId).maybeSingle();
+          const prenomLivreur = String(tr?.nom || '').trim().split(/\s+/)[0] || '';
+          const lang = resaSms.lang || 'fr';
+          const content = lang === 'en'
+            ? `Loc'Air: hello${resaSms.prenom ? ' ' + resaSms.prenom : ''}, your driver${prenomLivreur ? ' ' + prenomLivreur : ''} is on the way.`
+            : `Loc'Air : Bonjour${resaSms.prenom ? ' ' + resaSms.prenom : ''}, votre livreur${prenomLivreur ? ' ' + prenomLivreur : ''} est en route. Il arrive bientôt.`;
+          const smsRes = await sendBrevoSms({ to: resaSms.tel, content });
+          if (smsRes && smsRes.ok) {
+            await supabase.from('livraisons').update({ client_notifie_at: new Date().toISOString() }).eq('id', liv.id);
+          }
+        } catch (smsErr) {
+          console.error('[commencer sms]', smsErr.message);
+        }
+      }
       // Mouvement de stock (Module 6, Partie 5) : le climatiseur quitte
       // l'entrepôt dans le véhicule du transporteur — livraison uniquement,
       // une récupération part du client, pas du dépôt.
