@@ -1576,8 +1576,8 @@ function startTransporteurAutoRefresh(){
   if(!window._transpAutoRefresh) window._transpAutoRefresh = setInterval(transporteurAutoRefreshTick, 2*60*60*1000);
 }
 
-// ── Calendrier planning (lecture seule) ─────────────────────────────────────
-// Même composant visuel que admin/index.html (Réservations → Calendrier),
+// ── Grille du parc (lecture seule, repliée en bas de l'Agenda) ─────────────
+
 // scope à la ville du transporteur côté serveur (transporteur-calendrier.js).
 // Contrairement à l'admin, les barres ne sont pas cliquables (le transporteur
 // n'a pas accès à l'édition d'une réservation) — la vue sert juste à voir
@@ -1609,7 +1609,7 @@ function resetGantt(){
   renderReservationsCalendrier();
 }
 function renderReservationsCalendrier(){
-  const el = document.getElementById('calendrier-content');
+  const el = document.getElementById('parc-gantt');
   if(!el) return;
   const todayStr = todayParisStr();
   if(!GANTT_START) GANTT_START = todayStr;
@@ -1689,16 +1689,76 @@ async function fetchCalendrier(){
     return true;
   }catch(e){ return false; }
 }
-async function loadCalendrier(){
+// ── Onglet « Agenda » (18/12/2026) ──────────────────────────────────────────
+// Avant : la grille du parc copiée de l'admin (appareils × jours), illisible
+// sur un téléphone et inutile pour livrer. Maintenant : MES missions des
+// 14 prochains jours, jour par jour, et un bouton pour les mettre dans
+// l'agenda du téléphone (iPhone / Google, abonnement relu tout seul —
+// api/transporteur-agenda.js). La grille du parc reste en bas, repliée.
+const AGENDA_JOURS = 14;
+function agendaDayLabel(iso, todayStr){
+  if(iso===todayStr) return "Aujourd'hui";
+  if(iso===_isoAddDays(todayStr,1)) return 'Demain';
+  const s = new Date(iso+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'short'});
+  return s.charAt(0).toUpperCase()+s.slice(1);
+}
+function renderAgenda(){
   const el = document.getElementById('calendrier-content');
-  el.innerHTML = '<p class="empty">Chargement…</p>';
+  if(!el) return;
+  const todayStr = todayParisStr();
+  const fin = _isoAddDays(todayStr, AGENDA_JOURS-1);
+  const ms = (STATE.missions||[]).filter(m => m.date_prevue && m.date_prevue>=todayStr && m.date_prevue<=fin && !['annule','refusee'].includes(m.statut));
+  const jours = [...new Set(ms.map(m => m.date_prevue))].sort();
+  const relie = localStorage.getItem('locair_agenda_relie')==='1';
+  const lignes = jours.map(j => {
+    const items = ms.filter(m => m.date_prevue===j).sort(compareByCreneau);
+    const total = items.reduce((t,m)=>t+(m.montant_preview||0),0);
+    return `
+      <div class="ag-day">
+        <div class="ag-day-h"><span>${agendaDayLabel(j, todayStr)}</span><span class="ag-day-t">${(total/100).toFixed(0)} €</span></div>
+        ${items.map(m => {
+          const v = muskVille(m.client?.adresse || m.adresse_libre);
+          const fait = m.statut==='fait';
+          return `
+          <button class="ag-row${fait?' ag-fait':''}" onclick="openMissionFromHistory(${m.id})">
+            <span class="ag-ic ag-${m.type}">${fait?'✓':typeIconSvg(m.type,16)}</span>
+            <span class="ag-main"><b>${escHtml(m.type==='autre'&&m.titre?m.titre:(TYPE_LABEL[m.type]||m.type))}</b><small>${escHtml([m.creneau, v].filter(Boolean).join(' · '))||'&nbsp;'}</small></span>
+            <span class="ag-eur">${((m.montant_preview||0)/100).toFixed(0)} €</span>
+          </button>`;
+        }).join('')}
+      </div>`;
+  }).join('');
+  el.innerHTML = `
+    <button class="ag-sync${relie?' ag-sync-ok':''}" onclick="ajouterAgendaTelephone()">${relie?'✓ Dans l\'agenda de ton téléphone':'📲 Ajouter à mon agenda'}</button>
+    ${jours.length ? lignes : `<p class="empty">Rien de prévu pour les 2 prochaines semaines.</p>`}
+    <details class="ag-parc" ontoggle="if(this.open) loadParcGantt()">
+      <summary>Voir les appareils du parc</summary>
+      <div id="parc-gantt"><p class="empty">Chargement…</p></div>
+    </details>`;
+}
+async function ajouterAgendaTelephone(){
+  try{
+    const r = await fetch(API('transporteur-agenda'), {method:'POST', headers:{'Content-Type':'application/json','x-transporteur-token':STATE.token}, body:'{}'});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error||'Erreur');
+    localStorage.setItem('locair_agenda_relie','1');
+    const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+    // iPhone : webcal:// ouvre directement « S'abonner au calendrier ».
+    // Android / ordinateur : Google Agenda s'abonne avec le même lien.
+    location.href = apple ? d.webcal : 'https://calendar.google.com/calendar/r?cid='+encodeURIComponent(d.webcal);
+    setTimeout(renderAgenda, 800);
+  }catch(e){ showTToast(friendlyErrorMessage(e)); }
+}
+async function loadCalendrier(){ renderAgenda(); }
+async function loadParcGantt(){
+  const el = document.getElementById('parc-gantt');
   const ok = await fetchCalendrier();
+  if(!document.getElementById('parc-gantt')) return;
   if(ok) renderReservationsCalendrier();
-  else el.innerHTML = '<p class="empty">Impossible de charger le calendrier.</p><button class="btn btn-blue btn-block" style="margin-top:10px" onclick="loadCalendrier()">↻ Réessayer</button>';
+  else el.innerHTML = '<p class="empty">Impossible de charger le parc.</p>';
 }
 async function silentRefreshCalendrier(){
-  const ok = await fetchCalendrier();
-  if(ok) renderReservationsCalendrier();
+  renderAgenda();
 }
 
 const TYPE_LABEL = {livraison:'Livraison', recuperation:'Récupération', changement:'Remplacement'};
@@ -4357,41 +4417,50 @@ async function loadActivite(){
   }
 }
 
+// Mes gains, version « un écran = une action » (18/12/2026) : un grand
+// chiffre (ce qui reste à te verser) et son seul bouton, puis aujourd'hui /
+// ce mois en deux tuiles, puis l'historique. Le reste (stats détaillées,
+// factures) passe en dessous, en petit.
+const euros = c => (c||0).toFixed(2).replace('.',',')+' €';
 function renderActivite(d, stats){
   const zone = document.getElementById('activite-content');
   STATE.activiteMissionsCache = d.missions || [];
-  const nonVerse = (d.non_verse_euros||0).toFixed(2).replace('.',',');
-  const enAttenteValidation = (d.en_attente_validation_euros||0).toFixed(2).replace('.',',');
-  const enCours = (d.virements||[]).some(v => v.statut==='demande');
+  const demande = (d.virements||[]).find(v => v.statut==='demande');
+  const enCours = Boolean(demande);
+  // Virement demandé : on montre son montant (le solde peut déjà être à 0).
+  const aVerser = enCours ? Math.max(d.non_verse_euros||0, (demande.montant_cents||0)/100) : (d.non_verse_euros||0);
+  const enValidation = d.en_attente_validation_euros||0;
+  const nJ = d.missions_aujourdhui||0, nM = d.missions_mois||0;
+  const taux = stats ? Math.round((stats.taux_incidents||0)*100) : null;
   zone.innerHTML = `
-    <p class="sub" style="margin-bottom:14px">Retrouve ici ce que tu as gagné, ce qui reste à te verser, et l'historique de tes missions.</p>
-    <button class="btn btn-grey" style="margin-bottom:14px;padding:8px 14px;font-size:12.5px" onclick="openMesFacturesSheet()">📄 Mes factures</button>
-    <div class="stat-big">
-      <div class="amount">${nonVerse} €</div>
-      <div class="caption" style="opacity:1">Solde validé à verser · demande-le avec le bouton ci-dessous</div>
+    <div class="gn-hero">
+      <div class="gn-label">${enCours?'Virement demandé':'À te verser'}</div>
+      <div class="gn-amount">${euros(aVerser)}</div>
+      ${enCours
+        ? `<div class="gn-note">✓ C'est noté. Rien d'autre à faire.</div>`
+        : aVerser>0
+          ? `<button class="gn-btn" id="demander-virement-btn" onclick="demanderVirement()">Demander mon virement</button>`
+          : `<div class="gn-note">Fais une mission : elle s'ajoute ici une fois validée.</div>`}
+      ${enValidation>0?`<div class="gn-sub">+ ${euros(enValidation)} en cours de validation</div>`:''}
     </div>
-    ${(d.en_attente_validation_euros>0)?`<p style="text-align:center;font-size:12.5px;color:var(--grey);margin-top:-6px">+ ${enAttenteValidation} € pas encore validés par l'administration</p>`:''}
-    <div class="stat-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      <div class="stat-tile"><div class="n">${d.missions_aujourdhui||0}</div><div class="l">Mission${(d.missions_aujourdhui||0)>1?'s':''} aujourd'hui</div></div>
-      <div class="stat-tile"><div class="n" style="color:var(--green);font-weight:700">${(d.gain_aujourdhui_euros||0).toFixed(2).replace('.',',')} €</div><div class="l">Gagné aujourd'hui</div></div>
-      <div class="stat-tile"><div class="n">${d.missions_mois||0}</div><div class="l">Mission${(d.missions_mois||0)>1?'s':''} ce mois</div></div>
-      <div class="stat-tile"><div class="n" style="color:var(--green);font-weight:700">${(d.gain_mois_euros||0).toFixed(2).replace('.',',')} €</div><div class="l">Gagné ce mois</div></div>
-    </div>
-    <button class="btn btn-green" id="demander-virement-btn" ${(d.non_verse_euros>0 && !enCours)?'':'disabled'} onclick="demanderVirement()">💰 ${enCours?'Demande en cours…':'Demander mon virement'}</button>
-    ${(!d.non_verse_euros && !enCours)?`<p style="text-align:center;font-size:12.5px;color:var(--grey);margin-top:-6px">Pas de solde à verser pour l'instant</p>`:''}
     <div class="err" id="activite-err"></div>
-    ${statsGlobalesHtml(stats)}
+    <div class="gn-tiles">
+      <div class="gn-tile"><div class="gn-t-l">Aujourd'hui</div><div class="gn-t-n">${euros(d.gain_aujourdhui_euros)}</div><div class="gn-t-s">${nJ} mission${nJ>1?'s':''}</div></div>
+      <div class="gn-tile"><div class="gn-t-l">Ce mois</div><div class="gn-t-n">${euros(d.gain_mois_euros)}</div><div class="gn-t-s">${nM} mission${nM>1?'s':''}</div></div>
+    </div>
+    ${stats?`<p class="gn-line">${stats.missions_realisees||0} missions depuis le début · ${stats.livraisons||0} livraisons · ${stats.recuperations||0} récupérations · ${taux} % d'incidents</p>`:''}
     <div class="section-title">Mes missions</div>
     <div style="display:flex;gap:8px;overflow-x:auto;margin-bottom:10px" id="mes-missions-filtres">
       ${Object.entries(MISSIONS_FILTRE_LABEL).map(([key,lbl]) => `
-        <button class="btn ${key==='terminees'?'btn-blue':'btn-grey'}" style="flex-shrink:0;padding:6px 14px;font-size:12.5px" onclick="switchMissionsFiltre('${key}')">${lbl}</button>`).join('')}
+        <button class="btn ${key==='terminees'?'btn-blue':'btn-grey'}" style="flex-shrink:0;width:auto;border-radius:999px;padding:8px 16px;font-size:12.5px" onclick="switchMissionsFiltre('${key}')">${lbl}</button>`).join('')}
     </div>
     <div id="mes-missions-content">${missionsHistoryHtml(d.missions)}</div>
     ${(d.virements&&d.virements.length)?`
-      <div class="section-title">Historique des virements</div>
+      <div class="section-title">Mes virements</div>
       <div class="card vlist">${d.virements.map(v => `
         <div class="vrow"><span>${new Date(v.created_at).toLocaleDateString('fr-FR')}</span><span>${(v.montant_cents/100).toFixed(2).replace('.',',')} €</span><span class="vchip ${v.statut}">${VIREMENT_LABEL[v.statut]||v.statut}</span></div>
       `).join('')}</div>` : ''}
+    <button class="btn btn-grey btn-block" style="margin-top:16px" onclick="openMesFacturesSheet()">📄 Mes factures</button>
   `;
 }
 // Filtres "Mes missions" (Module 5, Partie 10) — "Terminées" reste affiché
@@ -4448,20 +4517,6 @@ function missionsFiltreListHtml(missions){
       <span style="text-align:right;flex-shrink:0;font-weight:700">${((m.montant_cents||0)/100).toFixed(2).replace('.',',')} €</span>
     </div>`;
   }).join('')}</div>`;
-}
-// Statistiques globales d'activité (Module 5, Partie 10) — calculées côté
-// serveur depuis les vraies données (api/transporteur-history.js).
-function statsGlobalesHtml(stats){
-  if(!stats) return '';
-  const taux = Math.round((stats.taux_incidents||0)*100);
-  return `
-    <div class="section-title">Mon activité, en chiffres</div>
-    <div class="stat-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
-      <div class="stat-tile"><div class="n">${stats.missions_realisees||0}</div><div class="l">Missions réalisées</div></div>
-      <div class="stat-tile"><div class="n">${stats.livraisons||0}</div><div class="l">Livraisons</div></div>
-      <div class="stat-tile"><div class="n">${stats.recuperations||0}</div><div class="l">Récupérations</div></div>
-      <div class="stat-tile"><div class="n">${taux}%</div><div class="l">Taux d'incidents</div></div>
-    </div>`;
 }
 // Historique mission par mission, groupé par mois PUIS par semaine (menus
 // déroulants natifs imbriqués — seuls le mois et la semaine en cours sont
@@ -4769,7 +4824,7 @@ async function demanderVirement(){
   const errEl = document.getElementById('activite-err');
   const btn = document.getElementById('demander-virement-btn');
   if(errEl) errEl.style.display='none';
-  if(btn){ btn.disabled = true; btn.textContent = '💰 Envoi…'; }
+  if(btn){ btn.disabled = true; btn.textContent = 'Envoi…'; }
   try{
     const r = await fetch(API('transporteur-earnings'), {method:'POST', headers:{'Content-Type':'application/json','x-transporteur-token':STATE.token}, body: JSON.stringify({action:'demander_virement'})});
     const d = await r.json();
@@ -4777,7 +4832,7 @@ async function demanderVirement(){
     await loadActivite(); // reconstruit le bouton avec le bon état ("Demande en cours…")
   }catch(e){
     if(errEl){errEl.textContent = friendlyErrorMessage(e); errEl.style.display='block';}
-    if(btn){ btn.disabled = false; btn.textContent = '💰 Demander mon virement'; }
+    if(btn){ btn.disabled = false; btn.textContent = 'Demander mon virement'; }
   }
 }
 
