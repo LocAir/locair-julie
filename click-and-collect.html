@@ -1601,6 +1601,7 @@ body:not(.en-etape) .lg-btn{background:rgba(255,255,255,.16);border-color:rgba(2
            adresse viennent du téléphone, rien à taper. Caché si le téléphone
            n'en propose aucun, ou si le point n'est pas encore ouvert. -->
       <div class="express" id="express" hidden>
+        <div class="express-tel-wrap"><input class="champ" id="express-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="06 12 34 56 78"><p class="aide"><span lang="fr">Téléphone <span class="facultatif">(facultatif)</span> — pour vous rappeler si besoin</span><span lang="en">Phone <span class="facultatif">(optional)</span> — so we can reach you</span><span lang="es">Teléfono <span class="facultatif">(opcional)</span> — para contactarte si es necesario</span></p></div>
         <div id="express-el"></div>
         <p class="express-cgv"><span lang="fr">En payant, vous acceptez les <a href="/cgv#click-collect" target="_blank" rel="noopener noreferrer">conditions de location</a>, et un prélèvement seulement si vous rendez l’appareil en retard.</span><span lang="en">By paying, you accept the <a href="/cgv" target="_blank" rel="noopener noreferrer">rental terms</a> (in French), and a charge only if you return the unit late.</span><span lang="es">Al pagar, aceptas las <a href="/cgv" target="_blank" rel="noopener noreferrer">condiciones de alquiler</a> (en francés) y un cargo solo si devuelves el aparato tarde.</span></p>
         <p class="err" id="express-err" role="alert" hidden></p>
@@ -2884,6 +2885,8 @@ var STRIPE_PK = 'pk_live_51TeLMfFs0bamd26ewOCytZvuoYxnZvhIEYnHMxJEVjrW593LTrHWpY
       $('express-err').hidden = true;
       if(!etat.point || etat.point.exemple) return;   /* bouton caché dans ce cas */
       window.mesurer && window.mesurer('cc_express_clic');
+      var etTel = ($('express-tel').value || '').trim();
+      if(etTel.replace(/\D/g,'').length >= 9) try{ fetch('/api/panier-abandonne',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({telephone:etTel,type:'click-collect',point_id:(etat.point||{}).id||'',date_debut:etat.debut,duree:jours()})}); }catch(e){}
       ev.resolve({emailRequired:true, phoneNumberRequired:true, billingAddressRequired:true,
         lineItems:[{name:(qte() > 1 ? qte() + ' × ' : '') + L('Climatiseur', 'Air conditioner', 'Aire acondicionado') + ' · ' + jours() + L(' jours', ' days', ' días'), amount:montantCents()}]});
     });
@@ -2919,6 +2922,7 @@ var STRIPE_PK = 'pk_live_51TeLMfFs0bamd26ewOCytZvuoYxnZvhIEYnHMxJEVjrW593LTrHWpY
           if(r.paymentIntent && (r.paymentIntent.status === 'succeeded' || r.paymentIntent.status === 'processing')){
             try{ localStorage.setItem('locair_cc_client', JSON.stringify(c)); }catch(e){}
             window.mesurer && window.mesurer('cc_express_paye');
+            if(c.tel) try{ fetch('/api/panier-abandonne',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({telephone:c.tel})}); }catch(e){}
             paye();
           }
         });
@@ -2953,6 +2957,7 @@ var STRIPE_PK = 'pk_live_51TeLMfFs0bamd26ewOCytZvuoYxnZvhIEYnHMxJEVjrW593LTrHWpY
     }
     if(!$('cgv').checked){ $('cgv').closest('.coche').classList.add('err'); err.textContent = L('Merci d’accepter les conditions pour continuer.', 'Please accept the terms to continue.'); err.hidden = false; $('cgv').focus(); return; }
     etat.client = c; sauver('infos');
+    if(c.tel) try{ fetch('/api/panier-abandonne',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({telephone:c.tel,type:'click-collect',point_id:(etat.point||{}).id||'',date_debut:etat.debut,duree:jours()})}); }catch(e){}
     var vuCents = montantCents(), cleVue = clePrix();
     /* même prix et mêmes dates qu'un paiement déjà préparé (ex. après « le prix a changé ») : on le reprend */
     /* paiement préparé mais pas payé (quantité ou dates changées, carte refusée…) : le serveur l'annule pour libérer ses appareils */
@@ -2992,6 +2997,7 @@ var STRIPE_PK = 'pk_live_51TeLMfFs0bamd26ewOCytZvuoYxnZvhIEYnHMxJEVjrW593LTrHWpY
         if(r.error){ var x = new Error(r.error.message || L('Le paiement n’est pas passé.', 'Payment didn’t go through.')); x.carte = true; throw x; }
         if(r.paymentIntent && (r.paymentIntent.status === 'succeeded' || r.paymentIntent.status === 'processing')){
           try{ localStorage.setItem('locair_cc_client', JSON.stringify(c)); }catch(e){}
+          if(c.tel) try{ fetch('/api/panier-abandonne',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({telephone:c.tel})}); }catch(e){}
           paye();
         }
       });
