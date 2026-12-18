@@ -11997,6 +11997,7 @@ async function doStripePayment(){
       // cours de capture côté Stripe. On déclenche quand même _stripePaymentDone()
       // pour notifier l'admin et afficher l'écran de succès — sans ça, le client
       // voit un bouton "Réessayer" alors que son argent est déjà parti.
+      const _tel=document.getElementById('f-tel')?.value;if(_tel)fetch('/api/panier-abandonne',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({telephone:_tel})}).catch(()=>{});
       _stripePaymentDone();
     }else{
       if(errEl){errEl.textContent=_lang==='en'?'Payment pending confirmation. Check your email.':_lang==='zh'?'支付待确认。请查收邮件。':_lang==='ru'?'Оплата ожидает подтверждения. Проверьте почту.':'Paiement en attente de confirmation. Vérifiez votre email.';errEl.style.display='block';setTimeout(()=>errEl.scrollIntoView({behavior:'smooth',block:'nearest'}),50);}
@@ -12306,6 +12307,7 @@ function submitForm(btn,mode){
     if(_stripeAbortCtrl){_stripeAbortCtrl.abort();}
     _stripeAbortCtrl=new AbortController();
     const _timer=setTimeout(()=>_stripeAbortCtrl.abort(),15000);
+    if(formData.tel)fetch('/api/panier-abandonne',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({telephone:formData.tel,prenom:formData.prenom||'',type:'livraison',code_postal:formData.code_postal||'',date_debut:formData.date||'',duree:parseInt(formData.duree)||7,nb_appareils:formData.quantite||1})}).catch(()=>{});
     fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...formData,prix_cents:prixCents,express:EXPRESS_FEE>0}),signal:_stripeAbortCtrl.signal})
       .then(r=>{
         clearTimeout(_timer);
