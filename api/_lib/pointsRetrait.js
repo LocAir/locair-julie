@@ -53,6 +53,8 @@
 const CELLULES = [
   { id: 'c1', nom: 'Cellule 1 · Nice–Cannes', flotte: 40, charges: { box: 165, agent: 700, pub: 600 }, mois_saison: 4, jours_saison: 120,
     depose: ['05-10', '05-15'], ouverture: '05-16', fin_saison: '09-30', prix_jour: { haut: 23.43, bas: 19.86 }, pub_jour: 20 },
+  { id: 'c2', nom: 'Cellule 2 · Paris', flotte: 40, charges: { box: 250, agent: 700, pub: 800 }, mois_saison: 4, jours_saison: 120,
+    depose: ['05-10', '05-15'], ouverture: '05-16', fin_saison: '09-30', prix_jour: { haut: 23.43, bas: 19.86 }, pub_jour: 25 },
 ];
 // Point mort d'une cellule en jours-machine : charges de la saison ÷ marge
 // par jour après les 20 % du commerçant (playbook : 313 à 369 pour la Cellule 1).
@@ -94,6 +96,11 @@ const POINTS_RETRAIT = [
   { id: 'antibes',          ville: 'Antibes',              nom: 'Antibes',              lat: 43.5804, lng: 7.1251, adresse: 'Adresse à venir, 06600 Antibes',              horaires: 'Lun–Sam · 9h–19h', fermes: [0], livraison: 120, exemple: true },
   { id: 'juan-les-pins',    ville: 'Antibes',              nom: 'Juan-les-Pins',        lat: 43.5684, lng: 7.1110, adresse: 'Adresse à venir, 06160 Juan-les-Pins',        horaires: 'Lun–Sam · 9h–19h', fermes: [0], livraison: 120, exemple: true },
   { id: 'cannes',           ville: 'Cannes',               nom: 'Cannes',               lat: 43.5528, lng: 7.0174, adresse: 'Adresse à venir, 06400 Cannes',               horaires: 'Lun–Sam · 9h–19h', fermes: [0], livraison: 120, exemple: true },
+  // ── Cellule 2 · Paris (exemple — paiement refusé tant qu'exemple:true) ──
+  { id: 'paris-centre',    ville: 'Paris Centre',         nom: 'Paris Centre',         lat: 48.8584, lng: 2.3470, adresse: 'Adresse à venir, 75004 Paris',               horaires: 'Lun–Sam · 9h–19h', fermes: [0], livraison: 60, exemple: true, cellule: 'c2', zone: 'paris' },
+  { id: 'paris-nord',      ville: 'Paris Nord',           nom: 'Paris Nord',           lat: 48.8830, lng: 2.3415, adresse: 'Adresse à venir, 75018 Paris',               horaires: 'Lun–Sam · 9h–19h', fermes: [0], livraison: 60, exemple: true, cellule: 'c2', zone: 'paris' },
+  { id: 'paris-est',       ville: 'Paris Est',            nom: 'Paris Est',            lat: 48.8582, lng: 2.3794, adresse: 'Adresse à venir, 75011 Paris',               horaires: 'Lun–Sam · 9h–19h', fermes: [0], livraison: 60, exemple: true, cellule: 'c2', zone: 'paris' },
+  { id: 'paris-sud',       ville: 'Paris Sud',            nom: 'Paris Sud',            lat: 48.8324, lng: 2.3296, adresse: 'Adresse à venir, 75013 Paris',               horaires: 'Lun–Sam · 9h–19h', fermes: [0], livraison: 60, exemple: true, cellule: 'c2', zone: 'paris' },
 ];
 
 // Valeurs par défaut : chaque point a toujours un stock, une commission et

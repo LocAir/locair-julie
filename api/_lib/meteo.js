@@ -12,6 +12,7 @@ const VILLES = [
   { ville: 'Nice', lat: 43.70, lon: 7.27 },
   { ville: 'Cannes', lat: 43.55, lon: 7.01 },
   { ville: 'Antibes', lat: 43.58, lon: 7.12 },
+  { ville: 'Paris', lat: 48.86, lon: 2.35 },
 ];
 let cache = null;      // { t, data }
 let echecT = 0;       // heure de la dernière panne
