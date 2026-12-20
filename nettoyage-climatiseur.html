@@ -853,11 +853,11 @@ button{font-family:inherit;cursor:pointer}
     err.hidden = true; btn.disabled = true;
     fetch('/api/nettoyage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
       type: 'particulier', formule: d.formule, splits: d.n, date: d.jour, creneau: d.creneau,
-      adresse: d.adresse, nom: d.nom, tel: d.tel, site_web: f.site_web.value
+      adresse: d.adresse, nom: d.nom, tel: d.tel, site_web: f.site_web.value, source: source()
     }) })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) {
-        if (j && j.ok) { try { localStorage.setItem('locair_nettoyage', JSON.stringify({ adresse: d.adresse, nom: d.nom, tel: d.tel })); } catch (e) {} $('smsOk').hidden = !j.sms; envoye = true; aller(-1); document.getElementById('suit').remove(); document.querySelectorAll('[data-reserver]').forEach(function (a) { a.textContent = 'Demande envoyée ✓'; a.removeAttribute('href'); }); return; }
+        if (j && j.ok) { compter('demande'); try { localStorage.setItem('locair_nettoyage', JSON.stringify({ adresse: d.adresse, nom: d.nom, tel: d.tel })); } catch (e) {} $('smsOk').hidden = !j.sms; envoye = true; aller(-1); document.getElementById('suit').remove(); document.querySelectorAll('[data-reserver]').forEach(function (a) { a.textContent = 'Demande envoyée ✓'; a.removeAttribute('href'); }); return; }
         err.textContent = (j && j.error) || 'L\'envoi n\'a pas marché. Appelez le 06 63 79 87 56.'; err.hidden = false; btn.disabled = false;
       })
       .catch(function () { err.textContent = 'Pas de connexion. Appelez le 06 63 79 87 56.'; err.hidden = false; btn.disabled = false; });
@@ -899,8 +899,44 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 <script>
-(function(){try{if(!localStorage.getItem('ck')){var b=document.getElementById('ck-bar');if(b)b.style.display='flex';}}catch(e){}})();
-function ckSet(v){try{localStorage.setItem('ck',v);}catch(e){}var b=document.getElementById('ck-bar');if(b)b.style.display='none';}
+// D'où vient le visiteur (pub Google ou non) : gardé pendant la visite,
+// envoyé avec la demande, écrit dans l'e-mail reçu par Loc'Air.
+function source() {
+  var q = new URLSearchParams(location.search), v = {};
+  try { v = JSON.parse(sessionStorage.getItem('nett_src') || '{}'); } catch (e) {}
+  if (q.get('gclid') || q.get('gbraid') || q.get('wbraid') || q.get('utm_source')) {
+    v = { gclid: q.get('gclid') || q.get('gbraid') || q.get('wbraid') || '', utm_source: q.get('utm_source') || '', utm_campaign: q.get('utm_campaign') || '', utm_term: q.get('utm_term') || '' };
+    try { sessionStorage.setItem('nett_src', JSON.stringify(v)); } catch (e) {}
+  }
+  if (!v.gclid && !v.utm_source && document.referrer && !/locair\.fr/.test(document.referrer)) v.ref = document.referrer.slice(0, 120);
+  return v;
+}
+source();
+
+// Mesure Google Ads : rien avant « Accepter ». Conversions : coller les
+// étiquettes données par Google Ads (Outils → Conversions → « Configurer la balise »).
+var CONVERSIONS = {
+  demande: '',   // ex. 'AW-18195242550/AbCdEf…' : demande de nettoyage envoyée
+  appel: ''      // ex. 'AW-18195242550/XyZ…'    : toucher « Appeler » ou WhatsApp
+};
+function chargerMesure() {
+  if (window._mesure) return; window._mesure = true;
+  var ID = 'AW-18195242550', sc = document.createElement('script'); sc.async = true;
+  sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID; document.head.appendChild(sc);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  gtag('js', new Date()); gtag('config', ID);
+}
+function compter(quoi) {
+  if (typeof window.gtag !== 'function') return;
+  gtag('event', quoi === 'demande' ? 'generate_lead' : 'contact', { methode: quoi, page: 'nettoyage' });
+  if (CONVERSIONS[quoi]) gtag('event', 'conversion', { send_to: CONVERSIONS[quoi] });
+}
+document.addEventListener('click', function (e) {
+  if (e.target.closest && e.target.closest('a[href^="tel:"], a[href*="wa.me/"]')) compter('appel');
+});
+(function(){try{var ok=localStorage.getItem('ck')==='1'||localStorage.getItem('locair_cookie_consent')==='accepted';if(ok)chargerMesure();else if(!localStorage.getItem('ck')&&localStorage.getItem('locair_cookie_consent')!=='refused'){var b=document.getElementById('ck-bar');if(b)b.style.display='flex';}}catch(e){}})();
+function ckSet(v){try{localStorage.setItem('ck',v);localStorage.setItem('locair_cookie_consent',v?'accepted':'refused');}catch(e){}var b=document.getElementById('ck-bar');if(b)b.style.display='none';if(v)chargerMesure();}
 </script>
 </body>
 </html>

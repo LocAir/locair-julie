@@ -457,14 +457,14 @@ body>:is(.ann,.nav,.bar,.mm):not(.ld-navbar):not(.annbar){display:none!important
 
 <script>
 (function () {
-  /* Date min = aujourd'hui */
+  /* Date min = aujourd'hui (jour calendaire à Paris, pas celui du navigateur) */
   var dateInput = document.getElementById('date_debut');
-  var today = new Date();
-  dateInput.min = today.toISOString().split('T')[0];
+  dateInput.min = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
   /* Validation */
   function isEmpty(v) { return !v || !v.trim(); }
   function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }
+  function isTel(v)   { return v.replace(/\D/g,'').length >= 9; }
 
   document.querySelectorAll('input,select,textarea').forEach(function(el) {
     el.addEventListener('input', function() { el.classList.remove('error'); });
@@ -476,7 +476,7 @@ body>:is(.ann,.nav,.bar,.mm):not(.ld-navbar):not(.annbar){display:none!important
       { id: 'prenom',     check: function(v) { return !isEmpty(v); } },
       { id: 'nom',        check: function(v) { return !isEmpty(v); } },
       { id: 'email',      check: function(v) { return isEmail(v); } },
-      { id: 'tel',        check: function(v) { return !isEmpty(v); } },
+      { id: 'tel',        check: function(v) { return isTel(v); } },
       { id: 'adresse',    check: function(v) { return !isEmpty(v); } },
       { id: 'ville',      check: function(v) { return !isEmpty(v); } },
       { id: 'cp',         check: function(v) { return /^\d{5}$/.test(v.trim()); } },

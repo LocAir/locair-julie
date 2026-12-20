@@ -1,6 +1,7 @@
 const Stripe = require('stripe');
 const { getSupabase } = require('./_lib/supabase');
 const { getClientIp, isRateLimited, recordFailedAttempt } = require('./_lib/ratelimit');
+const { isValidDate, todayParis } = require('./_lib/dates');
 
 // PortaSplit sans engagement — tarif court terme
 // 29 €/jour × durée + 30 € livraison + 80 € installation (optionnel)
@@ -47,6 +48,16 @@ module.exports = async (req, res) => {
   const jours = parseInt(data.duree) || 0;
   if (jours < MIN_JOURS) {
     return res.status(400).json({ error: `Durée minimum : ${MIN_JOURS} jours.` });
+  }
+
+  // Comme checkout.js : sans ce contrôle, une date vide ou passée finissait
+  // telle quelle dans les métadonnées Stripe, sans jamais être vérifiée.
+  const dateDebut = (data.date || '').slice(0, 10);
+  if (!isValidDate(dateDebut)) {
+    return res.status(400).json({ error: 'Date de livraison invalide.' });
+  }
+  if (dateDebut < todayParis()) {
+    return res.status(400).json({ error: 'La date de livraison ne peut pas être dans le passé.' });
   }
 
   if (data.cgv_accepted !== true || data.conditions_utilisation_accepted !== true) {

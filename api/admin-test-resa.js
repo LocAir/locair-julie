@@ -2,6 +2,71 @@ const { getSupabase } = require('./_lib/supabase');
 const { checkAdminToken } = require('./_lib/auth');
 const { confirmReservation, sendConfirmationCommunications } = require('./_lib/reservations');
 const { addDays, todayParis } = require('./_lib/dates');
+const crypto = require('crypto');
+const { hashPin } = require('./_lib/pinHash');
+const { notifyTransporteur } = require('./_lib/transporteurNotif');
+
+// Même nom que dans _lib/reservations.js et admin/app.js : ce compte ne reçoit
+// jamais de vraie mission (exclu de la répartition automatique).
+const TEST_TRANSPORTEUR_NOM = '🧪 Test (aperçu admin)';
+
+// Bouton « Tester le parcours » de l'accueil admin (13/12/2026) : une fausse
+// réservation + une fausse mission, données au livreur test uniquement.
+// Aucun e-mail, aucun SMS, aucun appareil pris dans le stock, aucun vrai
+// livreur prévenu. Un nouveau code du livreur test est créé à chaque fois
+// et affiché à l'écran pour ouvrir /transporteur tout de suite.
+async function parcoursTest(supabase, res) {
+  const { data: cities } = await supabase.from('cities').select('id, nom').eq('actif', true).order('id').limit(1);
+  const city = cities && cities[0];
+  if (!city) return res.status(500).json({ error: 'Aucune ville active' });
+
+  const pin = String(crypto.randomInt(100000, 1000000));
+  let { data: transp } = await supabase.from('transporteurs').select('id').eq('nom', TEST_TRANSPORTEUR_NOM).maybeSingle();
+  if (transp) {
+    const { error } = await supabase.from('transporteurs')
+      .update({ pin: hashPin(pin), pin_hashed: true, actif: true, en_pause: false }).eq('id', transp.id);
+    if (error) return res.status(500).json({ error: error.message });
+  } else {
+    const { data: cree, error } = await supabase.from('transporteurs').insert({
+      city_id: city.id, nom: TEST_TRANSPORTEUR_NOM, pin: hashPin(pin), pin_hashed: true,
+      taux_livraison_cents: 0, taux_recuperation_cents: 0, types_autorises: [],
+    }).select('id').single();
+    if (error) return res.status(500).json({ error: error.message });
+    transp = cree;
+  }
+
+  const auj = todayParis();
+  const dateFin = addDays(auj, 3);
+  const ref = genTestRef();
+  const { data: resa, error: resaErr } = await supabase.from('reservations').insert({
+    city_id: city.id, ref, prenom: 'Client', nom: 'Test',
+    email: null, tel: null,
+    adresse: '1 Place Masséna, 06000 Nice', etage: '2', ascenseur: 'oui',
+    fenetre: 'VMC ou fenêtre', installation: 'Autonome', creneau: '14h – 18h',
+    date_debut: auj, date_fin: dateFin, quantite: 1, prix_total_cents: 0,
+    statut: 'confirmee', type_client: 'particulier',
+    source: TEST_SOURCE, source_channel: 'test_parcours',
+    cgv_accepted_at: new Date().toISOString(), mkt_consent: false,
+  }).select('id').single();
+  if (resaErr) return res.status(500).json({ error: resaErr.message });
+
+  const { data: missions, error: livErr } = await supabase.from('livraisons').insert([
+    { reservation_id: resa.id, type: 'livraison', date_prevue: auj, creneau: '14h – 18h', transporteur_id: transp.id },
+    { reservation_id: resa.id, type: 'recuperation', date_prevue: addDays(dateFin, 1), creneau: null, transporteur_id: transp.id },
+  ]).select('id, type');
+  if (livErr) {
+    await supabase.from('reservations').delete().eq('id', resa.id);
+    return res.status(500).json({ error: livErr.message });
+  }
+
+  const livraison = (missions || []).find(m => m.type === 'livraison');
+  await notifyTransporteur(supabase, transp.id, {
+    type: 'nouvelle_mission', message: '🧪 Mission de test : une livraison aujourd’hui.',
+    livraisonId: livraison && livraison.id, tag: 'nouvelle-mission',
+  });
+
+  return res.json({ ok: true, ref, pin, ville: city.nom, missions: (missions || []).length });
+}
 
 // Préfixe reconnaissable pour repérer et nettoyer facilement les réservations test.
 const TEST_SOURCE = 'admin_test';
@@ -37,7 +102,11 @@ module.exports = async (req, res) => {
         .in('id', ras.map(r => r.appareil_id));
     }
 
-    // Annule les livraisons
+    // Annule les livraisons et efface leurs notifications côté livreur
+    const { data: livs } = await supabase.from('livraisons').select('id').in('reservation_id', ids);
+    if (livs && livs.length) {
+      await supabase.from('transporteur_notifications').delete().in('livraison_id', livs.map(l => l.id));
+    }
     await supabase.from('livraisons').update({ statut: 'annule' }).in('reservation_id', ids);
 
     // Supprime les réservations (cascade : reservation_appareils, email_log, etc.)
@@ -47,13 +116,15 @@ module.exports = async (req, res) => {
     return res.json({ deleted: ids.length });
   }
 
+  if (body.mode === 'parcours') return parcoursTest(supabase, res);
+
   // ── POST : crée une réservation test ───────────────────────────────────────
   const { email, tel, prenom, nom, duree, quantite, avec_transporteur } = body;
 
   if (!email) return res.status(400).json({ error: 'Email requis' });
 
   // Récupère la première ville active
-  const { data: cities } = await supabase.from('cities').select('id, nom').eq('active', true).order('id').limit(1);
+  const { data: cities } = await supabase.from('cities').select('id, nom').eq('actif', true).order('id').limit(1);
   const city = cities && cities[0];
   if (!city) return res.status(500).json({ error: 'Aucune ville active en base' });
 

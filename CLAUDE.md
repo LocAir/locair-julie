@@ -130,6 +130,24 @@ parti » de la présentation. Un mail ponctuel a aussi été envoyé le
 07/12/2026 pour rattraper l'équipe déjà active (à ce jour, pas de bouton
 « envoyer à toute l'équipe » dans l'admin — envoyé à la main).
 
+## Appli livreur en 3 écrans (17/12/2026)
+
+Maquette : Figma, page « Mode Musk · Livreur ». Livraison et récupération
+(`transporteur/app.js`, `renderMuskMission`) :
+- **Livraison** : Je pars → Scanner → le client signe (signer = mission
+  finie).
+- **Récupération** : Je pars → Scanner (rappel eau vidée · gaine · kit) →
+  État : ✓ Parfait / 🧽 À nettoyer / ⚠️ Problème (photo obligatoire).
+- « Je pars » envoie tout seul le SMS « votre livreur est en route »
+  (`commencer`, `api/transporteur-action.js`, une fois par mission, jamais
+  en Click & Collect).
+- Plus d'écran « Arrivée » ni de cases : l'arrivée, la vidange et la
+  checklist sont envoyées en coulisse (`muskPrerequis`, `muskTerminer`) ;
+  la checklist reste affichée en rappel avant la signature.
+- QR illisible : photo de l'étiquette d'abord (gardée sur la mission),
+  puis le numéro. Plus de numéro tapé sans preuve.
+- Le remplacement d'appareil garde l'ancien parcours pas à pas.
+
 ## Déploiement
 
 Quand une pull request de correctifs/améliorations est prête sur la branche de
@@ -336,6 +354,12 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
   si le téléphone demande « réduire les animations ».
 - Avant d'ajouter quoi que ce soit : « sans ça, le client réserve-t-il
   moins ? » Sinon, on n'ajoute pas.
+- Pub Google (16/12/2026) : campagne « Loc'Air - Recherche - Entretien clim »
+  (fichier Google Ads Editor préparé, en pause). La page note la source de
+  chaque demande (gclid / utm → ligne « Source » de l'e-mail, « PUB » dans
+  l'objet) et charge la mesure Google seulement après « Accepter ».
+  Conversions : étiquettes à coller dans `CONVERSIONS` (bas de la page) —
+  `demande` et `appel` ; vides = rien n'est compté.
 
 ## Page d'accueil « façon Domino's » (04/12/2026)
 
@@ -350,6 +374,18 @@ installation split (dès 299 €) → 4 repères (note Google, 0 € de caution,
 panne le jour même, 7j/7) → avis → questions → pied de page. Photos :
 `accueil-*.webp`. La photo « Installation split » est provisoire (à
 remplacer par une vraie pose). Un prix change ? Le changer aussi ici.
+
+## Tester le parcours (13/12/2026)
+
+Accueil admin (mode simple et complet) : bouton **« 🧪 Tester le parcours »**
+→ `api/admin-test-resa.js` (`mode: 'parcours'`) crée une fausse réservation
+(`source = admin_test`, client « Client Test », aucun e-mail ni téléphone),
+une livraison **aujourd'hui** et sa récupération, données au livreur test
+« 🧪 Test (aperçu admin) » (créé s'il manque). Un **nouveau code** du livreur
+test est généré à chaque fois et affiché : ouvrir `/transporteur` avec ce
+code et faire la mission. Aucun e-mail, SMS, appareil du stock ni vrai
+livreur touché. Le bouton 🗑 à côté efface tous les tests (réservations,
+missions, notifications du livreur test).
 
 ## Location de déshumidificateur (04/12/2026)
 
@@ -1026,7 +1062,7 @@ l'année, l'agent continue juste la prospection de fond.
 - Source : Open-Meteo (gratuit, déjà utilisé par le site). Depuis la
   machine de l'agent, il refuse parfois (« limite du jour atteinte »,
   machine partagée). Solution prévue : une petite page du site (comme
-  `api/adstay-meteo.js`) qui donne la prévision de la semaine, appelée par
+  l'ancien `api/adstay-meteo.js`, supprimé le 13/12/2026) qui donne la prévision de la semaine, appelée par
   l'agent. À construire avant la première saison.
 - Si la météo est illisible : ne rien envoyer, prévenir le propriétaire.
 

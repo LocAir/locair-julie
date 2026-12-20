@@ -350,7 +350,24 @@ body>:is(.ann,.nav,.bar,.mm):not(.ld-navbar):not(.annbar){display:none!important
   const SPIN='<svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-opacity=".2"/><path d="M12 3a9 9 0 019 9"/></svg>';
   const ICO_SEARCH='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
 
-  function calcBase(d){d=Math.max(1,d);if(d<=7)return d*12;if(d<=14)return 7*12+(d-7)*10;if(d<=21)return 7*12+7*10+(d-14)*9;return 7*12+7*10+7*9+(d-21)*8;}
+  /* Valeurs par defaut (resynchronisees avec /api/pricing-config ci-dessous :
+     sans ca, un changement de tarif dans l'admin n'etait jamais vu ici). */
+  var P1J=7,P1R=12,P2J=14,P2R=10,P3J=21,P3R=9,P4R=8;
+  (function loadPricingConfig(){
+    fetch('/api/pricing-config').then(function(r){return r.json();}).then(function(d){
+      var p=d.pricing;if(!p)return;
+      if(p.palier1_max_jours)   P1J=p.palier1_max_jours;
+      if(p.palier1_tarif_cents) P1R=p.palier1_tarif_cents/100;
+      if(p.palier2_max_jours)   P2J=p.palier2_max_jours;
+      if(p.palier2_tarif_cents) P2R=p.palier2_tarif_cents/100;
+      if(p.palier3_max_jours)   P3J=p.palier3_max_jours;
+      if(p.palier3_tarif_cents) P3R=p.palier3_tarif_cents/100;
+      if(p.palier4_tarif_cents) P4R=p.palier4_tarif_cents/100;
+      if(typeof newDate!=='undefined'&&newDate)updatePrice();
+    }).catch(function(){});
+  })();
+
+  function calcBase(d){d=Math.max(1,d);if(d<=P1J)return d*P1R;if(d<=P2J)return P1J*P1R+(d-P1J)*P2R;if(d<=P3J)return P1J*P1R+(P2J-P1J)*P2R+(d-P2J)*P3R;return P1J*P1R+(P2J-P1J)*P2R+(P3J-P2J)*P3R+(d-P3J)*P4R;}
   function diffDays(a,b){return Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/86400000);}
   function addDay(iso){const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);}
   function fmtLong(iso){return new Date(iso+'T12:00:00Z').toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});}
@@ -358,7 +375,7 @@ body>:is(.ann,.nav,.bar,.mm):not(.ld-navbar):not(.annbar){display:none!important
 
   function breakdown(origDays,extDays){
     const lines=[];let d=origDays+1,end=origDays+extDays;
-    while(d<=end){let rate,nb;if(d<=7){rate=12;nb=7;}else if(d<=14){rate=10;nb=14;}else if(d<=21){rate=9;nb=21;}else{rate=8;nb=end;}
+    while(d<=end){let rate,nb;if(d<=P1J){rate=P1R;nb=P1J;}else if(d<=P2J){rate=P2R;nb=P2J;}else if(d<=P3J){rate=P3R;nb=P3J;}else{rate=P4R;nb=end;}
     const g=Math.min(nb,end);const c=g-d+1;lines.push(c+'j \xd7 '+rate+' €/j = '+(c*rate)+' €');d=g+1;}
     return lines.join(' \xb7 ');
   }

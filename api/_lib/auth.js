@@ -226,10 +226,38 @@ async function verifyClientToken(req, supabase) {
   return id;
 }
 
+// Clé du flux d'agenda d'un livreur (iPhone / Google Agenda s'y abonnent).
+// Clé à part, en lecture seule : elle ne donne accès qu'aux missions à venir,
+// jamais aux actions de l'appli (le jeton de session ne quitte pas le
+// téléphone). Comme le jeton de session, elle meurt si le PIN change.
+function signAgendaKey(transporteurId, pin) {
+  const secret = process.env.TRANSPORTEUR_SECRET;
+  if (!secret) throw new Error('TRANSPORTEUR_SECRET non configuré');
+  const payload = `${transporteurId}.${pinFingerprint(pin)}`;
+  const sig = crypto.createHmac('sha256', secret).update('agenda:' + payload).digest('hex').slice(0, 32);
+  return `${payload}.${sig}`;
+}
+async function verifyAgendaKey(key, supabase) {
+  const secret = process.env.TRANSPORTEUR_SECRET;
+  if (!secret) return null;
+  const parts = String(key || '').trim().split('.');
+  if (parts.length !== 3) return null;
+  const [idStr, fingerprint, sig] = parts;
+  const payload = `${idStr}.${fingerprint}`;
+  const expected = crypto.createHmac('sha256', secret).update('agenda:' + payload).digest('hex').slice(0, 32);
+  if (!safeEqual(sig, expected)) return null;
+  const id = parseInt(idStr, 10);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  const { data: t } = await supabase.from('transporteurs').select('pin, actif').eq('id', id).maybeSingle();
+  if (!t || !t.actif || !safeEqual(fingerprint, pinFingerprint(t.pin))) return null;
+  return id;
+}
+
 module.exports = {
   checkProspecteur,
   safeEqual, checkAdminToken, checkAdminRole, signAdminUserToken,
   signTransporteurToken, verifyTransporteurToken,
+  signAgendaKey, verifyAgendaKey,
   signPartenaireToken, verifyPartenaireToken,
   signClientToken, verifyClientToken,
 };

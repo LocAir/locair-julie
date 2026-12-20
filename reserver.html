@@ -8548,7 +8548,7 @@ a:hover{opacity:.85}
     <div>
       <div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#fff;margin-bottom:14px;">Infos</div>
       <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;">
-        <li><a href="/contact" style="font-size:13px;color:rgba(255,255,255,.6);">Contact</a></li>
+        <li><a href="https://wa.me/33663798756?text=Bonjour%20Loc%27Air%2C%20" target="_blank" rel="noopener" style="font-size:13px;color:rgba(255,255,255,.6);">Contact</a></li>
         <li><a href="/cgv" style="font-size:13px;color:rgba(255,255,255,.6);">CGV</a></li>
         <li><a href="/mentions-legales" style="font-size:13px;color:rgba(255,255,255,.6);">Mentions légales</a></li>
       </ul>
@@ -11734,6 +11734,10 @@ function buildRecap(){
   const days=parseInt(document.getElementById('f-dur')?.value||'7');
   const _fOk=_selectedForfait&&_selectedForfait.duree_jours===days&&_selectedForfait.quantite===_qty;
   const price=_fOk?_selectedForfait.prix_cents/100:calcPrice(days)*_qty;
+  // Même calcul que la remise appliquée dans calcTotal() : affichée en ligne
+  // séparée (comme le code promo) pour que les lignes du récap totalisent
+  // bien le même montant que le "Total TTC" quand une remise pro s'applique.
+  const remisePro=_fOk?0:Math.round(price*100*_remiseQuantitePct()/100)/100;
   // Code en % (fidélité/parrainage) : recalculé à chaque rendu à partir du
   // prix de location courant (hors pose technicien/livraison, comme côté
   // serveur — voir _lib/promo.js), pour rester juste si la durée/quantité
@@ -11840,6 +11844,10 @@ function buildRecap(){
           <span class="rc-total-lbl">${isEN?'Rental':isZH?'租金':isRU?'Аренда':'Location'} (${days} ${isEN?'days':isZH?'天':isRU?'дней':'jours'})</span>
           <span>${price} €</span>
         </div>
+        ${remisePro>0?`<div class="rc-total-row" style="font-size:12px;color:#059669;font-weight:600;margin-bottom:6px">
+          <span class="rc-total-lbl">${isEN?'Business discount':isZH?'企业折扣':isRU?'Скидка для бизнеса':'Remise pro'} (−${_remiseQuantitePct()}%)</span>
+          <span>−${remisePro} €</span>
+        </div>`:''}
         <div class="rc-total-row" style="font-size:12px;opacity:.75;margin-bottom:6px">
           <span class="rc-total-lbl">${_techInstall?(isEN?'Technician installation':isZH?'技术员安装':isRU?'Установка техником':'Pose technicien'):(isEN?'Self-install':isZH?'自行安装':isRU?'Самостоятельная установка':'Pose autonome')}</span>
           <span>${_techInstall?INSTALL_FEE+' €':(isEN?'Kit included':isZH?'含配件':isRU?'Комплект включён':'Kit fourni')}</span>
@@ -14489,17 +14497,21 @@ async function goProlongStep(n){
   if(n===3){
     const fd=document.getElementById('pe-date');
     const finInit=_prolongResa?.date_fin;
+    // UTC partout (comme validateProlongStep3) : finInit est une date "YYYY-MM-DD"
+    // sans heure, donc parsée en UTC minuit — mélanger ça avec des méthodes
+    // locales (getDate/setDate) décalait min/pré-remplissage d'un jour selon
+    // le fuseau du navigateur.
     const base=finInit?new Date(finInit):new Date();
-    base.setDate(base.getDate()+1);
-    const minDate=[base.getFullYear(),String(base.getMonth()+1).padStart(2,'0'),String(base.getDate()).padStart(2,'0')].join('-');
+    base.setUTCDate(base.getUTCDate()+1);
+    const minDate=[base.getUTCFullYear(),String(base.getUTCMonth()+1).padStart(2,'0'),String(base.getUTCDate()).padStart(2,'0')].join('-');
     if(fd){
       fd.min=minDate;
       // Pre-fill to the date matching _prolongDays already chosen on step 2
       // (do NOT call onProlongNewDateChange here — it would overwrite _prolongDays with diff=1)
       if(!fd.value||fd.value<=minDate){
         const tgt=finInit?new Date(finInit):new Date();
-        tgt.setDate(tgt.getDate()+_prolongDays);
-        const tDate=[tgt.getFullYear(),String(tgt.getMonth()+1).padStart(2,'0'),String(tgt.getDate()).padStart(2,'0')].join('-');
+        tgt.setUTCDate(tgt.getUTCDate()+_prolongDays);
+        const tDate=[tgt.getUTCFullYear(),String(tgt.getUTCMonth()+1).padStart(2,'0'),String(tgt.getUTCDate()).padStart(2,'0')].join('-');
         fd.value=tDate>=minDate?tDate:minDate;
       }
     }
@@ -14942,7 +14954,8 @@ async function validatePromo(){
   // Appel API — affiche "Vérification..." pendant la requête
   if(fb){fb.textContent=_lang==='en'?'Checking…':_lang==='zh'?'验证中…':_lang==='ru'?'Проверка…':'Vérification…';fb.style.color='var(--grey)';fb.style.display='block';}
   try{
-    const r=await fetch(`/api/check-promo?code=${encodeURIComponent(val)}&email=${encodeURIComponent(emailVal)}&prenom=${encodeURIComponent(normPrenom)}`);
+    const _promoDays=parseInt(document.getElementById('f-dur')?.value||'7');
+    const r=await fetch(`/api/check-promo?code=${encodeURIComponent(val)}&email=${encodeURIComponent(emailVal)}&prenom=${encodeURIComponent(normPrenom)}&days=${_promoDays}`);
     const d=await r.json();
     if(d.eligible){
       if((d.pct||0)>0){
@@ -15243,7 +15256,8 @@ function cwBook(){
   var hdInput=document.getElementById('panel-date');
   var MFR=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
   var DFR=['Lu','Ma','Me','Je','Ve','Sa','Di'];
-  var today=new Date();today.setHours(0,0,0,0);
+  var _tpToday=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('/');
+  var today=new Date(parseInt(_tpToday[2],10),parseInt(_tpToday[1],10)-1,parseInt(_tpToday[0],10));
   var cur=new Date(today.getFullYear(),today.getMonth(),1);
   var startDate=null;
   window._panelDur=7;

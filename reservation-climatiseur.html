@@ -689,10 +689,10 @@ body>:is(.ann,.nav,.bar,.mm):not(.ld-navbar):not(.annbar){display:none!important
     if (t4) { t4.querySelector('.tier-days').textContent = (P3J+1) + '+ jours'; t4.querySelector('.tier-price').textContent = P4R + ' €/j'; }
   }
 
-  /* ── Date min = demain ── */
+  /* ── Date min = demain (jour calendaire à Paris, pas celui du navigateur) ── */
   var dateInput = document.getElementById('date');
-  var tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
+  var _tpToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-');
+  var tomorrow = new Date(Date.UTC(parseInt(_tpToday[0], 10), parseInt(_tpToday[1], 10) - 1, parseInt(_tpToday[2], 10) + 1));
   dateInput.min = tomorrow.toISOString().split('T')[0];
 
   /* ── Mise à jour du résumé ── */
@@ -811,14 +811,14 @@ body>:is(.ann,.nav,.bar,.mm):not(.ld-navbar):not(.annbar){display:none!important
       .then(function(d) {
         var p = d.pricing;
         if (!p) return;
-        /* Mettre à jour les paliers */
-        if (p.palier1_jours)  P1J = p.palier1_jours;
-        if (p.palier1_tarif)  P1R = p.palier1_tarif;
-        if (p.palier2_jours)  P2J = p.palier2_jours;
-        if (p.palier2_tarif)  P2R = p.palier2_tarif;
-        if (p.palier3_jours)  P3J = p.palier3_jours;
-        if (p.palier3_tarif)  P3R = p.palier3_tarif;
-        if (p.palier4_tarif)  P4R = p.palier4_tarif;
+        /* Mettre à jour les paliers (champs réels de pricing_config, prix en centimes) */
+        if (p.palier1_max_jours)   P1J = p.palier1_max_jours;
+        if (p.palier1_tarif_cents) P1R = p.palier1_tarif_cents / 100;
+        if (p.palier2_max_jours)   P2J = p.palier2_max_jours;
+        if (p.palier2_tarif_cents) P2R = p.palier2_tarif_cents / 100;
+        if (p.palier3_max_jours)   P3J = p.palier3_max_jours;
+        if (p.palier3_tarif_cents) P3R = p.palier3_tarif_cents / 100;
+        if (p.palier4_tarif_cents) P4R = p.palier4_tarif_cents / 100;
         if (p.frais_installation_technicien) INSTALL_FEE = p.frais_installation_technicien;
         if (p.frais_livraison) DELIVERY_FEE = p.frais_livraison;
         /* Reconstruire TIERS pour rateForDays() */
