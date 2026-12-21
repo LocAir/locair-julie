@@ -145,6 +145,54 @@ main{padding-top:calc(var(--hd) + 12px);padding-bottom:120px;min-height:100%}
 .trust-ico{color:var(--blue)}
 .trust-lbl{font-size:11px;font-weight:700;color:var(--grey);text-align:center;line-height:1.3}
 
+/* ── Bento produits (S1) ── */
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.b-card:first-child{grid-row:1/3}
+.b-card{
+  display:flex;flex-direction:column;
+  padding:16px;
+  border:2px solid var(--line);
+  border-radius:var(--r);
+  background:var(--white);
+  box-shadow:var(--shadow);
+  cursor:pointer;text-align:left;
+  transition:border-color .2s,background .2s,box-shadow .2s;
+  min-height:148px;
+}
+.b-card:active{transform:scale(.985)}
+.b-card:hover{border-color:rgba(26,94,219,.35);box-shadow:0 4px 20px rgba(26,94,219,.1)}
+.b-card[aria-pressed=true]{border-color:var(--blue);background:var(--blue-l);box-shadow:0 4px 20px rgba(26,94,219,.15)}
+.b-ico{
+  width:44px;height:44px;border-radius:14px;
+  background:var(--blue-l);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--blue);
+  transition:background .2s,color .2s;
+}
+.b-card:first-child .b-ico{width:52px;height:52px;border-radius:16px}
+.b-card[aria-pressed=true] .b-ico{background:var(--blue);color:#fff}
+.b-nom{font-weight:900;font-size:14px;color:var(--ink);letter-spacing:-.01em;margin-top:10px;display:block}
+.b-card:first-child .b-nom{font-size:16px;margin-top:14px}
+.b-desc{font-size:11px;color:var(--grey);margin-top:4px;line-height:1.55;display:block}
+.b-card:first-child .b-desc{font-size:12px}
+.b-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px}
+.b-prix{
+  font-weight:900;font-size:11px;
+  color:var(--blue);background:var(--blue-l);
+  padding:3px 9px;border-radius:999px;
+  transition:background .2s,color .2s;
+}
+.b-card[aria-pressed=true] .b-prix{background:var(--blue);color:#fff}
+.b-check{
+  width:20px;height:20px;border-radius:50%;
+  background:transparent;border:2px solid var(--line);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.b-card[aria-pressed=true] .b-check{background:var(--blue);border-color:var(--blue)}
+.b-check-svg{opacity:0;transition:opacity .15s}
+.b-card[aria-pressed=true] .b-check-svg{opacity:1}
+
 /* ── Grille quantité ── */
 .sect-lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--grey);margin-bottom:10px}
 .nbrs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:24px}
@@ -327,38 +375,35 @@ main{padding-top:calc(var(--hd) + 12px);padding-bottom:120px;min-height:100%}
   <p class="q-kicker">Réservation · étape 1 sur 7</p>
   <p class="q">Quel appareil ?</p>
   <p class="q-sub">Choisissez votre location</p>
-  <div class="cards">
-    <button class="card" data-p="clim" onclick="pickProd(this)" aria-pressed="false">
-      <span class="card-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="10" rx="2"/><line x1="7" y1="16" x2="7" y2="19"/><line x1="17" y1="16" x2="17" y2="19"/><line x1="7" y1="11" x2="17" y2="11"/></svg></span>
-      <span class="card-info">
-        <span class="card-nom">Climatiseur mobile</span>
-        <span class="card-desc">15 m² · kit fenêtre · 7 j min.</span>
-      </span>
-      <span class="card-right">
-        <span class="card-prix">dès 12 €/j</span>
-        <span class="card-check"><svg class="card-check-svg" width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,4 3.5,7 9,1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      </span>
-    </button>
-    <button class="card" data-p="rafraichisseur" onclick="pickProd(this)" aria-pressed="false">
-      <span class="card-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg></span>
-      <span class="card-info">
-        <span class="card-nom">Rafraîchisseur d'air</span>
-        <span class="card-desc">Espaces ouverts · 1 j min. · pros</span>
-      </span>
-      <span class="card-right">
-        <span class="card-prix">dès 40 €/j</span>
-        <span class="card-check"><svg class="card-check-svg" width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,4 3.5,7 9,1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  <div class="bento">
+    <!-- Clim — grande carte gauche -->
+    <button class="b-card" data-p="clim" onclick="pickProd(this)" aria-pressed="false">
+      <span class="b-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="10" rx="2"/><line x1="7" y1="16" x2="7" y2="19"/><line x1="17" y1="16" x2="17" y2="19"/><line x1="7" y1="11" x2="17" y2="11"/></svg></span>
+      <span class="b-nom">Climatiseur mobile</span>
+      <span class="b-desc">Jusqu'à 15 m²<br>Kit fenêtre inclus<br>7 jours minimum</span>
+      <span class="b-foot">
+        <span class="b-prix">dès 12 €/j</span>
+        <span class="b-check"><svg class="b-check-svg" width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,4 3.5,7 9,1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </span>
     </button>
-    <button class="card" data-p="portasplit" onclick="pickProd(this)" aria-pressed="false">
-      <span class="card-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></span>
-      <span class="card-info">
-        <span class="card-nom">PortaSplit réversible</span>
-        <span class="card-desc">Chaud + froid · jusqu'à 42 m²</span>
+    <!-- Rafraîchisseur — petite carte haut-droite -->
+    <button class="b-card" data-p="rafraichisseur" onclick="pickProd(this)" aria-pressed="false">
+      <span class="b-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg></span>
+      <span class="b-nom">Rafraîchisseur</span>
+      <span class="b-desc">Espaces ouverts<br>Pros · dès 1 jour</span>
+      <span class="b-foot">
+        <span class="b-prix">dès 40 €/j</span>
+        <span class="b-check"><svg class="b-check-svg" width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,4 3.5,7 9,1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </span>
-      <span class="card-right">
-        <span class="card-prix">dès 29 €/j</span>
-        <span class="card-check"><svg class="card-check-svg" width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,4 3.5,7 9,1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+    <!-- PortaSplit — petite carte bas-droite -->
+    <button class="b-card" data-p="portasplit" onclick="pickProd(this)" aria-pressed="false">
+      <span class="b-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></span>
+      <span class="b-nom">PortaSplit</span>
+      <span class="b-desc">Chaud + froid<br>Jusqu'à 42 m²</span>
+      <span class="b-foot">
+        <span class="b-prix">dès 29 €/j</span>
+        <span class="b-check"><svg class="b-check-svg" width="10" height="8" viewBox="0 0 10 8" fill="none"><polyline points="1,4 3.5,7 9,1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </span>
     </button>
   </div>
@@ -659,7 +704,7 @@ function err(id,msg){
 
 // ---- Écran 1 : Produit ----
 function pickProd(btn) {
-  document.querySelectorAll('#s1 .card').forEach(function(c){c.setAttribute('aria-pressed','false');});
+  document.querySelectorAll('#s1 .b-card').forEach(function(c){c.setAttribute('aria-pressed','false');});
   btn.setAttribute('aria-pressed','true');
   S.produit=btn.dataset.p;
   S.dureeMin=S.produit==='rafraichisseur'?1:7;
