@@ -10,73 +10,159 @@
 :root {
   --blue:#1A5EDB; --blue-d:#0D3FA0; --blue-l:#EFF4FD;
   --ink:#0E1726; --grey:#4B5873; --bg:#F4F7FC; --line:#DDE6F5;
-  --r:20px; --hd:58px;
+  --white:#fff; --r:18px; --hd:60px;
+  --shadow:0 2px 8px rgba(14,23,38,.07);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#fff;color:var(--ink);font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent}
 
-/* Header */
-.hd{position:fixed;top:0;left:0;right:0;height:var(--hd);background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 16px;z-index:20;gap:12px}
-.hd-back{background:none;border:none;cursor:pointer;color:var(--ink);padding:8px;margin-left:-8px;border-radius:50%;transition:background .15s;flex-shrink:0}
-.hd-back:hover{background:var(--bg)}
-.hd-logo{font-weight:900;font-size:20px;color:var(--blue);text-decoration:none;flex:1;text-align:center}
+/* ── Header ── */
+.hd{
+  position:fixed;top:0;left:0;right:0;
+  height:var(--hd);
+  background:var(--bg);
+  display:flex;align-items:center;
+  padding:0 8px;
+  z-index:20;
+  gap:8px;
+}
+.hd-back{
+  background:none;border:none;cursor:pointer;
+  color:var(--ink);padding:10px;
+  border-radius:50%;transition:background .15s;
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+}
+.hd-back:hover{background:rgba(14,23,38,.06)}
+.hd-logo{font-weight:900;font-size:19px;color:var(--blue);text-decoration:none;flex:1;text-align:center;letter-spacing:-.01em}
 .hd-logo em{font-style:italic}
-.hd-step{font-size:13px;font-weight:700;color:var(--grey);white-space:nowrap}
+.hd-step{font-size:12px;font-weight:700;color:var(--grey);white-space:nowrap;min-width:36px;text-align:right;padding-right:8px}
 
-/* Progress */
-.prog{position:fixed;top:var(--hd);left:0;right:0;height:3px;background:var(--line);z-index:20}
-.prog-fill{height:100%;background:var(--blue);transition:width .35s ease}
+/* ── Barre de progression segmentée (style Figma) ── */
+.prog-bar{
+  position:fixed;top:var(--hd);left:0;right:0;
+  display:flex;gap:5px;padding:0 20px;
+  z-index:20;
+}
+.seg{
+  flex:1;height:4px;border-radius:2px;
+  background:var(--line);
+  transition:background .35s ease;
+}
+.seg.done{background:var(--blue)}
 
-/* Main */
-main{padding-top:calc(var(--hd) + 3px);padding-bottom:120px;min-height:100%}
-.screen{display:none;max-width:460px;margin:0 auto;padding:28px 16px 0}
+/* ── Contenu principal ── */
+main{padding-top:calc(var(--hd) + 12px);padding-bottom:120px;min-height:100%}
+.screen{display:none;max-width:460px;margin:0 auto;padding:24px 16px 0}
 .screen.active{display:block;animation:up .2s ease}
-@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-/* Question heading */
-.q{font-size:24px;font-weight:900;line-height:1.2;margin-bottom:6px}
-.q-sub{font-size:14px;font-weight:500;color:var(--grey);margin-bottom:24px}
+/* ── Typographie des écrans ── */
+.q-kicker{
+  font-size:13px;font-weight:700;
+  color:var(--blue);
+  margin-bottom:8px;
+  letter-spacing:.02em;
+}
+.q{
+  font-size:30px;font-weight:900;
+  line-height:1.18;
+  color:var(--ink);
+  margin-bottom:6px;
+}
+.q-sub{
+  font-size:14px;font-weight:500;
+  color:var(--grey);
+  margin-bottom:22px;
+  line-height:1.5;
+}
 
-/* Product cards */
+/* ── Cartes produit ── */
 .cards{display:flex;flex-direction:column;gap:10px}
-.card{display:flex;align-items:center;gap:14px;padding:16px 18px;border:2px solid var(--line);border-radius:var(--r);cursor:pointer;background:#fff;transition:border-color .15s,background .15s;width:100%;text-align:left}
-.card:hover{border-color:var(--blue)}
-.card[aria-pressed=true]{border-color:var(--blue);background:var(--blue-l)}
-.card-ico{font-size:32px;flex-shrink:0;line-height:1}
+.card{
+  display:flex;align-items:center;gap:14px;
+  padding:16px 18px;
+  border:2px solid var(--line);
+  border-radius:var(--r);
+  cursor:pointer;
+  background:var(--white);
+  box-shadow:var(--shadow);
+  transition:border-color .15s,background .15s,box-shadow .15s;
+  width:100%;text-align:left;
+  position:relative;
+}
+.card:hover{border-color:var(--blue);box-shadow:0 4px 16px rgba(26,94,219,.12)}
+.card[aria-pressed=true]{border-color:var(--blue);background:var(--blue-l);box-shadow:0 4px 16px rgba(26,94,219,.15)}
+.card-ico{font-size:28px;flex-shrink:0;line-height:1;width:36px;text-align:center}
 .card-info{flex:1;min-width:0}
-.card-nom{font-weight:900;font-size:16px;display:block}
-.card-desc{font-size:12px;color:var(--grey);margin-top:2px;display:block}
+.card-nom{font-weight:900;font-size:16px;display:block;color:var(--ink)}
+.card-desc{font-size:12px;color:var(--grey);margin-top:3px;display:block;line-height:1.4}
 .card-prix{font-weight:900;font-size:14px;color:var(--blue);white-space:nowrap;flex-shrink:0}
+/* Coche sélection */
+.card::after{
+  content:'';position:absolute;top:12px;right:12px;
+  width:20px;height:20px;border-radius:50%;
+  background:transparent;
+  border:2px solid var(--line);
+  transition:all .15s;
+}
+.card[aria-pressed=true]::after{
+  background:var(--blue);border-color:var(--blue);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9' viewBox='0 0 12 9'%3E%3Cpolyline points='1,4 4.5,8 11,1' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:center;background-size:12px 9px;
+}
 
-/* Qty grid */
-.lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--grey);margin-bottom:10px}
+/* ── Grille quantité ── */
+.sect-lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--grey);margin-bottom:10px}
 .nbrs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:24px}
-.nbr{aspect-ratio:1;border:2px solid var(--line);border-radius:14px;font:900 18px 'DM Sans',sans-serif;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
-.nbr:hover{border-color:var(--blue)}
-.nbr[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.nbr{
+  aspect-ratio:1;
+  border:2px solid var(--line);border-radius:14px;
+  font:900 18px 'DM Sans',sans-serif;
+  background:var(--white);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+  box-shadow:var(--shadow);
+}
+.nbr:hover{border-color:var(--blue);transform:scale(1.04)}
+.nbr[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;transform:scale(1.04)}
 
-/* Duration pills */
+/* ── Pilules ── */
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.pill{border:2px solid var(--line);border-radius:999px;padding:10px 18px;font:700 15px 'DM Sans',sans-serif;background:#fff;cursor:pointer;transition:all .15s}
-.pill:hover{border-color:var(--blue)}
-.pill[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill{
+  border:2px solid var(--line);border-radius:999px;
+  padding:10px 18px;
+  font:700 15px 'DM Sans',sans-serif;
+  background:var(--white);cursor:pointer;
+  transition:all .15s;
+  box-shadow:var(--shadow);
+}
+.pill:hover{border-color:var(--blue);transform:translateY(-1px)}
+.pill[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-1px)}
 
-/* Calendar */
+/* ── Calendrier ── */
+.cal-wrap{background:var(--white);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
 .cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.cal-nav button{background:none;border:none;cursor:pointer;font-size:22px;padding:4px 10px;border-radius:8px;color:var(--ink)}
+.cal-nav button{background:none;border:none;cursor:pointer;font-size:22px;padding:4px 10px;border-radius:8px;color:var(--ink);transition:background .15s}
 .cal-nav button:hover{background:var(--bg)}
 .cal-nav button:disabled{opacity:.3;cursor:default}
 .cal-nav h3{font-weight:900;font-size:15px}
 .grille{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center}
-.grille span{font-size:11px;font-weight:700;color:var(--grey);padding:3px 0 8px}
+.grille span{font-size:11px;font-weight:700;color:var(--grey);padding:3px 0 10px}
 .grille button{aspect-ratio:1;border:0;border-radius:50%;background:none;font:700 13px 'DM Sans',sans-serif;cursor:pointer;transition:background .1s}
 .grille button:hover:not(:disabled){background:var(--bg)}
 .grille button:disabled{color:var(--line);cursor:default}
 .grille button[aria-pressed=true]{background:var(--ink);color:#fff}
 .grille i{display:block}
 
-/* Express toggle */
-.toggle-wrap{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border:2px solid var(--line);border-radius:var(--r);margin-top:16px;cursor:pointer;transition:border-color .15s}
+/* ── Toggle Express ── */
+.toggle-wrap{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 16px;
+  border:2px solid var(--line);border-radius:var(--r);
+  margin-top:16px;cursor:pointer;
+  background:var(--white);box-shadow:var(--shadow);
+  transition:border-color .15s,background .15s;
+}
 .toggle-wrap:hover{border-color:var(--blue)}
 .toggle-wrap.on{border-color:var(--blue);background:var(--blue-l)}
 .toggle-info{flex:1}
@@ -87,77 +173,124 @@ main{padding-top:calc(var(--hd) + 3px);padding-bottom:120px;min-height:100%}
 .toggle[aria-checked=true]{background:var(--blue)}
 .toggle[aria-checked=true]::after{transform:translateX(18px)}
 
-/* Input fields */
+/* ── Champs de saisie ── */
 .field{margin-bottom:14px}
-.field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--grey);margin-bottom:5px}
-.field input,.field textarea,.field select{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:14px;font:500 16px 'DM Sans',sans-serif;color:var(--ink);background:#fff;outline:none;transition:border-color .15s;-webkit-appearance:none}
-.field input:focus,.field textarea:focus{border-color:var(--blue)}
+.field label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--grey);margin-bottom:6px}
+.field input,.field textarea,.field select{
+  width:100%;padding:13px 15px;
+  border:2px solid var(--line);border-radius:14px;
+  font:500 16px 'DM Sans',sans-serif;color:var(--ink);
+  background:var(--white);outline:none;
+  transition:border-color .15s;-webkit-appearance:none;
+  box-shadow:var(--shadow);
+}
+.field input:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(26,94,219,.1)}
 .field textarea{resize:none;height:76px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
-/* Radio buttons */
+/* ── Boutons radio ── */
 .radios{display:flex;gap:8px}
-.rbtn{flex:1;padding:12px;border:2px solid var(--line);border-radius:14px;text-align:center;cursor:pointer;font:700 14px 'DM Sans',sans-serif;background:#fff;transition:all .15s}
+.rbtn{
+  flex:1;padding:12px;
+  border:2px solid var(--line);border-radius:14px;
+  text-align:center;cursor:pointer;
+  font:700 14px 'DM Sans',sans-serif;
+  background:var(--white);transition:all .15s;
+  box-shadow:var(--shadow);
+}
 .rbtn[aria-pressed=true]{border-color:var(--blue);background:var(--blue-l);color:var(--blue)}
 
-/* Recap */
-.recap-card{border:1.5px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
-.recap-row{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+/* ── Récap final ── */
+.recap-card{
+  border:1.5px solid var(--line);border-radius:var(--r);
+  overflow:hidden;margin-bottom:16px;
+  background:var(--white);box-shadow:var(--shadow);
+}
+.recap-row{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}
 .recap-row:last-child{border-bottom:none}
 .recap-k{font-size:13px;color:var(--grey);flex-shrink:0;margin-right:12px}
-.recap-v{font-weight:700;font-size:14px;text-align:right}
+.recap-v{font-weight:700;font-size:14px;text-align:right;color:var(--ink)}
 
-.prix-recap{background:var(--blue-l);border-radius:var(--r);padding:16px;margin-bottom:16px}
-.prix-row{display:flex;justify-content:space-between;padding:3px 0;font-size:14px}
-.prix-total{display:flex;justify-content:space-between;padding-top:12px;margin-top:12px;border-top:1.5px solid var(--line);font-weight:900;font-size:18px}
+.prix-recap{background:var(--blue-l);border-radius:var(--r);padding:18px;margin-bottom:16px;border:1.5px solid rgba(26,94,219,.15)}
+.prix-row{display:flex;justify-content:space-between;padding:4px 0;font-size:14px;color:var(--grey)}
+.prix-row span:last-child{font-weight:600;color:var(--ink)}
+.prix-total{display:flex;justify-content:space-between;padding-top:14px;margin-top:14px;border-top:1.5px solid rgba(26,94,219,.2);font-weight:900;font-size:20px;color:var(--ink)}
 
-/* Checkboxes */
-.checks{margin-bottom:20px}
-.check-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+/* ── Cases à cocher ── */
+.checks{margin-bottom:20px;background:var(--white);border-radius:var(--r);padding:4px 16px;box-shadow:var(--shadow);border:1.5px solid var(--line)}
+.check-row{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
 .check-row:last-child{border-bottom:none}
 .cbox{width:22px;height:22px;border:2px solid var(--line);border-radius:6px;flex-shrink:0;cursor:pointer;background:#fff;display:flex;align-items:center;justify-content:center;transition:all .15s;margin-top:1px}
 .cbox[aria-checked=true]{background:var(--blue);border-color:var(--blue)}
 .cbox[aria-checked=true]::after{content:'✓';color:#fff;font-weight:900;font-size:12px}
-.ctext{font-size:13px;line-height:1.5}
+.ctext{font-size:13px;line-height:1.5;color:var(--ink)}
 .ctext a{color:var(--blue)}
 
-/* Stripe */
-#stripe-wrap{margin-top:16px;border:2px solid var(--line);border-radius:var(--r);padding:16px}
-#stripe-err{color:#c00;font-size:13px;margin-top:8px}
+/* ── Stripe ── */
+#stripe-wrap{margin-top:16px;border:2px solid var(--line);border-radius:var(--r);padding:18px;background:var(--white);box-shadow:var(--shadow)}
+#stripe-err{color:#D92D20;font-size:13px;margin-top:8px}
 
-/* Sticky button */
-.sticky{position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line);z-index:10}
-.btn{width:100%;padding:16px;background:var(--blue);color:#fff;border:none;border-radius:999px;font:900 17px 'DM Sans',sans-serif;cursor:pointer;transition:background .15s}
+/* ── Bouton fixe en bas ── */
+.sticky{
+  position:fixed;bottom:0;left:0;right:0;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));
+  background:rgba(244,247,252,.95);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  box-shadow:0 -4px 24px rgba(14,23,38,.08);
+  z-index:10;
+}
+.btn{
+  width:100%;padding:17px;
+  background:var(--blue);color:#fff;border:none;
+  border-radius:999px;
+  font:900 17px 'DM Sans',sans-serif;
+  cursor:pointer;transition:background .15s,transform .1s;
+  letter-spacing:-.01em;
+}
 .btn:hover{background:var(--blue-d)}
-.btn:disabled{background:var(--line);cursor:default}
+.btn:active{transform:scale(.98)}
+.btn:disabled{background:var(--line);cursor:default;transform:none}
 
-/* Error */
-.err{color:#c00;font-size:13px;margin-top:8px;min-height:18px}
+/* ── Erreur ── */
+.err{color:#D92D20;font-size:13px;margin-top:8px;min-height:18px;font-weight:500}
 
-/* Mkt consent small */
+/* ── Consentement marketing ── */
 .mkt-row{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .mkt-box{width:18px;height:18px;border:2px solid var(--line);border-radius:5px;cursor:pointer;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
 .mkt-box[aria-checked=true]{background:var(--grey);border-color:var(--grey)}
 .mkt-box[aria-checked=true]::after{content:'✓';color:#fff;font-weight:900;font-size:10px}
 .mkt-txt{font-size:12px;color:var(--grey);line-height:1.4}
+
+/* ── Section bloc fond blanc ── */
+.bloc{background:var(--white);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
 </style>
 </head>
 <body>
 
 <header class="hd">
   <button class="hd-back" id="btn-back" aria-label="Retour" onclick="back()">
-    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="14,18 8,12 14,6"/></svg>
+    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15,18 9,12 15,6"/></svg>
   </button>
   <a href="/" class="hd-logo">Loc<em>'Air</em></a>
   <span class="hd-step" id="hd-step">1 / 7</span>
 </header>
 
-<div class="prog"><div class="prog-fill" id="prog" style="width:14%"></div></div>
+<div class="prog-bar" id="prog-bar">
+  <div class="seg done" id="seg-1"></div>
+  <div class="seg" id="seg-2"></div>
+  <div class="seg" id="seg-3"></div>
+  <div class="seg" id="seg-4"></div>
+  <div class="seg" id="seg-5"></div>
+  <div class="seg" id="seg-6"></div>
+  <div class="seg" id="seg-7"></div>
+</div>
 
 <main>
 
 <!-- S1 : Produit -->
 <div class="screen active" id="s1">
+  <p class="q-kicker">Réservation · étape 1 sur 7</p>
   <p class="q">Quel appareil ?</p>
   <p class="q-sub">Choisissez votre location</p>
   <div class="cards">
@@ -191,36 +324,42 @@ main{padding-top:calc(var(--hd) + 3px);padding-bottom:120px;min-height:100%}
 
 <!-- S2 : Quantité + Durée -->
 <div class="screen" id="s2">
+  <p class="q-kicker">Réservation · étape 2 sur 7</p>
   <p class="q">Combien d'appareils ?</p>
   <p class="q-sub" id="s2-sub">Pour votre location</p>
-  <div class="lbl">Nombre</div>
-  <div class="nbrs" id="qty-grid"></div>
-  <div class="lbl" id="duree-lbl">Durée</div>
-  <div class="pills" id="duree-pills"></div>
-  <div id="autre-wrap" style="display:none">
-    <div class="field"><label>Nombre de jours</label><input type="number" id="duree-autre" min="1" max="90" placeholder="Ex. 10" oninput="S.duree=+this.value||S.dureeMin"/></div>
+  <div class="bloc">
+    <div class="sect-lbl">Nombre</div>
+    <div class="nbrs" id="qty-grid"></div>
+    <div class="sect-lbl" id="duree-lbl">Durée</div>
+    <div class="pills" id="duree-pills"></div>
+    <div id="autre-wrap" style="display:none">
+      <div class="field"><label>Nombre de jours</label><input type="number" id="duree-autre" min="1" max="90" placeholder="Ex. 10" oninput="S.duree=+this.value||S.dureeMin"/></div>
+    </div>
   </div>
   <div class="err" id="s2-err"></div>
 </div>
 
 <!-- S3 : Date + Créneau -->
 <div class="screen" id="s3">
+  <p class="q-kicker">Réservation · étape 3 sur 7</p>
   <p class="q">Pour quand ?</p>
   <p class="q-sub">Date de livraison souhaitée</p>
-  <div class="cal-nav">
-    <button id="cal-prev" onclick="calNav(-1)">‹</button>
-    <h3 id="cal-mois"></h3>
-    <button id="cal-next" onclick="calNav(1)">›</button>
+  <div class="cal-wrap">
+    <div class="cal-nav">
+      <button id="cal-prev" onclick="calNav(-1)">‹</button>
+      <h3 id="cal-mois"></h3>
+      <button id="cal-next" onclick="calNav(1)">›</button>
+    </div>
+    <div class="grille" id="grille"></div>
   </div>
-  <div class="grille" id="grille"></div>
-  <div style="margin-top:24px">
-    <div class="lbl">Créneau de livraison</div>
+  <div style="margin-top:20px">
+    <div class="sect-lbl">Créneau de livraison</div>
     <div class="pills" id="creneaux-pills"></div>
   </div>
   <div id="express-wrap" style="display:none">
     <div class="toggle-wrap" id="express-card" onclick="toggleExpress()">
       <div class="toggle-info">
-        <div class="toggle-nom">Express aujourd'hui en 2h</div>
+        <div class="toggle-nom">⚡ Express aujourd'hui en 2h</div>
         <div class="toggle-desc">+60 € · disponible avant 18h · 1 ou 2 appareils</div>
       </div>
       <button class="toggle" id="toggle-exp" aria-checked="false" onclick="event.stopPropagation();toggleExpress()"></button>
@@ -231,37 +370,41 @@ main{padding-top:calc(var(--hd) + 3px);padding-bottom:120px;min-height:100%}
 
 <!-- S4 : Adresse -->
 <div class="screen" id="s4">
+  <p class="q-kicker">Réservation · étape 4 sur 7</p>
   <p class="q">Votre adresse</p>
   <p class="q-sub">Pour la livraison</p>
-  <div class="field"><label>Adresse</label><input type="text" id="f-adresse" placeholder="12 rue de la Paix" autocomplete="street-address"/></div>
-  <div class="row2">
-    <div class="field"><label>Code postal</label><input type="text" id="f-cp" placeholder="06000" inputmode="numeric" maxlength="5"/></div>
-    <div class="field"><label>Ville</label><input type="text" id="f-ville" placeholder="Nice" autocomplete="address-level2"/></div>
-  </div>
-  <div class="row2">
-    <div class="field"><label>Étage</label><input type="text" id="f-etage" placeholder="RDC, 2e…"/></div>
-    <div class="field"><label>Ascenseur</label>
-      <div class="radios" style="margin-top:0">
-        <button class="rbtn" data-a="Oui" onclick="pickAsc(this)">Oui</button>
-        <button class="rbtn" data-a="Non" onclick="pickAsc(this)">Non</button>
-        <button class="rbtn" data-a="RDC" onclick="pickAsc(this)">RDC</button>
+  <div class="bloc">
+    <div class="field"><label>Adresse</label><input type="text" id="f-adresse" placeholder="12 rue de la Paix" autocomplete="street-address"/></div>
+    <div class="row2">
+      <div class="field"><label>Code postal</label><input type="text" id="f-cp" placeholder="06000" inputmode="numeric" maxlength="5"/></div>
+      <div class="field"><label>Ville</label><input type="text" id="f-ville" placeholder="Nice" autocomplete="address-level2"/></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Étage</label><input type="text" id="f-etage" placeholder="RDC, 2e…"/></div>
+      <div class="field"><label>Ascenseur</label>
+        <div class="radios" style="margin-top:0">
+          <button class="rbtn" data-a="Oui" onclick="pickAsc(this)">Oui</button>
+          <button class="rbtn" data-a="Non" onclick="pickAsc(this)">Non</button>
+          <button class="rbtn" data-a="RDC" onclick="pickAsc(this)">RDC</button>
+        </div>
       </div>
     </div>
+    <div class="field"><label>Instructions d'accès <span style="font-weight:400;text-transform:none;letter-spacing:0">(facultatif)</span></label><textarea id="f-acces" placeholder="Interphone, code porte, bâtiment…"></textarea></div>
   </div>
-  <div class="field"><label>Instructions d'accès (facultatif)</label><textarea id="f-acces" placeholder="Interphone, code porte, bâtiment…"></textarea></div>
   <div class="err" id="s4-err"></div>
 </div>
 
 <!-- S5 : Installation (clim uniquement) -->
 <div class="screen" id="s5">
+  <p class="q-kicker">Réservation · étape 5 sur 7</p>
   <p class="q">Installation ?</p>
-  <p class="q-sub">Climatiseur mobile seulement</p>
+  <p class="q-sub">Climatiseur mobile uniquement</p>
   <div class="cards">
     <button class="card" data-i="autonome" onclick="pickInstall(this)" aria-pressed="false">
       <span class="card-ico">🔧</span>
       <span class="card-info">
         <span class="card-nom">Je m'en occupe</span>
-        <span class="card-desc">Guide inclus, 5 minutes chrono</span>
+        <span class="card-desc">Guide inclus, 5 minutes</span>
       </span>
       <span class="card-prix" style="color:var(--grey)">Gratuit</span>
     </button>
@@ -275,7 +418,7 @@ main{padding-top:calc(var(--hd) + 3px);padding-bottom:120px;min-height:100%}
     </button>
   </div>
   <div id="fenetre-wrap" style="display:none;margin-top:20px">
-    <div class="lbl">Type de fenêtre</div>
+    <div class="sect-lbl">Type de fenêtre</div>
     <div class="pills" id="fenetre-pills">
       <button class="pill" data-f="Coulissante" onclick="pickFen(this)">Coulissante</button>
       <button class="pill" data-f="À battant" onclick="pickFen(this)">À battant</button>
@@ -288,36 +431,40 @@ main{padding-top:calc(var(--hd) + 3px);padding-bottom:120px;min-height:100%}
 
 <!-- S6 : Coordonnées -->
 <div class="screen" id="s6">
+  <p class="q-kicker">Réservation · étape 6 sur 7</p>
   <p class="q">Vos coordonnées</p>
   <p class="q-sub">Pour votre confirmation</p>
-  <div class="row2">
-    <div class="field"><label>Prénom</label><input type="text" id="f-prenom" autocomplete="given-name" placeholder="Marie"/></div>
-    <div class="field"><label>Nom</label><input type="text" id="f-nom" autocomplete="family-name" placeholder="Dupont"/></div>
-  </div>
-  <div class="field"><label>Téléphone</label><input type="tel" id="f-tel" autocomplete="tel" placeholder="06 12 34 56 78"/></div>
-  <div class="field"><label>Email</label><input type="email" id="f-email" autocomplete="email" placeholder="marie@exemple.fr"/></div>
-  <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)">
-    <div class="toggle-wrap" id="pro-toggle-wrap" onclick="togglePro()">
-      <div class="toggle-info">
-        <div class="toggle-nom">Professionnel</div>
-        <div class="toggle-desc">Facture au nom de ma société</div>
+  <div class="bloc">
+    <div class="row2">
+      <div class="field"><label>Prénom</label><input type="text" id="f-prenom" autocomplete="given-name" placeholder="Marie"/></div>
+      <div class="field"><label>Nom</label><input type="text" id="f-nom" autocomplete="family-name" placeholder="Dupont"/></div>
+    </div>
+    <div class="field"><label>Téléphone</label><input type="tel" id="f-tel" autocomplete="tel" placeholder="06 12 34 56 78"/></div>
+    <div class="field"><label>Email</label><input type="email" id="f-email" autocomplete="email" placeholder="marie@exemple.fr"/></div>
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)">
+      <div class="toggle-wrap" id="pro-toggle-wrap" onclick="togglePro()" style="margin-top:0">
+        <div class="toggle-info">
+          <div class="toggle-nom">Professionnel</div>
+          <div class="toggle-desc">Facture au nom de ma société</div>
+        </div>
+        <button class="toggle" id="toggle-pro" aria-checked="false" onclick="event.stopPropagation();togglePro()"></button>
       </div>
-      <button class="toggle" id="toggle-pro" aria-checked="false" onclick="event.stopPropagation();togglePro()"></button>
+      <div id="pro-wrap" style="display:none;margin-top:12px">
+        <div class="field"><label>Raison sociale</label><input type="text" id="f-raison" placeholder="Nom de la société" autocomplete="organization"/></div>
+        <div class="field"><label>SIRET <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px">(pour la remise quantité)</span></label><input type="text" id="f-siret" placeholder="362 521 879 00034" inputmode="numeric" maxlength="17"/></div>
+      </div>
     </div>
-    <div id="pro-wrap" style="display:none;margin-top:12px">
-      <div class="field"><label>Raison sociale</label><input type="text" id="f-raison" placeholder="Nom de la société" autocomplete="organization"/></div>
-      <div class="field"><label>SIRET <span style="font-weight:500;font-size:11px">(pour la remise quantité)</span></label><input type="text" id="f-siret" placeholder="362 521 879 00034" inputmode="numeric" maxlength="17"/></div>
+    <div class="mkt-row">
+      <button class="mkt-box" id="mkt-box" aria-checked="false" onclick="this.setAttribute('aria-checked',this.getAttribute('aria-checked')==='true'?'false':'true');S.mkt=this.getAttribute('aria-checked')==='true'"></button>
+      <span class="mkt-txt">J'accepte de recevoir des offres et conseils de Loc'Air par SMS ou email.</span>
     </div>
-  </div>
-  <div class="mkt-row">
-    <button class="mkt-box" id="mkt-box" aria-checked="false" onclick="this.setAttribute('aria-checked',this.getAttribute('aria-checked')==='true'?'false':'true');S.mkt=this.getAttribute('aria-checked')==='true'"></button>
-    <span class="mkt-txt">J'accepte de recevoir des offres et conseils de Loc'Air par SMS ou email.</span>
   </div>
   <div class="err" id="s6-err"></div>
 </div>
 
 <!-- S7 : Récap + Paiement -->
 <div class="screen" id="s7">
+  <p class="q-kicker">Réservation · étape 7 sur 7</p>
   <p class="q">C'est bon ?</p>
   <p class="q-sub">Vérifiez avant de payer</p>
   <div class="recap-card" id="recap-details"></div>
@@ -338,13 +485,13 @@ main{padding-top:calc(var(--hd) + 3px);padding-bottom:120px;min-height:100%}
   </div>
   <div class="err" id="s7-err"></div>
   <div id="stripe-wrap" style="display:none"></div>
-  <div id="stripe-err" style="display:none;color:#c00;font-size:13px;margin-top:8px"></div>
+  <div id="stripe-err" style="display:none;color:#D92D20;font-size:13px;margin-top:8px"></div>
 </div>
 
 </main>
 
 <div class="sticky">
-  <button class="btn" id="btn-next" onclick="next()">Continuer</button>
+  <button class="btn" id="btn-next" onclick="next()">Continuer →</button>
 </div>
 
 <script src="https://js.stripe.com/v3/"></script>
@@ -384,13 +531,16 @@ function eur(c){return(c/100).toLocaleString('fr-FR',{style:'currency',currency:
 var cur=1;
 
 function goTo(n) {
-  // Passer l'écran 5 pour rafraîchisseur et portasplit
   if(n===5 && S.produit!=='clim') n = n > cur ? 6 : 4;
   n=Math.max(1,Math.min(7,n));
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
   document.getElementById('s'+n).classList.add('active');
   cur=n;
-  document.getElementById('prog').style.width=(n/7*100)+'%';
+  // Mise à jour des segments de progression
+  for(var i=1;i<=7;i++){
+    var seg=document.getElementById('seg-'+i);
+    if(seg) seg.className='seg'+(i<=n?' done':'');
+  }
   document.getElementById('hd-step').textContent=n+' / 7';
   document.getElementById('btn-back').style.visibility=n===1?'hidden':'visible';
   window.scrollTo(0,0);
@@ -451,16 +601,14 @@ function pickProd(btn) {
   S.produit=btn.dataset.p;
   S.dureeMin=S.produit==='rafraichisseur'?1:7;
   if(S.duree<S.dureeMin) S.duree=S.dureeMin;
-  setTimeout(function(){goTo(2);},200);
+  setTimeout(function(){goTo(2);},220);
 }
 
 // ---- Écran 2 : Qty + Durée ----
 function setupS2() {
-  // Sous-titre
   var noms={clim:'Climatiseur mobile',rafraichisseur:'Rafraîchisseur',portasplit:'PortaSplit'};
   document.getElementById('s2-sub').textContent=noms[S.produit]||'';
 
-  // Qty
   var grid=document.getElementById('qty-grid');
   var maxQty=S.produit==='rafraichisseur'?10:5;
   grid.innerHTML='';
@@ -475,7 +623,6 @@ function setupS2() {
     grid.appendChild(b);
   }
 
-  // Durée
   var opts;
   if(S.produit==='rafraichisseur') opts=[1,3,7,14,30];
   else opts=[7,14,21,30];
@@ -552,7 +699,6 @@ function drawCal() {
     if(!b||b.disabled) return;
     S.date=b.dataset.j;
     drawCal();
-    // Express seulement pour clim, aujourd'hui, avant 18h, 1-2 appareils
     var now=new Date(), h18=new Date(); h18.setHours(18,0,0,0);
     var expOk=S.produit==='clim'&&S.date===iso(calToday)&&now<h18&&S.qty<=2;
     document.getElementById('express-wrap').style.display=expOk?'block':'none';
@@ -601,15 +747,15 @@ function setupS7(){
   var nomsP={clim:'Climatiseur mobile',rafraichisseur:'Rafraîchisseur',portasplit:'PortaSplit'};
   var dateFR=S.date?new Date(S.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'';
   var rows=[
-    ['Appareil', nomsP[S.produit]+(S.qty>1?' ×'+S.qty:'')],
-    ['Durée', S.duree+' jour'+(S.duree>1?'s':'')],
-    ['Livraison', dateFR+(S.creneau?' · '+S.creneau:'')],
-    ['Adresse', S.adresse+(S.etage?', '+S.etage:'')+', '+S.cp+(S.ville?' '+S.ville:'')],
-    ['Contact', S.prenom+' '+S.nom+' · '+S.tel],
+    ['❄️ Appareil', nomsP[S.produit]+(S.qty>1?' ×'+S.qty:'')],
+    ['📅 Durée', S.duree+' jour'+(S.duree>1?'s':'')],
+    ['🚚 Livraison', dateFR+(S.creneau?' · '+S.creneau:'')],
+    ['📍 Adresse', S.adresse+(S.etage?', '+S.etage:'')+', '+S.cp+(S.ville?' '+S.ville:'')],
+    ['👤 Contact', S.prenom+' '+S.nom+' · '+S.tel],
   ];
-  if(S.installation) rows.push(['Installation',S.installation==='technicien'?'Technicien Loc\'Air':'Autonome']);
-  if(S.pro&&S.raison) rows.push(['Société',S.raison]);
-  if(S.express) rows.push(['Option','Express 2h']);
+  if(S.installation) rows.push(['🔧 Installation',S.installation==='technicien'?'Technicien Loc\'Air':'Autonome']);
+  if(S.pro&&S.raison) rows.push(['🏢 Société',S.raison]);
+  if(S.express) rows.push(['⚡ Option','Express 2h']);
 
   document.getElementById('recap-details').innerHTML=rows.map(function(r){
     return'<div class="recap-row"><span class="recap-k">'+r[0]+'</span><b class="recap-v">'+r[1]+'</b></div>';
@@ -636,7 +782,7 @@ function toggleCk(btn){
 
 function updateBtn(){
   var btn=document.getElementById('btn-next');
-  if(cur!==7){btn.textContent='Continuer';btn.disabled=false;return;}
+  if(cur!==7){btn.textContent='Continuer →';btn.disabled=false;return;}
   var allOk=['ck-cgv','ck-util','ck-ret'].every(function(id){return document.getElementById(id).getAttribute('aria-checked')==='true';});
   if(!allOk){btn.textContent='Acceptez les 3 conditions';btn.disabled=true;return;}
   var p=calcPrix();
@@ -654,7 +800,6 @@ async function pay(){
   if(_paying) return;
 
   if(!_elements){
-    // Première fois : créer le Payment Intent
     _paying=true;
     var btn=document.getElementById('btn-next');
     btn.disabled=true; btn.textContent='Préparation…';
@@ -688,7 +833,6 @@ async function pay(){
       lang: 'fr',
       parrain_code: (function(){try{return localStorage.getItem('_la_p')||undefined;}catch(e){return undefined;}})(),
     };
-    // Supprimer les undefined
     Object.keys(payload).forEach(function(k){if(payload[k]===undefined)delete payload[k];});
 
     try{
@@ -716,7 +860,6 @@ async function pay(){
     return;
   }
 
-  // Deuxième fois : confirmer le paiement
   _paying=true;
   var btn=document.getElementById('btn-next');
   btn.disabled=true; btn.textContent='Paiement en cours…';
@@ -735,13 +878,11 @@ async function pay(){
     btn.disabled=false;
     _paying=false;
   }
-  // Si succès → Stripe redirige automatiquement
 }
 
 // ---- Init ----
 document.getElementById('btn-back').style.visibility='hidden';
 
-// Lire le code parrain dans l'URL
 (function(){
   var url=new URL(location.href);
   var p=url.searchParams.get('p');
