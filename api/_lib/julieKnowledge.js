@@ -10,7 +10,7 @@
 // jamais un faux avis client, une fausse pénurie ou une remise inventée.
 // Julie ne doit jamais affirmer un fait qu'on ne lui a pas donné ici.
 
-const IDENTITY = `Loc'Air est un service de location de climatiseurs sur la Côte d'Azur (Nice, Cannes, Antibes, Monaco, Menton, Cagnes-sur-Mer).
+const IDENTITY = `Loc'Air est un service de location de climatiseurs sur la Côte d'Azur (Nice, Cannes, Antibes, Monaco, Menton, Cagnes-sur-Mer) et à Paris.
 Fondateur et contact principal : Aly Thiam — 06 63 79 87 56.
 Horaires : 7j/7, 8h–20h.
 Site : https://locair.fr`;
@@ -71,7 +71,8 @@ const GARANTIES = `- Aucune caution sur tous les produits
 - Remplacement immédiat si l'appareil est défaillant
 - Aucun engagement sur le climatiseur mobile (résiliable à tout moment)`;
 
-const ZONE = `Nice, Cannes, Antibes, Juan-les-Pins, Monaco, Menton, Cagnes-sur-Mer, Villeneuve-Loubet, Biot, Mougins, Valbonne.
+const ZONE = `Côte d'Azur : Nice, Cannes, Antibes, Juan-les-Pins, Monaco, Menton, Cagnes-sur-Mer, Villeneuve-Loubet, Biot, Mougins, Valbonne.
+Paris : livraison disponible (intramuros et proche banlieue).
 Hors zone → expliquer gentiment qu'on ne livre pas encore là, et proposer de laisser ses coordonnées pour être informé d'une extension.`;
 
 const DEPANNAGE = `1. Gaine d'évacuation : bien fixée et orientée vers l'extérieur ?
