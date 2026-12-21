@@ -53,16 +53,14 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'DM Sans
 /* ── Contenu principal ── */
 main{padding-top:calc(var(--hd) + 12px);padding-bottom:120px;min-height:100%}
 .screen{display:none;max-width:460px;margin:0 auto;padding:24px 16px 0}
-.screen.active{display:block;animation:up .2s ease}
-@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.screen.active{display:block}
+.screen.active.fwd{animation:sfwd .22s cubic-bezier(.25,.46,.45,.94)}
+.screen.active.bwd{animation:sbwd .22s cubic-bezier(.25,.46,.45,.94)}
+@keyframes sfwd{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes sbwd{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 
 /* ── Typographie des écrans ── */
-.q-kicker{
-  font-size:11px;font-weight:500;
-  color:var(--grey);
-  margin-bottom:12px;
-  letter-spacing:.06em;
-}
+.q-kicker{display:none}
 .q{
   font-size:27px;font-weight:900;
   line-height:1.15;
@@ -224,7 +222,7 @@ main{padding-top:calc(var(--hd) + 12px);padding-bottom:120px;min-height:100%}
 /* ── Calendrier ── */
 .cal-wrap{background:var(--white);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
 .cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.cal-nav button{background:none;border:none;cursor:pointer;font-size:22px;padding:4px 10px;border-radius:8px;color:var(--ink);transition:background .15s}
+.cal-nav button{background:none;border:none;cursor:pointer;padding:6px 10px;border-radius:8px;color:var(--ink);transition:background .15s;display:flex;align-items:center;justify-content:center}
 .cal-nav button:hover{background:var(--bg)}
 .cal-nav button:disabled{opacity:.3;cursor:default}
 .cal-nav h3{font-weight:900;font-size:15px}
@@ -448,9 +446,9 @@ main{padding-top:calc(var(--hd) + 12px);padding-bottom:120px;min-height:100%}
   <p class="q-sub">Date de livraison souhaitée</p>
   <div class="cal-wrap">
     <div class="cal-nav">
-      <button id="cal-prev" onclick="calNav(-1)">‹</button>
+      <button id="cal-prev" onclick="calNav(-1)" aria-label="Mois précédent"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg></button>
       <h3 id="cal-mois"></h3>
-      <button id="cal-next" onclick="calNav(1)">›</button>
+      <button id="cal-next" onclick="calNav(1)" aria-label="Mois suivant"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="9,18 15,12 9,6"/></svg></button>
     </div>
     <div class="grille" id="grille"></div>
   </div>
@@ -639,10 +637,14 @@ function eur(c){return(c/100).toLocaleString('fr-FR',{style:'currency',currency:
 var cur=1;
 
 function goTo(n) {
+  var from=cur;
   if(n===5 && S.produit!=='clim') n = n > cur ? 6 : 4;
   n=Math.max(1,Math.min(7,n));
-  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
-  document.getElementById('s'+n).classList.add('active');
+  var dir=n>from?'fwd':'bwd';
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active','fwd','bwd');});
+  var el=document.getElementById('s'+n);
+  el.classList.add('active',dir);
+  el.addEventListener('animationend',function(){el.classList.remove('fwd','bwd');},{once:true});
   cur=n;
   // Mise à jour des segments de progression
   for(var i=1;i<=7;i++){
@@ -776,6 +778,8 @@ function setupS3() {
       S.creneau=c;
       cp.querySelectorAll('.pill').forEach(function(x){x.setAttribute('aria-pressed','false');});
       b.setAttribute('aria-pressed','true');
+      var expVisible=document.getElementById('express-wrap').style.display!=='none';
+      if(S.date&&!expVisible) setTimeout(function(){goTo(4);},230);
     };
     cp.appendChild(b);
   });
@@ -834,7 +838,7 @@ function pickInstall(btn){
   document.querySelectorAll('#s5 .card').forEach(function(c){c.setAttribute('aria-pressed','false');});
   btn.setAttribute('aria-pressed','true'); S.installation=btn.dataset.i;
   document.getElementById('fenetre-wrap').style.display=S.installation==='technicien'?'block':'none';
-  if(S.installation!=='technicien') S.fenetre=null;
+  if(S.installation!=='technicien'){S.fenetre=null; setTimeout(function(){goTo(6);},230);}
 }
 function pickFen(btn){
   document.querySelectorAll('#fenetre-pills .pill').forEach(function(p){p.setAttribute('aria-pressed','false');});
@@ -987,6 +991,11 @@ async function pay(){
     _paying=false;
   }
 }
+
+// ---- Touche Entrée pour avancer ----
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='BUTTON') next();
+});
 
 // ---- Init ----
 document.getElementById('btn-back').style.visibility='hidden';
