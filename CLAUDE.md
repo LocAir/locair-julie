@@ -380,9 +380,13 @@ Loc'Air rappelle et confirme le prix et le jour.
   120 à 250 € HT la maison.
 - Crédit d'impôt 50 % : ne pas l'écrire tant que Loc'Air n'est pas déclaré
   « services à la personne ».
-- Haut de page : la vitre est voilée puis une raclette la nettoie, une seule
-  fois (coupé si le téléphone demande « réduire les animations »). Photo
-  d'ambiance créée par IA (Canva), à remplacer par une vraie villa cliente.
+- **Style « villa de luxe »** (22/12/2026, demandé par le propriétaire après
+  la 1re version, jugée ratée ; inspiré de Le Collectionist, Aman, LVH) :
+  grandes vraies photos toutes différentes, titres DM Sans **fins** (300, et
+  non 900 : exception pour cette page), logo centré, très peu de texte.
+- Photos `vitres-*.webp` : banque libre de droits Unsplash (usage commercial
+  permis). Ce ne sont pas des clients de Loc'Air : ne jamais le laisser
+  croire. À remplacer par de vraies villas clientes.
 
 ## Page d'accueil « façon Domino's » (04/12/2026)
 
