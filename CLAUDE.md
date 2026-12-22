@@ -361,6 +361,30 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
   Conversions : étiquettes à coller dans `CONVERSIONS` (bas de la page) —
   `demande` et `appel` ; vides = rien n'est compté.
 
+## Nettoyage de vitres, maisons et villas (22/12/2026)
+
+Page `nettoyage-vitres-villa.html` + `api/vitres.js`. Rien n'est payé en
+ligne : la demande part par email + notification admin + SMS au client,
+Loc'Air rappelle et confirme le prix et le jour.
+- **Pas encore lancée** : page cachée de Google (`noindex`), aucun lien
+  depuis le site. Prix **proposés par l'agent, à valider par le
+  propriétaire**. Au feu vert : retirer `noindex`, ajouter au sitemap et des
+  liens depuis l'accueil.
+- **Offre simple et claire** (demandé par le propriétaire le 22/12/2026) :
+  2 forfaits seulement, maison jusqu'à 20 vitres, intérieur + extérieur +
+  cadres + rails : Toute l'année (4 passages/an) 320 € le passage ; Une fois
+  390 €. Plus de 20 vitres : sur devis. À changer dans la page (forfaits, formulaire,
+  description) ET dans `FORFAITS` (`api/vitres.js`).
+- D'où viennent ces prix : invité de la chaîne Idris Hygilas (vidéo envoyée
+  par le propriétaire), maison de 15 à 20 vitres = 350 € en moyenne, contrats
+  2 ou 4 fois par an, vendus **avant** le premier nettoyage. Marché courant :
+  120 à 250 € HT la maison.
+- Crédit d'impôt 50 % : ne pas l'écrire tant que Loc'Air n'est pas déclaré
+  « services à la personne ».
+- Haut de page : la vitre est voilée puis une raclette la nettoie, une seule
+  fois (coupé si le téléphone demande « réduire les animations »). Photo
+  d'ambiance créée par IA (Canva), à remplacer par une vraie villa cliente.
+
 ## Page d'accueil « façon Domino's » (04/12/2026)
 
 Validée par le propriétaire (maquette : https://claude.ai/artifact/HcGBzSuRptHi5FHE1Q6Ari).
