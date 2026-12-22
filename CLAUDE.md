@@ -366,10 +366,9 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
 Page `nettoyage-vitres-villa.html` + `api/vitres.js`. Rien n'est payé en
 ligne : la demande part par email + notification admin + SMS au client,
 Loc'Air rappelle et confirme le prix et le jour.
-- **Pas encore lancée** : page cachée de Google (`noindex`), aucun lien
-  depuis le site. Prix **proposés par l'agent, à valider par le
-  propriétaire**. Au feu vert : retirer `noindex`, ajouter au sitemap et des
-  liens depuis l'accueil.
+- **Lancée le 22/12/2026** : prix validés par le propriétaire. Liens : tuile
+  de l'accueil (« Vitres nettes », dès 320 €), pieds de page, sitemap. Un
+  prix change ? Le changer aussi sur l'accueil.
 - **Offre simple et claire** (demandé par le propriétaire le 22/12/2026) :
   2 forfaits seulement, maison jusqu'à 20 vitres, intérieur + extérieur +
   cadres + rails : Toute l'année (4 passages/an) 320 € le passage ; Une fois
