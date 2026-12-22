@@ -387,6 +387,13 @@ Loc'Air rappelle et confirme le prix et le jour.
 - Photos `vitres-*.webp` : banque libre de droits Unsplash (usage commercial
   permis). Ce ne sont pas des clients de Loc'Air : ne jamais le laisser
   croire. À remplacer par de vraies villas clientes.
+  Photo du haut (`vitres-maison*.webp`, demandée par le propriétaire) :
+  c'est un vrai hôtel au Portugal, son nom a été effacé des vitres. À
+  remplacer en premier.
+- **Parcours** (23/12/2026) : prix dès le bouton du haut (« dès 320 € »),
+  barre Appeler / Voir les forfaits en bas du téléphone (cachée quand un
+  bouton est déjà à l'écran), ville choisie en un toucher, note Google en
+  direct. Titre du haut et du bas : « Retrouvez la vue. »
 
 ## Page d'accueil « façon Domino's » (04/12/2026)
 
