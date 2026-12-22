@@ -980,6 +980,20 @@ ci-dessus.
   ou une plainte pour spam → arrêter tous les envois et prévenir le
   propriétaire. Le mot « STOP » du propriétaire coupe tout.
 
+**Lancement de la verticale A en janvier (décidé le 22/12/2026) :** le
+propriétaire a demandé de lancer les emails aux conciergeries en janvier,
+depuis **l'adresse partenaires** (`partenaires@locair.fr` par Brevo, déjà
+reliée et déjà chaude — voir « Click & Collect — ouvrir un nouveau point
+de retrait ») plutôt que d'ouvrir une adresse de prospection à part. Cette
+adresse sert déjà aux commerçants Click & Collect (relevés, virements,
+signatures) : garder le même rythme d'échauffement (10/jour puis 20, puis
+30 maximum) et les mêmes freins d'urgence que ci-dessus, pour ne pas nuire
+à ces emails-là non plus. La base est prête : 279 conciergeries en statut
+« À contacter » dans la Google Sheet « Loc'Air — Base prospects pro »,
+mais seulement 56 ont un email renseigné (vérifié le 22/12/2026) — les
+autres n'ont qu'un téléphone ou une adresse postale. Rien n'a encore été
+envoyé à ce jour.
+
 ### 4. Trier les réponses (toute la journée)
 
 - **L'agent ne répond jamais lui-même aux prospects.** Il classe chaque
