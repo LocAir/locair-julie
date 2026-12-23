@@ -365,9 +365,8 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
 
 Lancé le 22/12/2026, retiré le 23/12/2026 à la demande du propriétaire (page,
 tuile de l'accueil, écran admin, SMS). Ne plus le proposer nulle part.
-L'ancienne adresse renvoie à l'accueil. Les tables `vitres_clients`,
-`vitres_passages` et `vitres_reglages` restent dans la base (vides, inutilisées) :
-les supprimer demande son accord écrit. Le code est dans l'historique (PR 1929 à 1933).
+L'ancienne adresse renvoie à l'accueil. Les 3 tables (vides) ont été effacées de
+la base avec son accord écrit. Le code est dans l'historique (PR 1929 à 1933).
 
 ## Page d'accueil « façon Domino's » (04/12/2026)
 
