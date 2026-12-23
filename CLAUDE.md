@@ -361,64 +361,13 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
   Conversions : étiquettes à coller dans `CONVERSIONS` (bas de la page) —
   `demande` et `appel` ; vides = rien n'est compté.
 
-## Nettoyage de vitres, maisons et villas (22/12/2026)
+## Nettoyage de vitres : abandonné (23/12/2026)
 
-Page `nettoyage-vitres-villa.html` + `api/vitres.js`. Rien n'est payé en
-ligne : la demande part par email + notification admin + SMS au client,
-Loc'Air rappelle et confirme le prix et le jour.
-- **Lancée le 22/12/2026** : prix validés par le propriétaire. Liens : tuile
-  de l'accueil (« Vitres nettes », dès 320 €), pieds de page, sitemap. Un
-  prix change ? Le changer aussi sur l'accueil.
-- **Offre simple et claire** (demandé par le propriétaire le 22/12/2026) :
-  2 forfaits seulement, maison jusqu'à 20 vitres, intérieur + extérieur +
-  cadres + rails : Toute l'année (4 passages/an) 320 € le passage ; Une fois
-  390 €. Plus de 20 vitres : sur devis. À changer dans la page (forfaits, formulaire,
-  description) ET dans `FORFAITS` (`api/vitres.js`).
-- D'où viennent ces prix : invité de la chaîne Idris Hygilas (vidéo envoyée
-  par le propriétaire), maison de 15 à 20 vitres = 350 € en moyenne, contrats
-  2 ou 4 fois par an, vendus **avant** le premier nettoyage. Marché courant :
-  120 à 250 € HT la maison.
-- Crédit d'impôt 50 % : ne pas l'écrire tant que Loc'Air n'est pas déclaré
-  « services à la personne ».
-- **Style « villa de luxe »** (22/12/2026, demandé par le propriétaire après
-  la 1re version, jugée ratée ; inspiré de Le Collectionist, Aman, LVH) :
-  grandes vraies photos toutes différentes, titres DM Sans **fins** (300, et
-  non 900 : exception pour cette page), logo centré, très peu de texte.
-- Photos `vitres-*.webp` : banque libre de droits Unsplash (usage commercial
-  permis). Ce ne sont pas des clients de Loc'Air : ne jamais le laisser
-  croire. À remplacer par de vraies villas clientes.
-  Photo du haut (`vitres-maison*.webp`, demandée par le propriétaire) :
-  c'est un vrai hôtel au Portugal, son nom a été effacé des vitres. À
-  remplacer en premier.
-- **Parcours** (23/12/2026) : prix dès le bouton du haut (« dès 320 € »),
-  barre Appeler / Voir les forfaits en bas du téléphone (cachée quand un
-  bouton est déjà à l'écran), ville choisie en un toucher, note Google en
-  direct. Titre du haut et du bas : « Retrouvez la vue. »
-
-### Suivi des clients vitres (23/12/2026)
-
-Admin → **« Clients vitres »** (menu « Clients & ventes », bouton sur
-l'accueil simple). Deux gestes pour le gérant :
-- **« Signé »** : formule, prix, adresse, 1er passage → les 4 passages de
-  l'année se placent tout seuls (tous les 3 mois, un dimanche passe au lundi ;
-  « Déplacer » pour changer une date).
-- **« Passage fait »** (visible le jour venu).
-
-Chaque demande du site crée sa fiche « À rappeler ». 4 SMS automatiques
-(textes dans `SMS`, `api/_lib/vitres.js`) : pas de réponse à notre appel
-(le lendemain, une fois) ; « On vient mardi 12 à 10h » (5 jours avant au
-plus) ; avis Google (juste après le 1er passage, une fois par client, tout
-client sans tri) ; lien pour un voisin (7 jours après, une fois, jamais le
-dimanche, **aucune récompense** promise). Le lien `locair.fr/vitres?v=<code>`
-note « Voisin de … » sur la nouvelle demande. « Plus de SMS » coupe tout pour
-un client. Pas d'accent circonflexe dans ces SMS (sinon payés double).
-- **Interrupteur** : les SMS sont **éteints** tant que le gérant n'a pas lu
-  les 4 textes et touché « Allumer les SMS » dans l'écran. Rallumer n'envoie
-  jamais de vieux messages.
-- Envoi le soir (`cron-sms-avis.js`) ; l'avis part aussi tout de suite au
-  toucher de « Passage fait » (8h–20h). Tables `vitres_clients`,
-  `vitres_passages`, `vitres_reglages`
-  (`supabase/migration_2026-12-23_vitres_suivi.sql`).
+Lancé le 22/12/2026, retiré le 23/12/2026 à la demande du propriétaire (page,
+tuile de l'accueil, écran admin, SMS). Ne plus le proposer nulle part.
+L'ancienne adresse renvoie à l'accueil. Les tables `vitres_clients`,
+`vitres_passages` et `vitres_reglages` restent dans la base (vides, inutilisées) :
+les supprimer demande son accord écrit. Le code est dans l'historique (PR 1929 à 1933).
 
 ## Page d'accueil « façon Domino's » (04/12/2026)
 

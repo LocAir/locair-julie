@@ -87,10 +87,5 @@ module.exports = async (req, res) => {
     console.error('[cron-sms-avis] Erreur relance prolongation:', e.message);
   }
 
-  // Clients « vitres de villa » : rappel, avis, voisin (_lib/vitres.js).
-  let vitres = null;
-  try { vitres = await require('./_lib/vitres').envoisDuSoir(supabase); }
-  catch (e) { console.error('[cron-sms-avis] Vitres:', e.message); }
-
-  return res.status(200).json({ ok: true, sentProlongation, sentProlongationWa, vitres });
+  return res.status(200).json({ ok: true, sentProlongation, sentProlongationWa });
 };
