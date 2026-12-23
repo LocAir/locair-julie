@@ -395,6 +395,31 @@ Loc'Air rappelle et confirme le prix et le jour.
   bouton est déjà à l'écran), ville choisie en un toucher, note Google en
   direct. Titre du haut et du bas : « Retrouvez la vue. »
 
+### Suivi des clients vitres (23/12/2026)
+
+Admin → **« Clients vitres »** (menu « Clients & ventes », bouton sur
+l'accueil simple). Deux gestes pour le gérant :
+- **« Signé »** : formule, prix, adresse, 1er passage → les 4 passages de
+  l'année se placent tout seuls (tous les 3 mois, un dimanche passe au lundi ;
+  « Déplacer » pour changer une date).
+- **« Passage fait »** (visible le jour venu).
+
+Chaque demande du site crée sa fiche « À rappeler ». 4 SMS automatiques
+(textes dans `SMS`, `api/_lib/vitres.js`) : pas de réponse à notre appel
+(le lendemain, une fois) ; « On vient mardi 12 à 10h » (5 jours avant au
+plus) ; avis Google (juste après le 1er passage, une fois par client, tout
+client sans tri) ; lien pour un voisin (7 jours après, une fois, jamais le
+dimanche, **aucune récompense** promise). Le lien `locair.fr/vitres?v=<code>`
+note « Voisin de … » sur la nouvelle demande. « Plus de SMS » coupe tout pour
+un client. Pas d'accent circonflexe dans ces SMS (sinon payés double).
+- **Interrupteur** : les SMS sont **éteints** tant que le gérant n'a pas lu
+  les 4 textes et touché « Allumer les SMS » dans l'écran. Rallumer n'envoie
+  jamais de vieux messages.
+- Envoi le soir (`cron-sms-avis.js`) ; l'avis part aussi tout de suite au
+  toucher de « Passage fait » (8h–20h). Tables `vitres_clients`,
+  `vitres_passages`, `vitres_reglages`
+  (`supabase/migration_2026-12-23_vitres_suivi.sql`).
+
 ## Page d'accueil « façon Domino's » (04/12/2026)
 
 Validée par le propriétaire (maquette : https://claude.ai/artifact/HcGBzSuRptHi5FHE1Q6Ari).
