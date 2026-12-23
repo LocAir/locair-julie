@@ -1240,3 +1240,13 @@ relance saisonnière), pas de nouvelles cibles.
 L'agent prépare, pour le propriétaire : la liste du mois, le brouillon de
 chaque nouveau message et le nombre d'envois prévus. **Rien ne part sans
 sa validation** (règle de la boucle quotidienne).
+
+## Sites créés pour des artisans (23/12/2026)
+
+Le propriétaire revend des sites à des artisans (à part de Loc'Air ; leur
+code n'est pas dans ce dépôt). Quand un visiteur choisit « Envoyer par SMS »
+ou « Envoyer par e-mail » sur la page devis, `api/devis-site.js` prévient
+Loc'Air : notification admin « 📝 Devis … » + e-mail à contact@locair.fr.
+Rien n'est enregistré, rien n'est envoyé à l'artisan. Nouveau site = une
+ligne dans `SITES` (nom + adresses du site autorisées), et la page « Vos
+données » du site doit dire que Loc'Air reçoit la demande.
