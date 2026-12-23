@@ -149,18 +149,7 @@ module.exports = async (req, res) => {
       console.error('[Admin alerts] communications', e.message);
     }
 
-    // Vitres de villa : demandes à rappeler + passages du jour (ou en retard).
-    let vitres = 0;
-    try {
-      const [d, p] = await Promise.all([
-        supabase.from('vitres_clients').select('id', { count: 'exact', head: true }).eq('statut', 'demande').is('sans_reponse_at', null),
-        supabase.from('vitres_passages').select('id', { count: 'exact', head: true }).eq('statut', 'prevu').lte('date_prevue', todayStr),
-      ]);
-      vitres = (d.count || 0) + (p.count || 0);
-    } catch (e) { console.error('[Admin alerts] vitres', e.message); }
-
     return res.status(200).json({
-      vitres,
       virements, livraisons, non_assignees: nonAssignees, reservations, incidents, retards,
       partenaire_virements: partenaireVirementsCount || 0,
       partenaire_litiges: partenaireLitigesCount || 0,
