@@ -4,6 +4,7 @@
 const { getSupabase } = require('./_lib/supabase');
 const { sendBrevoEmail, sendBrevoSms } = require('./_lib/brevo');
 const { pushToAdmin } = require('./_lib/push');
+const { enregistrerDemande } = require('./_lib/vitres');
 const { getClientIp, isRateLimited, recordFailedAttempt } = require('./_lib/ratelimit');
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -41,6 +42,13 @@ module.exports = async (req, res) => {
     ? ['Google Ads', clip(src.utm_campaign, 80), clip(src.utm_term, 80)].filter(Boolean).join(' · ')
     : clip(src.utm_source, 40) || 'Site (direct ou Google naturel)';
 
+  // Fiche dans l'admin (« Clients vitres »). Une panne ici ne perd jamais la demande.
+  let voisin = '';
+  try {
+    const f = await enregistrerDemande(supabase, { nom, tel, ville, forfait: Object.hasOwn(FORFAITS, b.forfait) ? b.forfait : 'devis', source: origine, codeVoisin: clip(b.voisin, 6).toUpperCase() });
+    if (f.parrain) voisin = f.parrain.nom;
+  } catch (e) { console.error('[vitres] fiche', e.message); }
+
   const r = await sendBrevoEmail({
     to: process.env.CONTACT_EMAIL || 'contact@locair.fr',
     subject: `Vitres maison${pub ? ' · PUB' : ''} — ${nom} · ${ville}`,
@@ -53,7 +61,7 @@ module.exports = async (req, res) => {
   + ligne('Ville', esc(ville))
   + ligne('Forfait', esc(forfait.nom))
   + ligne('Prix vu', esc(prix) + (forfait.prix ? ' (jusqu’à 20 vitres, à vérifier au téléphone)' : ''))
-  + ligne('Source', esc(origine))}</table>
+  + ligne('Source', esc(voisin ? `Voisin de ${voisin}` : origine))}</table>
 <p style="color:#4B5873;font-size:13px">Reçu le ${new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })} · locair.fr/nettoyage-vitres-villa</p></div>`,
     senderName: "Loc'Air Site",
   });

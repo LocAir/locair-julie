@@ -1149,6 +1149,7 @@ const _TAB_LOADERS = {
   clients:        silent => loadClients(silent),
   villes:         silent => loadVilles(silent),
   pointsretrait:  silent => loadPointsRetrait(silent),
+  vitres:         silent => loadVitres(silent),
   tarifs:         silent => loadTarifs(silent),
   vente:          silent => loadVente(silent),
   promotions:     silent => loadPromotions(silent),
@@ -1172,7 +1173,7 @@ function switchAdminTab(tab){
   document.querySelectorAll('.bottom-nav .bn-item').forEach(b => {
     b.classList.toggle('on', b.dataset.tab ? b.dataset.tab===tab : !bnDirect.includes(tab));
   });
-  ['accueil','stock','reservations','pointsretrait','communications','devis','checklist','livraisons','virements','transporteurs','partenaires','incidents','clients','villes','tarifs','vente','promotions','equipe','tutoriels','emails','espaceclient','checklistitems'].forEach(t=>{
+  ['accueil','stock','reservations','pointsretrait','vitres','communications','devis','checklist','livraisons','virements','transporteurs','partenaires','incidents','clients','villes','tarifs','vente','promotions','equipe','tutoriels','emails','espaceclient','checklistitems'].forEach(t=>{
     document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
   });
   const zone = document.getElementById('tab-'+tab);
@@ -1394,7 +1395,7 @@ const _TAB_BADGE_MAP = {
 const _TAB_GROUP_MAP = {
   livraisons: 'jour', reservations: 'jour', incidents: 'jour', communications: 'jour',
   pointsretrait: 'cc',
-  clients: 'clients', devis: 'clients', promotions: 'clients', vente: 'clients', julie: 'clients',
+  clients: 'clients', vitres: 'clients', devis: 'clients', promotions: 'clients', vente: 'clients', julie: 'clients',
   virements: 'argent', tarifs: 'argent',
   transporteurs: 'equipe', partenaires: 'equipe', equipe: 'equipe', tutoriels: 'equipe',
   stock: 'materiel', checklist: 'materiel', checklistitems: 'materiel',
@@ -1592,6 +1593,7 @@ const TAB_AUTO_REFRESH = {
   partenaires:   () => PARTENAIRES_VIEW==='equipe' ? loadPartenairesEquipe(true) : loadPartenairesRevenus(true),
   incidents:     () => loadIncidents(true),
   clients:       () => loadClients(true),
+  vitres:        () => loadVitres(true),
 };
 function isUserBusy(){
   if(document.getElementById('modal-overlay-el')) return true; // confirmation/prompt en cours
@@ -1604,7 +1606,7 @@ function isUserBusy(){
 }
 async function autoRefreshTick(){
   if(document.getElementById('a-app').classList.contains('hidden')) return; // pas connecté
-  if(isUserBusy()) return;
+  if(isUserBusy() || document.getElementById('vt-date')) return; // formulaire vitres ouvert
   const fn = TAB_AUTO_REFRESH[CURRENT_TAB];
   if(fn){ try{ await fn(); }catch(e){} }
 }
@@ -1622,6 +1624,7 @@ function cockpitHtml(d, al, pr){
   const ajoute = (n, t, s, bouton, action) => items.push({n, t, s, b: `<button type="button" class="ck-btn${n==='urgent'?'':' cl'}" onclick="${action}">${bouton}</button>`});
   if(al.incidents) ajoute('urgent', `${al.incidents} incident${al.incidents>1?'s':''} ouvert${al.incidents>1?'s':''}`, 'Pannes, casse ou réclamations à traiter', 'Traiter', "switchAdminTab('incidents')");
   if(al.reservations) ajoute('urgent', `${al.reservations} réservation${al.reservations>1?'s':''} à traiter`, 'À confirmer ou à compléter', 'Voir', "switchAdminTab('reservations')");
+  if(al.vitres) ajoute('jour', `Vitres : ${al.vitres} à faire`, 'Client à rappeler ou passage du jour', 'Voir', "switchAdminTab('vitres')");
   if(al.livraisons) ajoute('jour', `${al.livraisons} mission${al.livraisons>1?'s':''} à organiser`, 'Transporteur ou créneau à fixer', 'Organiser', "switchAdminTab('livraisons')");
   if(al.communications) ajoute('jour', `${al.communications} message${al.communications>1?'s':''} de clients`, 'Réponses en attente', 'Lire', "switchAdminTab('communications')");
   const vir = (al.virements||0) + (al.partenaire_virements||0);
@@ -1828,6 +1831,7 @@ function simpleHtml(al, pr, livraisons){
     </div>
     <button type="button" class="mc-nouv" onclick="goToNouvelleReservation()"><span style="font-size:26px;line-height:0">+</span> Nouvelle réservation</button>
     <button type="button" class="mc-nouv mc-qr" onclick="location.href='/prospection?visite=1'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3"/></svg> QR code · envoyer la présentation</button>
+    <button type="button" class="mc-nouv mc-qr" onclick="switchAdminTab('vitres')">Clients vitres${al.vitres ? ` · ${al.vitres} à faire` : ''}</button>
     <button type="button" class="mc-mode" onclick="changerMode(false)">Tout voir (mode complet)</button>
   </div>`;
 }
@@ -13124,4 +13128,143 @@ async function julieClearConv(){
   await fetch(API('admin-julie'), {method:'POST', headers:authHeaders(), body:JSON.stringify({action:'clear', phone:JULIE_OPEN})});
   JULIE_OPEN = null;
   await loadJulie();
+}
+
+// ── CLIENTS VITRES (23/12/2026) ───────────────────────────────────────────────
+// Nettoyage de vitres de villa. Deux gestes : « Signé » (les passages se placent
+// tout seuls) et « Passage fait ». Les SMS partent du serveur (api/_lib/vitres.js).
+let VT = null;
+const VT_FORFAIT = {annee:'Toute l’année', une:'Une fois', devis:'Sur devis'};
+async function vtAppel(corps){
+  const r = await fetch(API('admin-vitres'), {method:'POST', headers:authHeaders(), body:JSON.stringify(corps)});
+  const d = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error(d.error || 'Ça n’a pas marché. Réessaie.');
+  return d;
+}
+async function loadVitres(silent){
+  const zone = document.getElementById('tab-vitres');
+  if(!silent) zone.innerHTML = loading();
+  try{ VT = await vtAppel({action:'liste'}); renderVitres(); }
+  catch(e){ if(!silent) zone.innerHTML = `<p class="empty">Erreur de chargement. ${escHtml(e.message)}</p>`; }
+}
+// Une action, puis la liste se met à jour.
+async function vtFaire(corps, message){
+  try{ const d = await vtAppel(corps); mcFermer(); showToast(typeof message === 'function' ? message(d) : message, 'success'); await loadVitres(true); loadAlerts(); }
+  catch(e){ showToast(e.message, 'error'); }
+}
+const vtJour = (iso) => { const t = new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}); return t.charAt(0).toUpperCase() + t.slice(1); };
+const vtClient = (id) => VT.clients.find(c => c.id === id);
+const vtTel = (c) => `<a class="cl" href="tel:${escAttr(String(c.tel).replace(/[^\d+]/g,''))}">Appeler</a>`;
+const vtLien = (texte, action, gris) => `<button type="button" class="pf-lien"${gris ? ' style="color:#4B5873"' : ''} onclick="${action}">${texte}</button>`;
+function vtCarteDemande(c){
+  const absent = c.sans_reponse_at ? `Pas de réponse le ${new Date(c.sans_reponse_at).toLocaleDateString('fr-FR', {day:'numeric', month:'long'})}${c.sms_relance_at ? ' · SMS envoyé' : ''}` : '';
+  return `<div class="mc-carte">
+    ${absent ? `<p class="h" style="color:#4B5873">${absent}</p>` : ''}
+    <p class="t">${escHtml(c.nom)}</p>
+    <p class="s">${[c.ville, VT_FORFAIT[c.forfait], /^(Site|Ajouté)/.test(c.source||'') ? '' : c.source].filter(Boolean).map(escHtml).join(' · ')}</p>
+    <div class="mc-btns">${vtTel(c)}<button type="button" class="bl" onclick="vtSigner(${c.id})">Signé</button></div>
+    <div class="pf-liens" style="margin:14px 4px 0">
+      ${vtLien('Pas de réponse', `vtFaire({action:'sans_reponse',id:${c.id}},'Noté')`)}${vtLien('Pas intéressé', `vtArreter(${c.id})`, true)}</div></div>`;
+}
+function vtCarteSigne(c){
+  const auj = todayParisStr(), p = c.prochain, echu = p && p.date_prevue <= auj;
+  // Le numéro du passage dans l'année en cours (4 par an), même après plusieurs années.
+  const faits = c.passages.filter(x => x.statut === 'fait').length, serie = c.forfait === 'annee' ? `passage ${faits % 4 + 1} sur 4` : '';
+  const quand = p ? `${p.date_prevue === auj ? 'Aujourd’hui' : vtJour(p.date_prevue)} · ${p.heure}h` : 'Plus de passage prévu';
+  const bouger = p ? `vtDeplacer(${p.id},${c.id})` : '';
+  const bouton = !p ? `<button type="button" class="bl" onclick="vtSigner(${c.id})">Replacer</button>`
+    : echu ? `<button type="button" class="bl" onclick="vtFait(${p.id},${c.id})">Passage fait</button>`
+    : `<button type="button" class="cl" onclick="${bouger}">Déplacer</button>`;
+  return `<div class="mc-carte">
+    <p class="h"${p && p.date_prevue < auj ? ' style="color:#D92D20"' : ''}>${quand}</p>
+    <p class="t">${escHtml(c.nom)}</p>
+    <p class="s">${[c.adresse || c.ville, c.prix ? c.prix + ' €' : '', p ? serie : '', c.stop_sms ? 'sans SMS' : ''].filter(Boolean).map(escHtml).join(' · ')}</p>
+    <div class="mc-btns">${vtTel(c)}${bouton}</div>
+    <div class="pf-liens" style="margin:14px 4px 0">
+      ${echu ? vtLien('Déplacer', bouger) : vtLien(c.stop_sms ? 'Remettre les SMS' : 'Plus de SMS', `vtFaire({action:'stop_sms',id:${c.id},stop:${!c.stop_sms}},'Noté')`)}${vtLien('Arrêter', `vtArreter(${c.id})`, true)}</div></div>`;
+}
+function renderVitres(){
+  const zone = document.getElementById('tab-vitres'); if(!zone || !VT) return;
+  const signes = VT.clients.filter(c => c.statut === 'signe').map(c => ({...c, prochain: c.passages.find(p => p.statut === 'prevu')}));
+  const bloc = (titre, liste, carte) => liste.length ? `<p class="ck-titre" style="margin-top:22px">${titre}</p>${liste.map(carte).join('')}` : '';
+  const s = (n) => n > 1 ? 's' : '';
+  zone.innerHTML = `<div style="max-width:560px;margin:0 auto">
+    <div class="pr-tete"><div><h2>Clients vitres</h2>
+      <p>${VT.demandes_30j} demande${s(VT.demandes_30j)} en 30 jours · ${signes.length} client${s(signes.length)} signé${s(signes.length)}</p></div>
+      <button type="button" class="ck-btn cl" style="align-self:center" onclick="vtAjouter()">+ Ajouter</button></div>
+    ${VT.sms_actifs ? '' : `<div class="mc-carte"><p class="t" style="font-size:20px">Les SMS sont éteints</p><p class="s">Lis les 4 messages, puis allume.</p>
+      <div class="mc-btns"><button type="button" class="bl" onclick="vtMessages()">Voir les 4 messages</button></div></div>`}
+    ${bloc('À rappeler', VT.clients.filter(c => c.statut === 'demande'), vtCarteDemande)}
+    ${bloc('Passages', signes.filter(c => c.prochain).sort((a, b) => a.prochain.date_prevue.localeCompare(b.prochain.date_prevue) || a.prochain.heure - b.prochain.heure), vtCarteSigne)}
+    ${bloc('À replacer', signes.filter(c => !c.prochain), vtCarteSigne)}
+    ${VT.clients.length ? '' : '<p class="empty">Aucune demande pour l’instant.<br>Elles arrivent ici toutes seules.</p>'}
+    ${VT.sms_actifs ? '<button type="button" class="mc-mode" onclick="vtMessages()">SMS automatiques allumés · voir</button>' : ''}
+  </div>`;
+}
+function vtFeuille(html){
+  mcFermer();
+  const el = document.createElement('div');
+  el.id = 'mc-feuille'; el.className = 'mc-feuille';
+  el.innerHTML = `<div class="mc-feuille-in pf"><button type="button" class="mc-retour" onclick="mcFermer()">← Retour</button>${html}</div>`;
+  document.body.appendChild(el); document.body.style.overflow = 'hidden';
+}
+const vtVal = (id) => document.getElementById(id).value.trim();
+const vtHeures = (h) => Array.from({length:12}, (_, i) => i + 8).map(x => `<option value="${x}"${x === h ? ' selected' : ''}>${x}h</option>`).join('');
+// Un seul envoi par toucher : le bouton se bloque pendant la réponse.
+async function vtValider(btn, corps, message){ btn.disabled = true; await vtFaire(corps, message); btn.disabled = false; }
+function vtAjouter(){
+  vtFeuille(`<h3>Nouveau client</h3>
+    <label>Nom<input id="vt-nom" autocomplete="off"></label>
+    <label>Téléphone<input id="vt-tel" type="tel" inputmode="tel" autocomplete="off"></label>
+    <label>Ville<input id="vt-ville" autocomplete="off"></label>
+    <button type="button" class="mc-nouv" onclick="vtValider(this,{action:'ajouter',nom:vtVal('vt-nom'),tel:vtVal('vt-tel'),ville:vtVal('vt-ville')},'Client ajouté')">Ajouter</button>`);
+}
+function vtSigner(id){
+  const c = vtClient(id), f = c.forfait === 'une' ? 'une' : 'annee';
+  vtFeuille(`<h3>${escHtml(c.nom)}</h3>
+    <div class="pf-choix" id="vt-forfait" data-f="${f}">
+      <button type="button" class="${f === 'annee' ? 'on' : ''}" onclick="vtForfait('annee',this)" style="font-size:16px">4 fois par an</button>
+      <button type="button" class="${f === 'une' ? 'on' : ''}" onclick="vtForfait('une',this)" style="font-size:16px">Une fois</button></div>
+    <label>Prix du passage (€)<input id="vt-prix" type="number" inputmode="numeric" min="1" value="${c.prix || (c.forfait === 'devis' ? '' : VT.prix[f])}"></label>
+    <label>Adresse<input id="vt-adr" value="${escAttr(c.adresse || '')}" autocomplete="off"></label>
+    <label>1er passage<input id="vt-date" type="date" min="${todayParisStr()}"></label>
+    <label>Heure<select id="vt-heure">${vtHeures(10)}</select></label>
+    <button type="button" class="mc-nouv" onclick="vtEnvoyerSigne(this,${id})">Signé</button>`);
+}
+function vtEnvoyerSigne(btn, id){
+  return vtValider(btn, {action:'signer', id, forfait:document.getElementById('vt-forfait').dataset.f, prix:Number(vtVal('vt-prix')), adresse:vtVal('vt-adr'), date:vtVal('vt-date'), heure:Number(vtVal('vt-heure'))},
+    d => d.dates.length > 1 ? 'Signé. Les 4 passages sont placés.' : 'Signé. Le passage est placé.');
+}
+function vtForfait(f, btn){
+  const z = document.getElementById('vt-forfait'), prix = document.getElementById('vt-prix');
+  if(Number(prix.value) === VT.prix[z.dataset.f]) prix.value = VT.prix[f]; // un prix tapé à la main reste
+  z.dataset.f = f; z.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+}
+function vtDeplacer(pid, cid){
+  const c = vtClient(cid), p = c.passages.find(x => x.id === pid);
+  vtFeuille(`<h3>Déplacer</h3>
+    <p style="margin:-8px 0 18px;color:#4B5873">${escHtml(c.nom)}</p>
+    <label>Date<input id="vt-date" type="date" min="${todayParisStr()}" value="${p.date_prevue}"></label>
+    <label>Heure<select id="vt-heure">${vtHeures(p.heure)}</select></label>
+    <button type="button" class="mc-nouv" onclick="vtValider(this,{action:'deplacer',id:${pid},date:vtVal('vt-date'),heure:Number(vtVal('vt-heure'))},'Passage déplacé')">Déplacer</button>`);
+}
+function vtFait(pid, cid){
+  confirmAction(`Vitres faites chez ${vtClient(cid).nom} ?`, () => vtFaire({action:'fait', id:pid}, d => d.sms ? 'Passage noté. La demande d’avis est partie.' : 'Passage noté.'), {yesLabel:'Passage fait'});
+}
+function vtArreter(id){
+  const c = vtClient(id);
+  confirmAction(c.statut === 'signe' ? `Arrêter avec ${c.nom} ? Ses prochains passages sont annulés.` : `${c.nom} n’est pas intéressé ?`, () => vtFaire({action:'perdu', id}, 'Noté'), {danger:true, yesLabel:'Oui'});
+}
+function vtMessages(){
+  vtFeuille(`<h3>Les 4 SMS</h3>
+    ${VT.messages.map(m => `<div class="mc-carte"><p class="h">${escHtml(m.quand)}</p><p class="s" style="font-size:16px;line-height:1.45;color:#0E1726;overflow-wrap:anywhere">${escHtml(m.texte)}</p></div>`).join('')}
+    ${VT.gerant ? `<button type="button" class="mc-nouv mc-qr" style="margin-top:18px" onclick="vtEssai(this)">Les recevoir sur mon téléphone</button>
+      ${VT.sms_actifs ? `<button type="button" class="mc-mode" style="color:#D92D20" onclick="vtFaire({action:'interrupteur',actif:false},'SMS éteints')">Éteindre les SMS</button>`
+        : `<button type="button" class="mc-nouv" style="margin-top:10px" onclick="vtValider(this,{action:'interrupteur',actif:true},'SMS allumés')">Allumer les SMS</button>`}` : ''}`);
+}
+async function vtEssai(btn){
+  btn.disabled = true;
+  try{ await vtAppel({action:'essai'}); showToast('4 SMS envoyés sur ton téléphone', 'success'); }
+  catch(e){ showToast(e.message, 'error'); }
+  btn.disabled = false;
 }
