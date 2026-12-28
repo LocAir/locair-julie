@@ -1247,6 +1247,26 @@ Le propriétaire revend des sites à des artisans (à part de Loc'Air ; leur
 code n'est pas dans ce dépôt). Quand un visiteur choisit « Envoyer par SMS »
 ou « Envoyer par e-mail » sur la page devis, `api/devis-site.js` prévient
 Loc'Air : notification admin « 📝 Devis … » + e-mail à contact@locair.fr.
-Rien n'est enregistré, rien n'est envoyé à l'artisan. Nouveau site = une
+La demande est gardée (admin → Notifications, voir ci-dessous) ; rien n'est
+envoyé à l'artisan. Nouveau site = une
 ligne dans `SITES` (nom + adresses du site autorisées), et la page « Vos
 données » du site doit dire que Loc'Air reçoit la demande.
+
+## Onglet Notifications : les demandes du site (28/12/2026)
+
+Demandé par le propriétaire. Toutes les demandes reçues par le site sont
+gardées (table `demandes_site`) et se traitent dans l'admin → **Notifications**
+(cloche en haut, bandeau rouge sur l'accueil simple) : devis rafraîchisseur,
+rappel PortaSplit, nettoyage de clim, déshumidificateur, sites d'artisans.
+- Une carte = une demande : Appeler / WhatsApp (elle passe « En cours » toute
+  seule), note, puis « Gagné » ou « Perdu ». Le chiffre rouge reste tant
+  qu'une demande est « À traiter ».
+- Toucher l'alerte du téléphone ouvre directement cet onglet.
+- **Nouveau formulaire** = `enregistrerDemande` + `notifierDemande`
+  (`api/_lib/demandes.js`). Ne jamais écrire « demande envoyée » sans envoi
+  réel : avant le 28/12/2026, les formulaires rafraîchisseur et PortaSplit
+  ouvraient seulement WhatsApp (`api/demande-devis.js` les reçoit maintenant).
+- Les boutons « Devis gratuit » de `/installation-split` ouvrent WhatsApp ou le
+  téléphone : ces demandes-là n'arrivent pas dans l'onglet.
+- Effacées 3 ans après le dernier échange (`cron-daily.js`, page
+  Confidentialité).

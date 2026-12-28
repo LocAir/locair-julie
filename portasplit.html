@@ -605,8 +605,18 @@ function psRappelSubmit(e){
   e.preventDefault();
   var n=document.getElementById('psNom').value.trim();
   var t=document.getElementById('psTel').value.trim();
-  var msg=encodeURIComponent('Bonjour, je m\'appelle '+n+'. Mon numéro est le '+t+'. Je veux être rappelé pour en savoir plus sur le PortaSplit.');
-  window.open('https://wa.me/33663798756?text='+msg,'_blank');
+  if(!n||t.replace(/\D/g,'').length<9){document.getElementById(n?'psTel':'psNom').focus();return false;}
+  var f=document.getElementById('psRappelForm'),b=f.querySelector('.ps-rappel-btn'),note=f.querySelector('.ps-rappel-note');
+  b.disabled=true;b.textContent='Envoi…';
+  fetch('/api/demande-devis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'portasplit',nom:n,tel:t})})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(d){if(!r.ok||!d.ok)throw 0;});})
+    .then(function(){f.innerHTML='<p role="status" style="font-size:20px;font-weight:800">C’est noté ✓<br>On vous rappelle (7j/7, 8h–20h).</p>';})
+    .catch(function(){
+      b.disabled=false;b.textContent='Réessayer';
+      var msg=encodeURIComponent('Bonjour, je m\'appelle '+n+'. Mon numéro est le '+t+'. Je veux être rappelé pour en savoir plus sur le PortaSplit.');
+      note.innerHTML='L’envoi n’a pas marché. <a href="https://wa.me/33663798756?text='+msg+'" target="_blank" rel="noopener">Envoyer par WhatsApp</a> ou <a href="tel:0663798756">06 63 79 87 56</a>';
+    });
+  return false;
 }
 </script>
 

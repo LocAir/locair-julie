@@ -45,14 +45,14 @@ async function pushToTransporteur(supabase, transporteurId, { title, body, tag, 
 // l'espace admin (un seul compte partagé — pas de propriétaire à filtrer,
 // contrairement à pushToTransporteur). Même contrat : ne fait jamais échouer
 // l'appelant, purge les abonnements révoqués/expirés.
-async function pushToAdmin(supabase, { title, body, tag }) {
+async function pushToAdmin(supabase, { title, body, tag, url }) {
   if (!ensureConfigured()) return;
   try {
     const { data: subs } = await supabase
       .from('admin_push_subscriptions').select('id, endpoint, p256dh, auth');
     if (!subs || !subs.length) return;
 
-    const payload = JSON.stringify({ title, body, tag, url: '/admin/' });
+    const payload = JSON.stringify({ title, body, tag, url: url || '/admin/' });
     await Promise.all(subs.map(async (s) => {
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload);

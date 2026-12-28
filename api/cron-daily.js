@@ -1235,6 +1235,8 @@ module.exports = async (req, res) => {
   } catch (e) {
     console.error('[Cron partenaires via daily]', e.message);
   }
+  // Demandes du site sans nouvelle depuis 3 ans : effacées.
+  try { await require('./_lib/demandes').purgerDemandes(supabase); } catch (e) { console.error('[Cron demandes]', e.message); }
   // ── Prospection terrain : relance du lendemain matin (une seule fois) ──
   // Fiche « À repasser » ou « À signer » d'hier (ou des 7 derniers jours),
   // avec un e-mail ou un téléphone, à qui rien n'a encore été envoyé :

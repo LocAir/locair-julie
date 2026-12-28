@@ -335,7 +335,9 @@ async function setupAdminPush(){
 // transporteur/sw.js + transporteur/index.html).
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message', (ev) => {
-    if(ev.data && ev.data.type === 'locair-push' && !isUserBusy()) autoRefreshTick();
+    if(ev.data && ev.data.type === 'locair-push'){ if(TOKEN) loadAlerts(); if(!isUserBusy()) autoRefreshTick(); }
+    // Notification touchée alors que l'admin est déjà ouvert.
+    if(ev.data && ev.data.type === 'locair-ouvrir' && TOKEN && /onglet=notifications/.test(ev.data.url||'')){ _TAB_LOADED.delete('notifications'); switchAdminTab('notifications'); }
   });
 }
 // Le badge indique juste "il y a du nouveau" (pas de compteur exact) — vidé
@@ -362,6 +364,7 @@ function adminLogout(){
     document.getElementById('a-logout-btn').classList.add('hidden');
     document.getElementById('a-refresh-btn').classList.add('hidden');
     document.getElementById('a-messages-btn').classList.add('hidden');
+    document.getElementById('a-notif-btn').classList.add('hidden');
     document.getElementById('a-login').classList.remove('hidden');
     document.getElementById('a-pwd').value = '';
   });
@@ -401,6 +404,7 @@ function onAdminLoginSuccess(token, role, nom){
   document.getElementById('a-logout-btn').classList.remove('hidden');
   document.getElementById('a-refresh-btn').classList.remove('hidden');
   document.getElementById('a-messages-btn').classList.remove('hidden');
+  document.getElementById('a-notif-btn').classList.remove('hidden');
   applyRoleVisibility();
   // Un autre compte a pu se connecter entre-temps sur le même appareil
   // (déconnexion ne recharge jamais la page) — sans ce nettoyage, revenir
@@ -411,7 +415,7 @@ function onAdminLoginSuccess(token, role, nom){
   // dernier contenu affiché par le compte précédent.
   _TAB_LOADED.clear();
   _tabCacheClearAll();
-  switchAdminTab('accueil');
+  ouvrirPremierOnglet();
   // Panneau Assistant permanent (plus un onglet) : rendu une fois ici, pas
   // via _TAB_LOADERS — ASSISTANT_MESSAGES n'est jamais vidé entre deux
   // rendus (conversation en cours préservée tant que la page n'est pas
@@ -1136,6 +1140,7 @@ function _tabCacheClearAll(){
 // rafraîchissement de page (retour signalé par Aly, 2026-08-09).
 const _TAB_LOADERS = {
   accueil:        silent => loadDashboard(CURRENT_DASHBOARD_PERIODE, silent),
+  notifications:  silent => loadDemandes(silent),
   stock:          silent => loadStock(silent),
   reservations:   silent => loadReservations(silent),
   communications: () => loadCommunications(),
@@ -1159,6 +1164,12 @@ const _TAB_LOADERS = {
   checklistitems: silent => loadChecklistItemsAdmin(silent),
   julie:          () => loadJulie(),
 };
+// Accueil par défaut ; « Notifications » si on arrive en touchant une alerte.
+function ouvrirPremierOnglet(){
+  const notif = new URLSearchParams(location.search).get('onglet') === 'notifications';
+  if(notif) history.replaceState(null, '', location.pathname);
+  switchAdminTab(notif ? 'notifications' : 'accueil');
+}
 function switchAdminTab(tab){
   CURRENT_TAB = tab;
   // Affiche/masque la bannière d'alertes persistante selon qu'on quitte ou
@@ -1172,7 +1183,7 @@ function switchAdminTab(tab){
   document.querySelectorAll('.bottom-nav .bn-item').forEach(b => {
     b.classList.toggle('on', b.dataset.tab ? b.dataset.tab===tab : !bnDirect.includes(tab));
   });
-  ['accueil','stock','reservations','pointsretrait','communications','devis','checklist','livraisons','virements','transporteurs','partenaires','incidents','clients','villes','tarifs','vente','promotions','equipe','tutoriels','emails','espaceclient','checklistitems'].forEach(t=>{
+  ['accueil','notifications','stock','reservations','pointsretrait','communications','devis','checklist','livraisons','virements','transporteurs','partenaires','incidents','clients','villes','tarifs','vente','promotions','equipe','tutoriels','emails','espaceclient','checklistitems'].forEach(t=>{
     document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
   });
   const zone = document.getElementById('tab-'+tab);
@@ -1241,6 +1252,7 @@ async function loadAlerts(){
     updateTabBadge('virements_total', (d.virements||0) + (d.partenaire_virements||0) + (d.partenaire_litiges||0));
     updateTabBadge('incidents', d.incidents);
     updateTabBadge('communications', d.communications);
+    majBadgeDemandes(d.demandes||0);
     // Les groupes Piloter/Gérer/Suivre sont des accordéons repliés par
     // défaut (gain de place) — sans ça une alerte cachée dans un groupe
     // fermé passerait inaperçue. On déplie automatiquement le groupe
@@ -1253,7 +1265,7 @@ async function loadAlerts(){
     // scrollable, les badges des onglets cachés passaient inaperçus — ce
     // point signale qu'il y a quelque chose à traiter dans le menu sans
     // avoir à l'ouvrir pour le découvrir.
-    const anyAlert = (d.reservations||0) + (d.livraisons||0) + (d.virements||0) + (d.partenaire_virements||0) + (d.partenaire_litiges||0) + (d.incidents||0) + (d.communications||0) > 0;
+    const anyAlert = (d.reservations||0) + (d.livraisons||0) + (d.virements||0) + (d.partenaire_virements||0) + (d.partenaire_litiges||0) + (d.incidents||0) + (d.communications||0) + (d.demandes||0) > 0;
     document.getElementById('bn-plus-dot')?.classList.toggle('hidden', !anyAlert);
   }catch(e){}
   updateAdminMessagesBadge();
@@ -1467,6 +1479,7 @@ function renderAlertsBanner(d){
   // ambre) plutôt que 4 couleurs inventées à la volée — et triés du plus
   // urgent au moins urgent pour donner une vraie hiérarchie à la pile.
   const alerts = [];
+  if(d.demandes > 0 && CURRENT_TAB !== 'notifications') alerts.push({key:'demandes', count:d.demandes, sev:1, msg:`🔔 ${d.demandes} demande${d.demandes>1?'s':''} du site à traiter`, fn:"switchAdminTab('notifications')"});
   if(d.retards > 0)       alerts.push({key:'retards', count:d.retards, sev:1, msg:`${IC_SIREN} ${d.retards} mission${d.retards>1?'s':''} en retard`, fn:"goToRetards()"});
   if(d.non_assignees > 0) alerts.push({key:'non_assignees', count:d.non_assignees, sev:1, msg:`${IC_WARN} ${d.non_assignees} mission${d.non_assignees>1?'s':''} non assignée${d.non_assignees>1?'s':''} sous 72h`, fn:"goToUnassigned()"});
   if(d.incidents > 0)     alerts.push({key:'incidents', count:d.incidents, sev:1, msg:`${IC_TOOL} ${d.incidents} incident${d.incidents>1?'s':''} ouvert${d.incidents>1?'s':''}`, fn:"switchAdminTab('incidents')"});
@@ -1592,6 +1605,7 @@ const TAB_AUTO_REFRESH = {
   partenaires:   () => PARTENAIRES_VIEW==='equipe' ? loadPartenairesEquipe(true) : loadPartenairesRevenus(true),
   incidents:     () => loadIncidents(true),
   clients:       () => loadClients(true),
+  notifications: () => loadDemandes(true),
 };
 function isUserBusy(){
   if(document.getElementById('modal-overlay-el')) return true; // confirmation/prompt en cours
@@ -1621,6 +1635,7 @@ function cockpitHtml(d, al, pr){
   const items = [];
   const ajoute = (n, t, s, bouton, action) => items.push({n, t, s, b: `<button type="button" class="ck-btn${n==='urgent'?'':' cl'}" onclick="${action}">${bouton}</button>`});
   if(al.incidents) ajoute('urgent', `${al.incidents} incident${al.incidents>1?'s':''} ouvert${al.incidents>1?'s':''}`, 'Pannes, casse ou réclamations à traiter', 'Traiter', "switchAdminTab('incidents')");
+  if(al.demandes) ajoute('urgent', `${al.demandes} demande${al.demandes>1?'s':''} du site`, 'À rappeler', 'Traiter', "switchAdminTab('notifications')");
   if(al.reservations) ajoute('urgent', `${al.reservations} réservation${al.reservations>1?'s':''} à traiter`, 'À confirmer ou à compléter', 'Voir', "switchAdminTab('reservations')");
   if(al.livraisons) ajoute('jour', `${al.livraisons} mission${al.livraisons>1?'s':''} à organiser`, 'Transporteur ou créneau à fixer', 'Organiser', "switchAdminTab('livraisons')");
   if(al.communications) ajoute('jour', `${al.communications} message${al.communications>1?'s':''} de clients`, 'Réponses en attente', 'Lire', "switchAdminTab('communications')");
@@ -1820,6 +1835,7 @@ function simpleHtml(al, pr, livraisons){
   return `
   <div class="mc">
     <h2>Bonjour${prenom ? ' ' + escHtml(prenom) : ''}</h2>
+    ${al.demandes ? `<button type="button" class="dm-bandeau" onclick="switchAdminTab('notifications')"><span>🔔 ${al.demandes} demande${al.demandes>1?'s':''} à traiter</span><b>Voir</b></button>` : ''}
     <div class="mc-grille">
       ${tuile('mc-bleu', nL, 'À livrer aujourd’hui', 'livrer', "mcOuvrir('livrer')")}
       ${tuile('mc-encre', nR, 'À récupérer', 'recup', "mcOuvrir('recup')")}
@@ -3093,6 +3109,98 @@ let DEVIS_CACHE = [];
 let DEVIS_SHOW_CLOS = false;
 const DEVIS_STATUT_LABEL = {brouillon:'Brouillon', envoye:'Envoyé', accepte:'Accepté', refuse:'Refusé', expire:'Expiré'};
 function toggleDevisClos(){ DEVIS_SHOW_CLOS = !DEVIS_SHOW_CLOS; renderDevis(); }
+// ── NOTIFICATIONS : demandes reçues par le site (28/12/2026) ──────────────────
+// Le badge reste affiché tant qu'une demande est « à traiter » (il ne
+// s'efface pas en ouvrant l'onglet, contrairement aux autres).
+let DEMANDES = [], DEMANDES_VUE = 'nouveau', _nbDemandes = null;
+const DEMANDE_IC = {rafraichisseur:'📝', portasplit:'📞', nettoyage:'🧼', deshumidificateur:'💧'};
+function majBadgeDemandes(n){
+  ['badge-notifications', 'badge-notif-cloche'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el){ el.textContent = n > 99 ? '99+' : n; el.classList.toggle('hidden', !n); }
+  });
+  if(_nbDemandes !== null && n > _nbDemandes){
+    showToast('🔔 Nouvelle demande reçue par le site');
+    _TAB_LOADED.delete('notifications'); // la liste déjà affichée est périmée
+    if(CURRENT_TAB === 'notifications' && !isUserBusy()) loadDemandes(true);
+  }
+  _nbDemandes = n;
+}
+async function loadDemandes(silent){
+  const zone = document.getElementById('tab-notifications');
+  if(!silent) zone.innerHTML = loading();
+  try{
+    const r = await fetch(API('admin-demandes'), {method:'POST', headers:authHeaders(), body:JSON.stringify({action:'list'})});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error||'Erreur');
+    DEMANDES = d.demandes || [];
+    renderDemandes();
+  }catch(e){
+    if(!silent || !DEMANDES.length) zone.innerHTML = `<p class="empty">Erreur de chargement : ${escHtml(e.message)}</p>`;
+  }
+}
+function demandeQuand(iso){
+  const min = Math.floor((Date.now() - new Date(iso)) / 60000);
+  if(min < 1) return 'à l’instant';
+  if(min < 60) return `il y a ${min} min`;
+  if(min < 1440) return `il y a ${Math.floor(min/60)} h`;
+  return new Date(iso).toLocaleDateString('fr-FR', {day:'numeric', month:'long', timeZone:'Europe/Paris'});
+}
+function demandeWa(tel){ let t = String(tel||'').replace(/[^\d+]/g, '').replace(/^\+/, '').replace(/^00/, ''); return t.startsWith('0') ? '33' + t.slice(1) : t; }
+function demandeHtml(x){
+  const tel = String(x.tel||'').replace(/[^\d+]/g, '');
+  const st = (s, l, c) => `<button type="button" class="${c||''}" onclick="demandeStatut(${x.id},'${s}')">${l}</button>`;
+  const fini = x.statut === 'gagne' || x.statut === 'perdu';
+  return `<div class="mc-carte dm-carte${fini?' dm-fini':''}">
+    <p class="h">${DEMANDE_IC[x.source]||'📝'} ${escHtml(x.titre)}<span>${demandeQuand(x.created_at)}</span></p>
+    <p class="t">${escHtml(x.nom)}</p>
+    <dl class="dm-det">${(Array.isArray(x.details)?x.details:[]).map(l => `<div><dt>${escHtml(l[0])}</dt><dd>${escHtml(l[1])}</dd></div>`).join('')}</dl>
+    ${tel ? `<div class="mc-btns">
+      <a class="bl" href="tel:${escAttr(tel)}" onclick="demandeContact(${x.id})">Appeler</a>
+      <a class="cl" href="https://wa.me/${escAttr(demandeWa(tel))}" target="_blank" rel="noopener" onclick="demandeContact(${x.id})">WhatsApp</a></div>` : ''}
+    ${x.email ? `<a class="dm-mail" href="mailto:${escAttr(encodeURIComponent(x.email).replace('%40','@'))}" onclick="demandeContact(${x.id})">${escHtml(x.email)}</a>` : ''}
+    <textarea rows="1" maxlength="1000" aria-label="Note" placeholder="Ajouter une note" onchange="demandeNote(${x.id},this.value)">${escHtml(x.note||'')}</textarea>
+    <div class="dm-st">${fini
+      ? `<span>${x.statut === 'gagne' ? '✓ Gagné' : 'Perdu'}${x.traite_par ? ' · ' + escHtml(x.traite_par) : ''}</span>${st('en_cours', 'Rouvrir')}`
+      : `${x.statut === 'nouveau' ? st('en_cours', 'Contacté') : st('nouveau', 'À rappeler')}${st('gagne', '✓ Gagné', 'ok')}${st('perdu', 'Perdu')}`}</div>
+  </div>`;
+}
+function renderDemandes(){
+  const zone = document.getElementById('tab-notifications');
+  const dans = {nouveau: x => x.statut === 'nouveau', en_cours: x => x.statut === 'en_cours', fini: x => x.statut === 'gagne' || x.statut === 'perdu'};
+  const liste = DEMANDES.filter(dans[DEMANDES_VUE]);
+  const vide = {nouveau:'Tout est traité ✓', en_cours:'Aucune demande en cours.', fini:'Aucune demande terminée.'};
+  zone.innerHTML = `<div class="mc dm">
+    <h2>Notifications</h2>
+    <div class="dm-vues">${[['nouveau','À traiter'],['en_cours','En cours'],['fini','Terminées']].map(([k, l]) => { const n = DEMANDES.filter(dans[k]).length;
+      return `<button type="button" class="${k===DEMANDES_VUE?'on':''}" aria-pressed="${k===DEMANDES_VUE}" onclick="DEMANDES_VUE='${k}';renderDemandes()">${l}${n && k!=='fini' ? ` <b>${n}</b>` : ''}</button>`; }).join('')}</div>
+    ${liste.length ? liste.map(demandeHtml).join('') : `<p class="empty">${vide[DEMANDES_VUE]}</p>`}
+  </div>`;
+}
+async function majDemande(id, champs){
+  const x = DEMANDES.find(v => v.id === id);
+  if(!x) return;
+  const avant = {...x};
+  Object.assign(x, champs);
+  if('statut' in champs) renderDemandes();
+  try{
+    // keepalive : l'appel s'ouvre en même temps, la demande doit quand même changer.
+    const r = await fetch(API('admin-demandes'), {method:'POST', keepalive:true, headers:authHeaders(), body:JSON.stringify({action:'update', id, ...champs})});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error||'Erreur');
+    Object.assign(x, d.demande);
+    if('note' in champs) showToast('Note enregistrée', 'success');
+    else { _nbDemandes = null; loadAlerts(); }
+  }catch(e){
+    Object.assign(x, avant); renderDemandes();
+    showToast('Pas enregistré : ' + e.message, 'error');
+  }
+}
+function demandeStatut(id, statut){ majDemande(id, {statut}); }
+function demandeNote(id, note){ majDemande(id, {note: note.trim()}); }
+// Appeler ou écrire à quelqu'un = sa demande passe « En cours » toute seule.
+// Petit délai : le lien touché doit s'ouvrir avant que la carte bouge.
+function demandeContact(id){ const x = DEMANDES.find(v => v.id === id); if(x && x.statut === 'nouveau') setTimeout(() => majDemande(id, {statut:'en_cours'}), 300); }
 async function loadDevis(silent){
   const zone = document.getElementById('tab-devis');
   if(!silent) zone.innerHTML = '<div class="card"><p class="sub">Chargement…</p></div>';
@@ -12923,8 +13031,9 @@ function closeLiveMap(){
     document.getElementById('a-logout-btn').classList.remove('hidden');
     document.getElementById('a-refresh-btn').classList.remove('hidden');
     document.getElementById('a-messages-btn').classList.remove('hidden');
+    document.getElementById('a-notif-btn').classList.remove('hidden');
     applyRoleVisibility();
-    switchAdminTab('accueil');
+    ouvrirPremierOnglet();
     // Panneau Assistant permanent (plus un onglet, voir onAdminLoginSuccess)
     // — sans cet appel ici aussi, le panneau restait vide après un simple
     // rechargement de page avec une session déjà active (seule la vraie
