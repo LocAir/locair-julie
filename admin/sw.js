@@ -30,7 +30,10 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       for (const c of list) {
-        if (c.url.includes('/admin') && 'focus' in c) return c.focus();
+        if (c.url.includes('/admin') && 'focus' in c) {
+          c.postMessage({ type: 'locair-ouvrir', url });
+          return c.focus();
+        }
       }
       if (clients.openWindow) return clients.openWindow(url);
     })

@@ -364,7 +364,7 @@ body>:is(.ann,.nav,.bar,.mm):not(.ld-navbar):not(.annbar){display:none!important
       </div>
       <h2 class="confirm-title">Demande envoyée</h2>
       <p class="confirm-sub" id="confirm-text">
-        Votre demande a bien été reçue. Nous vous répondons sous 1h avec le tarif et la disponibilité.
+        Votre demande a bien été reçue. Nous vous répondons sous 1h avec le tarif et la disponibilité (7j/7, 8h–20h).
       </p>
       <a id="wa-link" href="#" class="confirm-wa" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.374 0 0 5.374 0 12c0 2.13.558 4.118 1.528 5.834L0 24l6.322-1.513A11.954 11.954 0 0012 24c6.626 0 12-5.374 12-12S18.626 0 12 0zm0 22c-1.943 0-3.762-.525-5.32-1.438L2 22l1.463-4.584A9.953 9.953 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
@@ -541,25 +541,32 @@ body>:is(.ann,.nav,.bar,.mm):not(.ld-navbar):not(.annbar){display:none!important
     sp.className = 'spinner';
     btn.appendChild(sp);
 
-    /* Simuler l'envoi (300ms) puis afficher la confirmation */
-    setTimeout(function() {
-      var waMsg   = buildWaMessage();
-      var waUrl   = 'https://wa.me/33663798756?text=' + encodeURIComponent(waMsg);
-
+    var v = function(id) { return document.getElementById(id).value.trim(); };
+    var waUrl = 'https://wa.me/33663798756?text=' + encodeURIComponent(buildWaMessage());
+    fetch('/api/demande-devis', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'rafraichisseur', prenom: v('prenom'), nom: v('nom'), email: v('email'), tel: v('tel'),
+        adresse: v('adresse'), ville: v('ville'), cp: v('cp'), date_debut: v('date_debut'), duree: v('duree'),
+        surface: v('surface'), quantite: v('quantite'), note: v('note'),
+        usage: (document.querySelector('input[name="usage"]:checked') || {}).value || ''
+      })
+    }).then(function(r) {
+      return r.json().catch(function() { return {}; }).then(function(d) { if (!r.ok || !d.ok) throw new Error(d.error || ''); });
+    }).then(function() {
       document.getElementById('wa-link').href = waUrl;
-      document.getElementById('confirm-text').textContent =
-        'Votre demande a bien été envoyée à notre équipe. Nous vous répondons sous 1h (7j/7, 8h–20h). ' +
-        'Cliquez sur WhatsApp pour continuer directement avec nous.';
-
       document.getElementById('form-panel').style.display    = 'none';
       document.getElementById('confirm-panel').style.display = 'block';
       window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      /* Ouvrir WhatsApp automatiquement */
-      setTimeout(function() {
-        window.open(waUrl, '_blank', 'noopener');
-      }, 600);
-    }, 300);
+    }).catch(function() {
+      btn.disabled = false;
+      btnText.textContent = 'Réessayer';
+      btnArrow.style.display = '';
+      sp.remove();
+      globalErr.innerHTML = 'L’envoi n’a pas marché. <a href="' + waUrl + '" target="_blank" rel="noopener">Envoyer par WhatsApp</a> ou appelez le <a href="tel:0663798756">06 63 79 87 56</a>.';
+      globalErr.classList.add('visible');
+    });
   });
 
 })();

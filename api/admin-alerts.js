@@ -135,6 +135,10 @@ module.exports = async (req, res) => {
       .in('city_id', cityIds).in('statut', ['panne', 'maintenance']);
     const stockIndispo = stockIndispoCount || 0;
 
+    // Demandes reçues par le site, pas encore traitées (onglet Notifications).
+    const { count: demandesCount } = await supabase
+      .from('demandes_site').select('id', { count: 'exact', head: true }).eq('statut', 'nouveau');
+
     // Panneau Communications : email/SMS jamais parti alors qu'il aurait dû,
     // ou dernier envoi en erreur — même définition d'anomalie que le
     // panneau détaillé (voir _lib/communicationsCockpit.js), pour que ce
@@ -155,6 +159,7 @@ module.exports = async (req, res) => {
       partenaire_litiges: partenaireLitigesCount || 0,
       stock_indisponible: stockIndispo,
       communications,
+      demandes: demandesCount || 0,
     });
   } catch (err) {
     console.error('[Admin alerts]', err.message);

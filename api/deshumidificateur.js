@@ -5,6 +5,7 @@
 const { getSupabase } = require('./_lib/supabase');
 const { sendBrevoEmail, sendBrevoSms } = require('./_lib/brevo');
 const { pushToAdmin } = require('./_lib/push');
+const { enregistrerDemande, notifierDemande } = require('./_lib/demandes');
 const { getClientIp, isRateLimited, recordFailedAttempt } = require('./_lib/ratelimit');
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -42,6 +43,10 @@ module.exports = async (req, res) => {
     await recordFailedAttempt(supabase, `deshu:${ip}`);
   } catch (_e) { /* ne jamais perdre une demande pour un souci de limitation */ }
 
+  const garde = await enregistrerDemande(supabase, {
+    source: 'deshumidificateur', titre: `Assèchement${pro ? ' · PRO' : ''}`, nom: prenom, tel,
+    details: [['Quoi', cause], ['Surface', surface], ['Ville', ville], ['Prix vu', estimation], ['Détail', message], ['Source', origine]],
+  });
   const telLien = `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a>`;
   const r = await sendBrevoEmail({
     to: process.env.CONTACT_EMAIL || 'contact@locair.fr',
@@ -56,8 +61,8 @@ module.exports = async (req, res) => {
 <p style="color:#4B5873;font-size:13px">Reçu le ${new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })} · locair.fr/location-deshumidificateur</p></div>`,
     senderName: "Loc'Air Site",
   });
-  pushToAdmin(supabase, { title: `💧 Assèchement${pro ? ' PRO' : ''}${pub ? ' (pub)' : ''} — ${prenom}`, body: `${surface} · ${ville} · ${tel}`, tag: `deshu-${Date.now()}` }).catch(() => {});
-  if (!r.ok) return res.status(502).json({ ok: false, error: 'L’envoi n’a pas marché.' });
+  notifierDemande(supabase, { title: `💧 Assèchement${pro ? ' PRO' : ''}${pub ? ' (pub)' : ''} — ${prenom}`, body: `${surface} · ${ville} · ${tel}`, tag: `deshu-${Date.now()}` }).catch(() => {});
+  if (!r.ok && !garde) return res.status(502).json({ ok: false, error: 'L’envoi n’a pas marché.' });
   // SMS de confirmation tout de suite (1 seul SMS : texte court, sans
   // caractère qui le ferait couper en plusieurs morceaux payants).
   const h = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false }));

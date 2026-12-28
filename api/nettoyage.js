@@ -6,7 +6,7 @@
 // « Nettoyage de climatiseur ».
 const { getSupabase } = require('./_lib/supabase');
 const { sendBrevoEmail, sendBrevoSms } = require('./_lib/brevo');
-const { pushToAdmin } = require('./_lib/push');
+const { enregistrerDemande, notifierDemande } = require('./_lib/demandes');
 const { getClientIp, isRateLimited, recordFailedAttempt } = require('./_lib/ratelimit');
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -45,7 +45,7 @@ module.exports = async (req, res) => {
   } catch (_e) { /* ne jamais perdre une demande pour un souci de limitation */ }
 
   const telLien = `<a href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${esc(tel)}</a>`;
-  let sujet, titre, lignes, push, sms = '';
+  let sujet, titre, lignes, push, demande, sms = '';
 
   if (pro) {
     const societe = clip(b.societe, 120);
@@ -56,6 +56,7 @@ module.exports = async (req, res) => {
     titre = 'Devis nettoyage — conciergerie / gestionnaire';
     lignes = ligne('Société', esc(societe)) + ligne('Parc', esc(parc || '—')) + ligne('Zone', esc(zone || '—'))
       + ligne('Téléphone', telLien) + ligne('E-mail', esc(email));
+    demande = { titre: 'Devis nettoyage · pro', nom: societe, details: [['Parc', parc], ['Zone', zone]] };
     push = { title: `🧼 Devis nettoyage — ${societe}`, body: `${parc || 'Parc ?'} · ${tel}` };
   } else {
     const formule = b.formule === 'pass' ? 'pass' : 'ponctuel';
@@ -85,6 +86,11 @@ module.exports = async (req, res) => {
     const jourCourt = date ? new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
     const heure = creneau.replace(/^.*\((.*)\)$/, '$1');
     sms = `Loc'Air : demande de nettoyage reçue${jourCourt ? ` pour le ${jourCourt}${heure ? ` (${heure})` : ''}` : ''}. On vous appelle pour confirmer. Rien à payer avant le nettoyage. 06 63 79 87 56`;
+    demande = {
+      titre: 'Nettoyage de clim', nom,
+      details: [['Formule', `${nomFormule} · ${n} split${n > 1 ? 's' : ''}`], ['Montant', montant], ['Date', `${dateFr}${creneau ? ` · ${creneau}` : ''}`],
+        ['Adresse', `${adresse}${secteur ? `, ${secteur}` : ''}`], ['Souci', soucis.join(', ')]],
+    };
     push = { title: `🧼 Nettoyage — ${nom}`, body: `${n} split${n > 1 ? 's' : ''} · ${dateFr} · ${tel}` };
   }
 
@@ -97,6 +103,8 @@ module.exports = async (req, res) => {
   lignes += ligne('Source', esc(origine));
   if (pub) sujet = sujet.replace('Nettoyage clim', 'Nettoyage clim · PUB');
 
+  demande.details.push(['Source', origine]);
+  const garde = await enregistrerDemande(supabase, { source: 'nettoyage', tel, email, ...demande });
   const r = await sendBrevoEmail({
     to: process.env.CONTACT_EMAIL || 'contact@locair.fr',
     subject: sujet,
@@ -108,8 +116,8 @@ module.exports = async (req, res) => {
 <p style="color:#4B5873;font-size:13px">Reçu le ${new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })} · locair.fr/nettoyage-climatiseur</p></div>`,
     senderName: "Loc'Air Site",
   });
-  pushToAdmin(supabase, { ...push, tag: `nettoyage-${Date.now()}` }).catch(() => {});
-  if (!r.ok) return res.status(502).json({ ok: false, error: 'L’envoi n’a pas marché. Appelez le 06 63 79 87 56.' });
+  notifierDemande(supabase, { ...push, tag: `nettoyage-${Date.now()}` }).catch(() => {});
+  if (!r.ok && !garde) return res.status(502).json({ ok: false, error: 'L’envoi n’a pas marché. Appelez le 06 63 79 87 56.' });
   let smsOk = false;
   if (sms) { try { smsOk = !!(await sendBrevoSms({ to: tel, content: sms })).ok; } catch (_e) { /* le SMS ne bloque jamais la demande */ } }
   return res.status(200).json({ ok: true, sms: smsOk });

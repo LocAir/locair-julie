@@ -1,11 +1,12 @@
 // Sites créés pour des artisans (hors Loc'Air) : quand un visiteur touche
 // « Envoyer par SMS » ou « Envoyer par e-mail », Loc'Air est prévenu ici
 // (notification admin + email). L'artisan reçoit la demande par le SMS ou
-// l'email du visiteur : ici, rien ne lui est envoyé et rien n'est enregistré.
+// l'email du visiteur : ici, rien ne lui est envoyé. La demande est gardée dans
+// demandes_site (admin → onglet Notifications).
 // Nouveau site d'artisan = une ligne dans SITES.
 const { getSupabase } = require('./_lib/supabase');
 const { sendBrevoEmail } = require('./_lib/brevo');
-const { pushToAdmin } = require('./_lib/push');
+const { enregistrerDemande, notifierDemande } = require('./_lib/demandes');
 const { getClientIp, isRateLimited, recordFailedAttempt } = require('./_lib/ratelimit');
 
 const SITES = {
@@ -66,8 +67,12 @@ module.exports = async (req, res) => {
     await recordFailedAttempt(supabase, cle);
   } catch (_e) { /* ne jamais perdre une demande pour un souci de limitation */ }
 
+  await enregistrerDemande(supabase, {
+    source: `artisan-${b.site}`, titre: `Devis ${besoin} · ${site.nom}`, nom, tel,
+    details: [['Logement', logement], ['Quand', quand], ['Code postal', cp], ['Détail', message], ['Envoyé à l’artisan par', canal]],
+  });
   const [, mail] = await Promise.all([
-    pushToAdmin(supabase, {
+    notifierDemande(supabase, {
       title: `📝 Devis ${besoin} — ${nom}`,
       body: `${site.nom} · ${quand} · ${cp} · ${tel}`,
       tag: `devis-site-${Date.now()}`,
