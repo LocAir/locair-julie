@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Location matériel de nettoyage professionnel Nice | Loc’Air</title>
+<meta name="description" content="Louez une machine de nettoyage professionnelle à Nice : injecteur-extracteur, monobrosse, nettoyeur vapeur, canon à ozone. Facile à transporter.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://www.locair.fr/location-materiel-nettoyage">
+<meta property="og:title" content="Location matériel de nettoyage professionnel Nice | Loc’Air">
+<meta property="og:description" content="Canapés, sols, cuisine, odeurs : la bonne machine pro, facile à transporter.">
+<meta property="og:url" content="https://www.locair.fr/location-materiel-nettoyage">
+<meta property="og:image" content="https://www.locair.fr/og-locair.png">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,500;0,9..40,700;0,9..40,900;1,9..40,900&display=swap">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Service","name":"Location de matériel de nettoyage professionnel","serviceType":"Location de machines de nettoyage","areaServed":["Nice"],"provider":{"@type":"LocalBusiness","name":"Loc'Air","telephone":"+33663798756","url":"https://www.locair.fr","address":{"@type":"PostalAddress","streetAddress":"1 Place de Tende","postalCode":"06300","addressLocality":"Nice","addressCountry":"FR"}}}
+</script>
+<!-- Location de machines de nettoyage. Rien n'est payé en ligne et aucun prix
+     n'est affiché (pas encore fixé par le propriétaire) : la demande part par
+     email + notification admin (api/materiel-nettoyage.js), Loc'Air rappelle. -->
+<style>
+:root{--vif:#1A5EDB;--fonce:#0D3FA0;--clair:#EFF4FD;--ink:#0E1726;--ink-2:#4B5873;--line:#E3E9F4;--mist:#F4F7FC;--err:#C4231A;--vert:#12B76A}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;font-weight:500;-webkit-font-smoothing:antialiased;line-height:1.5}
+button,input{font-family:inherit}
+:focus-visible{outline:3px solid rgba(26,94,219,.5);outline-offset:3px}
+.in{max-width:1120px;margin:0 auto;padding-left:20px;padding-right:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:100px;font-weight:700;font-size:17px;min-height:54px;padding:0 28px;cursor:pointer;text-decoration:none;background:var(--vif);color:#fff;transition:background .15s,transform .15s}
+.btn:hover{background:var(--fonce)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:default}
+
+.hd{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.04em;color:var(--vif);text-decoration:none}
+.hd-tel{font-weight:700;color:var(--ink);text-decoration:none;padding:10px 0}
+
+h1,h2,h3{font-weight:900;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.4vw,66px);letter-spacing:-.05em;line-height:1}
+h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.045em;line-height:1.05}
+
+/* 1 · Le choix : ce qu'on nettoie, la machine passe */
+.choix{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:48px;grid-template-areas:"titre scene" "onglets scene" "fiche scene";grid-template-rows:auto auto 1fr;padding-top:20px;padding-bottom:88px}
+.titre{grid-area:titre}
+.onglets{grid-area:onglets;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:28px 0}
+.onglets button{min-height:52px;border:1.5px solid var(--line);border-radius:100px;background:#fff;color:var(--ink);font-weight:700;font-size:15px;line-height:1.15;padding:6px 12px;cursor:pointer;transition:background .15s,border-color .15s}
+.onglets button:hover{border-color:var(--vif)}
+.onglets button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.fiche{grid-area:fiche}
+.fiche h2{font-size:28px;letter-spacing:-.035em}
+.fiche p{color:var(--ink-2);font-size:17px;margin:6px 0 22px;max-width:44ch}
+.scenes{grid-area:scene;position:relative;aspect-ratio:9/7;border-radius:32px;overflow:hidden;background:var(--clair);align-self:start}
+.scene{position:absolute;inset:0;visibility:hidden}
+.scene.vue{visibility:visible}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sale{clip-path:inset(0 0 0 0)}
+.engin{transform:translateX(-62%)}
+.vue.passe .sale{clip-path:inset(0 0 0 62%);transition:clip-path 1.5s cubic-bezier(.45,.05,.25,1)}
+.vue.passe .engin{transform:none;transition:transform 1.5s cubic-bezier(.45,.05,.25,1)}
+
+/* 2 · Les machines */
+.gamme{background:var(--mist);padding:80px 0}
+.gamme dl{margin:36px 0 0}
+.gamme dl>div{display:grid;grid-template-columns:1.1fr 1.5fr .8fr;gap:8px 32px;align-items:baseline;padding:24px 0;border-top:1.5px solid #D5DEEE}
+.gamme dt{font-weight:900;font-size:22px;letter-spacing:-.03em;line-height:1.15}
+.gamme dd{margin:0;color:var(--ink-2);font-size:17px}
+.gamme dd.force{color:var(--ink);font-weight:700}
+
+/* 3 · Étapes + ozone */
+.suite{display:grid;grid-template-columns:1fr 1fr;gap:64px;padding-top:88px;padding-bottom:88px}
+.pas{list-style:none;counter-reset:n;margin:28px 0 0;padding:0}
+.pas li{counter-increment:n;display:flex;gap:18px;align-items:baseline;font-size:20px;font-weight:700;padding:10px 0}
+.pas li::before{content:counter(n);color:var(--vif);font-weight:900;font-size:34px;letter-spacing:-.05em;line-height:1;min-width:24px}
+.ozone{background:var(--clair);border-radius:32px;padding:36px}
+.ozone h2{font-size:30px}
+.ozone ul{margin:18px 0 0;padding:0 0 0 20px;font-size:17px}
+.ozone li{margin:8px 0}
+.ozone li::marker{color:var(--vif)}
+
+/* 4 · Dernier appel */
+.fin{background:var(--ink);color:#fff;text-align:center;padding:72px 20px}
+.fin .btn{margin-top:26px}
+.pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;font-size:14px;color:var(--ink-2);padding-top:26px;padding-bottom:36px}
+.pied a{color:inherit}
+
+/* Demande : 1 écran = 1 question */
+dialog{border:0;padding:0;color:var(--ink);background:#fff;width:min(520px,100vw);border-radius:28px;max-height:92dvh;overflow:auto}
+dialog::backdrop{background:rgba(14,23,38,.6)}
+.haut{display:flex;justify-content:space-between;padding:14px 14px 0}
+.haut button{min-width:48px;height:48px;border:0;background:none;color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;border-radius:100px;padding:0 12px}
+.haut button:hover{background:var(--mist)}
+.haut .croix{font-size:28px;line-height:1}
+.q{padding:10px 28px 32px}
+.q h2{font-size:34px;margin-bottom:22px}
+.q p{color:var(--ink-2);margin:0 0 20px}
+.rep{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:18px;padding:16px 18px;margin-bottom:8px;font-size:17px;font-weight:700;cursor:pointer}
+.rep:hover,.rep[aria-pressed="true"]{border-color:var(--vif);background:var(--clair)}
+.rep small{display:block;font-size:15px;font-weight:500;color:var(--ink-2)}
+.champ{display:block;font-weight:700;margin-bottom:16px}
+.champ input{display:block;width:100%;height:56px;margin-top:6px;border:1.5px solid #B9C5DB;border-radius:16px;padding:0 16px;font-size:18px;font-weight:700;color:var(--ink)}
+.q .btn{width:100%;margin-top:6px}
+.q .err{color:var(--err);font-weight:700;margin:12px 0 0}
+.q .err:empty{display:none}
+.q .err a{color:inherit}
+.piege{position:absolute;left:-9999px}
+[hidden]{display:none!important}
+
+@media(max-width:860px){
+  .choix{grid-template-columns:minmax(0,1fr);grid-template-areas:"titre" "onglets" "scene" "fiche";grid-template-rows:none;padding-top:8px;padding-bottom:64px}
+  .onglets{margin:20px 0 14px}
+  .onglets button{min-height:46px}
+  .scenes{aspect-ratio:9/6;border-radius:24px;margin-bottom:18px}
+  .fiche h2{font-size:25px}
+  .fiche p{font-size:16px;margin-bottom:16px}
+  .fiche .btn{width:100%}
+  .gamme{padding:60px 0}
+  .gamme dl>div{grid-template-columns:1fr;gap:4px;padding:20px 0}
+  .suite{grid-template-columns:minmax(0,1fr);gap:48px;padding-top:60px;padding-bottom:60px}
+  .ozone{padding:28px 24px;border-radius:24px}
+}
+@media(max-width:560px){
+  dialog{margin:auto 0 0;max-width:none;border-radius:28px 28px 0 0}
+  .q{padding:6px 20px calc(24px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.vue.passe .sale,.vue.passe .engin,.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="in hd">
+  <a href="/" class="logo">Loc<em>’Air</em></a>
+  <a class="hd-tel" href="tel:+33663798756">06 63 79 87 56</a>
+</header>
+
+<main>
+<section class="in choix">
+  <h1 class="titre">Louez la machine qui nettoie vraiment.</h1>
+
+  <div class="onglets" role="tablist" aria-label="Que voulez-vous nettoyer ?">
+    <button type="button" role="tab" id="o0" aria-controls="fiche" aria-selected="true">Canapés et tapis</button>
+    <button type="button" role="tab" id="o1" aria-controls="fiche" aria-selected="false" tabindex="-1">Grands sols</button>
+    <button type="button" role="tab" id="o2" aria-controls="fiche" aria-selected="false" tabindex="-1">Cuisine et sanitaires</button>
+    <button type="button" role="tab" id="o3" aria-controls="fiche" aria-selected="false" tabindex="-1">Mauvaises odeurs</button>
+  </div>
+
+  <div class="scenes" aria-hidden="true">
+    <!-- Canapé + injecteur-extracteur -->
+    <div class="scene vue">
+      <svg viewBox="0 0 900 700" preserveAspectRatio="xMidYMax slice">
+        <rect width="900" height="700" fill="#DCE7FB"/><rect y="470" width="900" height="230" fill="#8FB0EC"/>
+        <g fill="#F7FAFF"><rect x="150" y="215" width="640" height="210" rx="44"/><rect x="100" y="300" width="110" height="205" rx="44"/><rect x="730" y="300" width="110" height="205" rx="44"/><rect x="190" y="365" width="560" height="140" rx="24"/></g>
+        <path d="M470 235v262M200 368h540" stroke="#C7D6F2" stroke-width="5" fill="none"/>
+        <path d="M150 505v26M790 505v26" stroke="#0E1726" stroke-width="14" stroke-linecap="round"/>
+      </svg>
+      <svg class="sale" viewBox="0 0 900 700" preserveAspectRatio="xMidYMax slice">
+        <rect y="470" width="900" height="230" fill="#8D8B86"/>
+        <g fill="#CFC4AF"><rect x="150" y="215" width="640" height="210" rx="44"/><rect x="100" y="300" width="110" height="205" rx="44"/><rect x="730" y="300" width="110" height="205" rx="44"/><rect x="190" y="365" width="560" height="140" rx="24"/></g>
+        <path d="M470 235v262M200 368h540" stroke="#A99B82" stroke-width="5" fill="none"/>
+        <g fill="#9A8156"><path d="M600 270c40-22 92-6 88 28s-54 40-86 28-36-40-2-56z"/><path d="M640 420c36-10 74 6 66 30s-70 26-88 8-10-32 22-38z"/><circle cx="560" cy="440" r="14"/><circle cx="715" cy="345" r="10"/><path d="M300 270c30-20 80 0 70 28s-90 20-70-28z"/></g>
+        <g fill="#6F6A60"><ellipse cx="690" cy="610" rx="90" ry="24"/><ellipse cx="840" cy="560" rx="46" ry="13"/><ellipse cx="240" cy="620" rx="80" ry="22"/></g>
+        <path d="M150 505v26M790 505v26" stroke="#0E1726" stroke-width="14" stroke-linecap="round"/>
+      </svg>
+      <svg class="engin" viewBox="0 0 900 700" preserveAspectRatio="xMidYMax slice">
+        <path d="M250 440C250 330 400 300 470 400" fill="none" stroke="#0E1726" stroke-width="16" stroke-linecap="round"/>
+        <path d="M455 380L545 590" stroke="#0E1726" stroke-width="16" stroke-linecap="round"/><path d="M505 586h84l14 34h-112z" fill="#0E1726"/>
+        <rect x="150" y="430" width="200" height="180" rx="28" fill="#1A5EDB"/><rect x="170" y="380" width="160" height="70" rx="22" fill="#fff"/><path d="M150 520h200" stroke="#0D3FA0" stroke-width="8"/>
+        <circle cx="195" cy="617" r="27" fill="#0E1726"/><circle cx="308" cy="617" r="27" fill="#0E1726"/><circle cx="195" cy="617" r="9" fill="#fff"/><circle cx="308" cy="617" r="9" fill="#fff"/>
+      </svg>
+    </div>
+    <!-- Carrelage + monobrosse -->
+    <div class="scene">
+      <svg viewBox="0 0 900 700" preserveAspectRatio="xMidYMax slice">
+        <rect width="900" height="700" fill="#DCE7FB"/><rect y="330" width="900" height="370" fill="#F7FAFF"/>
+        <path d="M0 385h900M0 465h900M0 575h900M450 330v370M360 330L230 700M540 330l130 370M270 330L10 700M630 330l260 370M180 330L0 510M720 330l180 180M90 330L0 390M810 330l90 60" stroke="#B9CCF0" stroke-width="5"/>
+        <rect y="318" width="900" height="16" fill="#1A5EDB"/>
+      </svg>
+      <svg class="sale" viewBox="0 0 900 700" preserveAspectRatio="xMidYMax slice">
+        <rect y="334" width="900" height="366" fill="#B5AA97"/>
+        <path d="M0 385h900M0 465h900M0 575h900M450 334v366M360 334L230 700M540 334l130 366M270 334L10 700M630 334l260 366M180 334L0 510M720 334l180 180M90 334L0 390M810 334l90 60" stroke="#6F6452" stroke-width="7"/>
+        <g fill="#85775E"><ellipse cx="730" cy="520" rx="96" ry="24"/><ellipse cx="640" cy="420" rx="54" ry="12"/><ellipse cx="820" cy="640" rx="70" ry="20"/><ellipse cx="260" cy="520" rx="90" ry="24"/></g>
+      </svg>
+      <svg class="engin" viewBox="0 0 900 700" preserveAspectRatio="xMidYMax slice">
+        <path d="M455 520L300 190" stroke="#0E1726" stroke-width="20" stroke-linecap="round"/><path d="M258 206l74-34" stroke="#0E1726" stroke-width="26" stroke-linecap="round"/>
+        <rect x="325" y="270" width="92" height="150" rx="22" fill="#fff" stroke="#0E1726" stroke-width="8" transform="rotate(-25 371 345)"/>
+        <rect x="395" y="440" width="130" height="100" rx="26" fill="#1A5EDB"/><path d="M330 596c0-50 40-72 130-72s130 22 130 72z" fill="#0D3FA0"/><rect x="318" y="592" width="284" height="28" rx="10" fill="#0E1726"/>
+      </svg>
+    </div>
+    <!-- Faïence + vapeur -->
+    <div class="scene">
+      <svg viewBox="0 0 900 700" preserveAspectRatio="xMidYMax slice">
+        <defs><pattern id="fa" width="120" height="80" patternUnits="userSpaceOnUse"><rect width="120" height="80" fill="#C4D5F5"/><rect x="3" y="3" width="114" height="74" rx="4" fill="#F7FAFF"/></pattern></defs>
+        <rect width="900" height="560" fill="url(#fa)"/><rect y="560" width="900" height="140" fill="#1A5EDB"/><rect y="545" width="900" height="26" fill="#fff"/>
+        <path d="M720 545V400c0-60-90-60-90-6v16" fill="none" stroke="#6D7C98" stroke-width="20" stroke-linecap="round"/>
+      </svg>
+      <svg class="sale" viewBox="0 0 900 700" preserveAspectRatio="xMidYMax slice">
+        <defs><pattern id="fs" width="120" height="80" patternUnits="userSpaceOnUse"><rect width="120" height="80" fill="#5F553F"/><rect x="6" y="6" width="108" height="68" rx="4" fill="#DDD3BD"/></pattern></defs>
+        <rect width="900" height="545" fill="url(#fs)"/><rect y="545" width="900" height="26" fill="#C9BC9F"/>
+        <path d="M720 545V400c0-60-90-60-90-6v16" fill="none" stroke="#8A7D65" stroke-width="20" stroke-linecap="round"/>
+        <g fill="#A58A55"><path d="M790 90c46-8 74 26 50 54s-20 96-34 96-6-60-30-80-26-64 14-70z"/><path d="M640 200c26-8 46 12 34 34s-10 60-20 60-6-40-20-52-14-36 6-42z"/><path d="M200 130c40-8 60 24 42 48s-14 80-26 80-6-52-26-68-24-54 10-60z"/></g>
+      </svg>
+      <svg class="engin" viewBox="0 0 900 700" preserveAspectRatio="xMidYMax slice">
+        <g fill="#fff"><circle cx="520" cy="236" r="52"/><circle cx="560" cy="180" r="42"/><circle cx="500" cy="160" r="36"/><circle cx="550" cy="296" r="36"/></g>
+        <path d="M220 470C120 330 230 290 330 330" fill="none" stroke="#0E1726" stroke-width="16" stroke-linecap="round"/>
+        <path d="M325 332l135-82" stroke="#0E1726" stroke-width="26" stroke-linecap="round"/><path d="M455 206l34 60" stroke="#1A5EDB" stroke-width="28" stroke-linecap="round"/>
+        <rect x="120" y="455" width="250" height="150" rx="44" fill="#fff" stroke="#0E1726" stroke-width="8"/><path d="M190 455c0-46 110-46 110 0" fill="none" stroke="#0E1726" stroke-width="16"/><circle cx="310" cy="530" r="30" fill="#EFF4FD" stroke="#0E1726" stroke-width="7"/><path d="M310 530l14-16" stroke="#1A5EDB" stroke-width="7" stroke-linecap="round"/><rect x="155" y="512" width="90" height="16" rx="8" fill="#1A5EDB"/>
+        <circle cx="175" cy="615" r="26" fill="#0E1726"/><circle cx="315" cy="615" r="26" fill="#0E1726"/>
+      </svg>
+    </div>
+    <!-- Pièce enfumée + ozone -->
+    <div class="scene">
+      <svg viewBox="0 0 900 700" preserveAspectRatio="xMidYMax slice">
+        <rect width="900" height="700" fill="#EFF4FD"/><rect y="540" width="900" height="160" fill="#8FB0EC"/>
+        <rect x="110" y="110" width="220" height="250" rx="10" fill="#fff"/><path d="M128 128h84v98h-84zM228 128h84v98h-84zM128 244h84v98h-84zM228 244h84v98h-84z" fill="#9CC0FA"/>
+        <path d="M690 200v340M640 540h100" stroke="#0E1726" stroke-width="12" stroke-linecap="round"/><path d="M640 120h100l40 100H600z" fill="#1A5EDB"/>
+      </svg>
+      <svg class="sale" viewBox="0 0 900 700" preserveAspectRatio="xMidYMax slice">
+        <rect width="900" height="700" fill="#A79C86" opacity=".72"/>
+        <g fill="none" stroke="#6F6452" stroke-width="22" stroke-linecap="round" opacity=".55"><path d="M600 420c60-60 100 40 160-10s90 10 120-10"/><path d="M590 300c50-50 90 30 150-10s90 20 140-14"/><path d="M620 90c50-40 90 30 140-6s80 10 110-6"/><path d="M80 420c60-60 100 40 160-10s110 40 170-10"/><path d="M60 200c50-50 90 30 150-10s90 20 140-14"/></g>
+      </svg>
+      <svg class="engin" viewBox="0 0 900 700" preserveAspectRatio="xMidYMax slice">
+        <path d="M250 370c0-60 130-60 130 0" fill="none" stroke="#0E1726" stroke-width="18"/>
+        <rect x="170" y="366" width="290" height="240" rx="32" fill="#1A5EDB"/><circle cx="375" cy="486" r="84" fill="#0E1726"/><circle cx="375" cy="486" r="64" fill="#fff"/><path d="M375 486c-6-44 30-58 40-40s-14 34-40 40c42-14 64 18 50 34s-38-8-50-34c18 40-12 64-30 52s4-36 30-52c-42 6-60-28-44-42s36 14 44 42z" fill="#1A5EDB"/>
+        <circle cx="222" cy="426" r="16" fill="#fff"/><rect x="204" y="470" width="36" height="12" rx="6" fill="#9CC0FA"/><rect x="204" y="496" width="36" height="12" rx="6" fill="#9CC0FA"/>
+        <rect x="200" y="604" width="50" height="18" rx="6" fill="#0E1726"/><rect x="380" y="604" width="50" height="18" rx="6" fill="#0E1726"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="fiche" id="fiche" role="tabpanel" aria-labelledby="o0">
+    <h2 id="fNom">Injecteur-extracteur</h2>
+    <p id="fTxt">Il injecte l’eau et aspire la saleté au cœur du tissu.</p>
+    <button class="btn" type="button" id="louer">Louer cette machine</button>
+  </div>
+</section>
+
+<section class="gamme">
+  <div class="in">
+    <h2>Du matériel de pro, facile à transporter</h2>
+    <dl>
+      <div><dt>Injecteur-extracteur</dt><dd>Canapés, tapis, moquettes, sièges auto</dd><dd class="force">1&nbsp;200&nbsp;W et plus</dd></div>
+      <div><dt>Monobrosse ou autolaveuse</dt><dd>Carrelage et béton&nbsp;: décaper, poncer, laver</dd><dd class="force">Grandes surfaces</dd></div>
+      <div><dt>Nettoyeur vapeur</dt><dd>Sanitaires, cuisines, joints</dd><dd class="force">6 bars et plus, sans chimie</dd></div>
+      <div><dt>Canon à ozone</dt><dd>Odeurs de tabac, d’animaux ou de brûlé</dd><dd class="force">Même après un sinistre</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="in suite">
+  <div>
+    <h2>Comment ça se passe</h2>
+    <ol class="pas">
+      <li>Vous choisissez la machine.</li>
+      <li>On vous rappelle avec le prix.</li>
+      <li>Vous l’emportez, vous nettoyez.</li>
+    </ol>
+  </div>
+  <div class="ozone">
+    <h2>Ozone&nbsp;: jamais dans une pièce occupée</h2>
+    <ul>
+      <li>Sortez tout le monde&nbsp;: personnes, animaux et plantes.</li>
+      <li>Fermez la pièce pendant le traitement.</li>
+      <li>Aérez bien avant de revenir.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="fin">
+  <h2>Un doute sur la machine&nbsp;?</h2>
+  <button class="btn" type="button" id="doute">Être conseillé</button>
+</section>
+</main>
+
+<footer class="in pied">
+  <span>Loc’Air, 1 Place de Tende, 06300 Nice. SIRET 853 730 562 00024</span>
+  <span><a href="/mentions-legales">Mentions légales</a> &nbsp; <a href="/confidentialite">Confidentialité</a></span>
+</footer>
+
+<dialog id="dlg" aria-label="Demande de location">
+  <div class="haut">
+    <button type="button" id="retour">Retour</button>
+    <button type="button" class="croix" id="fermer" aria-label="Fermer">×</button>
+  </div>
+  <section class="q" data-e="machine">
+    <h2>Quelle machine&nbsp;?</h2>
+    <button class="rep" type="button" data-v="Injecteur-extracteur">Injecteur-extracteur<small>Canapés et tapis</small></button>
+    <button class="rep" type="button" data-v="Monobrosse ou autolaveuse">Monobrosse ou autolaveuse<small>Grands sols</small></button>
+    <button class="rep" type="button" data-v="Nettoyeur vapeur">Nettoyeur vapeur<small>Cuisine et sanitaires</small></button>
+    <button class="rep" type="button" data-v="Canon à ozone">Canon à ozone<small>Mauvaises odeurs</small></button>
+    <button class="rep" type="button" data-v="Je ne sais pas">Je ne sais pas</button>
+  </section>
+  <section class="q" data-e="quand" hidden>
+    <h2>Pour quand&nbsp;?</h2>
+    <button class="rep" type="button" data-v="Au plus vite">Au plus vite</button>
+    <button class="rep" type="button" data-v="Cette semaine">Cette semaine</button>
+    <button class="rep" type="button" data-v="Plus tard">Plus tard</button>
+  </section>
+  <section class="q" data-e="contact" hidden>
+    <h2>On vous rappelle</h2>
+    <form id="form" novalidate>
+      <p id="rappel"></p>
+      <label class="champ">Prénom<input id="prenom" autocomplete="given-name" maxlength="80" enterkeyhint="next"></label>
+      <label class="champ">Téléphone<input id="tel" type="tel" autocomplete="tel" maxlength="20" placeholder="06 12 34 56 78" enterkeyhint="done"></label>
+      <input class="piege" id="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn" id="envoyer">Être rappelé</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </section>
+  <section class="q" data-e="fini" hidden>
+    <h2 id="merci" tabindex="-1">C’est envoyé.</h2>
+    <p>On vous rappelle entre 8h et 20h, avec le prix. Rien à payer pour l’instant.</p>
+    <button class="btn" type="button" id="finir">Fermer</button>
+  </section>
+</dialog>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var tous = function (s) { return [].slice.call(document.querySelectorAll(s)); };
+  // Les noms doivent rester les mêmes que dans api/materiel-nettoyage.js.
+  var M = [
+    ['Injecteur-extracteur', 'Il injecte l’eau et aspire la saleté au cœur du tissu.'],
+    ['Monobrosse ou autolaveuse', 'Elle décape, ponce ou lave le carrelage et le béton.'],
+    ['Nettoyeur vapeur', 'La vapeur décolle le gras et nettoie les joints, sans chimie.'],
+    ['Canon à ozone', 'Il neutralise les odeurs de tabac, d’animaux et de brûlé.']
+  ];
+  var ici = 0, onglets = tous('.onglets button'), scenes = tous('.scene');
+
+  function passer(s) { s.classList.remove('passe'); void s.offsetWidth; s.classList.add('passe'); }
+  function choisir(i) {
+    ici = i;
+    onglets.forEach(function (o, k) { o.setAttribute('aria-selected', String(k === i)); o.tabIndex = k === i ? 0 : -1; });
+    scenes.forEach(function (s, k) { s.classList.toggle('vue', k === i); });
+    passer(scenes[i]);
+    $('fNom').textContent = M[i][0]; $('fTxt').textContent = M[i][1];
+    $('fiche').setAttribute('aria-labelledby', 'o' + i);
+  }
+  onglets.forEach(function (o, i) {
+    o.addEventListener('click', function () { choisir(i); });
+    o.addEventListener('keydown', function (e) {
+      var p = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!p) return;
+      e.preventDefault(); var n = (i + p + 4) % 4; choisir(n); onglets[n].focus();
+    });
+  });
+  setTimeout(function () { passer(scenes[ici]); }, 350);
+
+  // ---- Demande ----
+  var dlg = $('dlg'), d = {}, chemin = [];
+  function montre(e) {
+    chemin.push(e);
+    tous('.q').forEach(function (q) { q.hidden = q.dataset.e !== e; });
+    $('retour').style.visibility = chemin.length > 1 && e !== 'fini' ? '' : 'hidden';
+    if (d.machine) $('rappel').textContent = (d.machine === 'Je ne sais pas' ? 'On vous conseille la bonne machine' : d.machine) + (d.quand ? ', ' + d.quand.toLowerCase() : '') + '.';
+    tous('.rep').forEach(function (r) { r.setAttribute('aria-pressed', String(r.dataset.v === d[r.closest('.q').dataset.e])); });
+    if (e === 'contact') $('prenom').focus();
+    else if (e === 'fini') $('merci').focus();
+    else dlg.querySelector('.q:not([hidden]) .rep').focus();
+  }
+  function ouvrir(machine) { d = { machine: machine }; chemin = []; $('err').textContent = ''; dlg.showModal(); montre('quand'); }
+  $('louer').addEventListener('click', function () { ouvrir(M[ici][0]); chemin.unshift('machine'); $('retour').style.visibility = ''; });
+  $('doute').addEventListener('click', function () { ouvrir('Je ne sais pas'); });
+  $('retour').addEventListener('click', function () { chemin.pop(); montre(chemin.pop()); });
+  $('fermer').onclick = $('finir').onclick = function () { dlg.close(); };
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  tous('.rep').forEach(function (r) {
+    r.addEventListener('click', function () {
+      var q = r.closest('.q').dataset.e; d[q] = r.dataset.v;
+      montre(q === 'machine' ? 'quand' : 'contact');
+    });
+  });
+
+  $('form').addEventListener('input', function () { $('err').textContent = ''; });
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = $('envoyer'), err = $('err'), prenom = $('prenom').value.trim(), tel = $('tel').value.trim();
+    if (b.disabled) return;
+    err.textContent = '';
+    if (!prenom) { err.textContent = 'Indiquez votre prénom.'; return $('prenom').focus(); }
+    var c = tel.replace(/\D/g, '');
+    if (!(/^0\d{9}$/.test(c) || (/^(\+|00)/.test(tel) && c.length >= 10))) { err.textContent = 'Il faut un numéro à 10 chiffres.'; return $('tel').focus(); }
+    b.disabled = true; b.textContent = 'Envoi…';
+    fetch('/api/materiel-nettoyage', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ machine: d.machine, quand: d.quand, prenom: prenom, tel: tel, site_web: $('site_web').value }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) throw 0;
+        $('merci').textContent = 'C’est envoyé, ' + prenom.split(' ')[0] + '.';
+        montre('fini');
+      })
+      .catch(function () { err.innerHTML = 'L’envoi n’a pas marché. Appelez le <a href="tel:+33663798756">06 63 79 87 56</a>.'; })
+      .then(function () { b.disabled = false; b.textContent = 'Être rappelé'; });
+  });
+})();
+</script>
+</body>
+</html>

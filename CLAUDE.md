@@ -425,6 +425,17 @@ demande, ligne « Prix vu » de l'e-mail) ; « Ouvert maintenant » (8h–20h) o
 « rappel dès 8h » en haut ; sur téléphone, barre du bas 📞 + Réserver (cachée
 sur le calculateur) ; blocs qui apparaissent au défilement.
 
+## Location de matériel de nettoyage (29/12/2026)
+
+Page `location-materiel-nettoyage.html` : 4 machines pro choisies par le
+propriétaire (injecteur-extracteur 1 200 W et plus ; monobrosse ou autolaveuse
+compacte ; nettoyeur vapeur 6 bars et plus ; canon à ozone). Le client vient
+chercher la machine. **Aucun prix ni caution fixés** : la page dit « on vous
+rappelle avec le prix », ne rien inventer. La demande part par email +
+notification admin (`api/materiel-nettoyage.js`). **Ne pas mettre en ligne
+sans l'accord du propriétaire** (prix, machines achetées, lieu de retrait).
+Ozone : toujours garder les consignes de sécurité sur la page.
+
 ## Tarification dynamique (Click & Collect)
 
 Réglages et barrières dans `api/_lib/tarifDynamique.js` (seul endroit où
