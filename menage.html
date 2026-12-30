@@ -45,7 +45,7 @@
       <label class="opt"><input type="radio" name="type" value="regulier"><span>Chez moi, régulièrement</span></label>
       <label class="opt"><input type="radio" name="type" value="fond"><span>À fond, une fois</span></label>
     </div></fieldset>
-    <fieldset><legend>Combien de pièces ?</legend><div class="opts quatre">
+    <fieldset><legend>Combien de pièces ? <small>Sans la cuisine ni la salle de bain.</small></legend><div class="opts quatre">
       <label class="opt"><input type="radio" name="taille" value="studio"><span>1</span></label>
       <label class="opt"><input type="radio" name="taille" value="t2" checked><span>2</span></label>
       <label class="opt"><input type="radio" name="taille" value="t3"><span>3</span></label>
@@ -57,6 +57,14 @@
 </div></section>
 
 <section class="bloc"><div class="wrap">
+  <h2>Ce qu’on nettoie</h2>
+  <div class="fait">
+    <div><h3>À chaque visite</h3><ul><li>Sols aspirés et lavés</li><li>Poussière</li><li>Cuisine : plan de travail, plaques, évier</li><li>Salle de bain et toilettes</li><li>Lits refaits avec votre linge</li><li>Poubelles vidées</li></ul></div>
+    <div class="plus"><h3>À fond, en plus</h3><ul><li>Intérieur du four et du frigo</li><li>Intérieur des placards vides</li><li>Vitres à l’intérieur</li><li>Portes et plinthes</li><li>Joints et calcaire</li></ul></div>
+  </div>
+</div></section>
+
+<section class="bloc gris"><div class="wrap">
   <h2>Vous n’avez rien à gérer</h2>
   <ol class="etapes3">
     <li><b>Vous réservez</b><span>En une minute, sans payer.</span></li>
@@ -65,12 +73,12 @@
   </ol>
 </div></section>
 
-<section class="bloc gris"><div class="wrap deux">
+<section class="bloc"><div class="wrap deux">
   <h2>Avant de réserver</h2>
   <div>
     <details><summary>Qui vient chez moi ?</summary><p>Un professionnel indépendant. Il a réussi un ménage d’essai avant de venir chez un client.</p></details>
     <details><summary>Pourquoi la 1re visite est plus chère ?</summary><p>En régulier, on commence par un ménage à fond. Ensuite il suffit d’entretenir : le prix baisse.</p></details>
-    <details><summary>Le linge est compris ?</summary><p>Non. Dites-le-nous au téléphone si vous en avez besoin.</p></details>
+    <details><summary>Le linge est compris ?</summary><p>Non. On refait les lits avec votre linge propre, on ne le lave pas.</p></details>
     <details><summary>Ai-je droit au crédit d’impôt ?</summary><p>Non, pas avec nous pour le moment.</p></details>
     <details><summary>Plus de 4 pièces, ou plusieurs logements ?</summary><p>Appelez le <a href="tel:+33663798756">06 63 79 87 56</a>, 7j/7 de 8h à 20h. On fait le prix avec vous.</p></details>
   </div>
@@ -104,14 +112,15 @@
     <button type="button" class="carte" data-k="moment" data-v="Après-midi">Après-midi</button></section>
   <section class="q" data-e="adresse"><label class="t" for="adresse">À quelle adresse ?</label>
     <input class="c" id="adresse" autocomplete="street-address" maxlength="200" placeholder="12 rue de France, Nice" enterkeyhint="next">
-    <p class="err" id="errAdr" role="alert" hidden>Indiquez l’adresse et la ville.</p>
+    <div class="sugg" id="sugg"></div>
+    <p class="err" id="errAdr" role="alert" hidden></p>
     <div class="suite"><button type="button" class="btn" id="adrOk">Continuer</button></div></section>
   <section class="q" data-e="vous"><h2>On vous appelle où ?</h2>
     <div class="recap"><b id="rPrix"></b><span id="rTxt"></span></div>
     <label class="lab" for="nom">Prénom</label><input class="c" id="nom" autocomplete="given-name" maxlength="80">
     <label class="lab" for="tel">Téléphone</label><input class="c" id="tel" type="tel" autocomplete="tel" maxlength="30">
     <p class="err" id="err" role="alert" hidden></p>
-    <div class="suite"><button class="btn" id="go">Envoyer ma demande</button><p class="note">Rien à payer maintenant.</p></div></section>
+    <div class="suite"><button class="btn" id="go">Envoyer ma demande</button><p class="note">Rien à payer maintenant. <a href="/confidentialite" target="_blank" rel="noopener">Vos données</a></p></div></section>
   <section class="q" data-e="fini"><div class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>C’est noté.</h2>
     <p>On vous appelle pour confirmer. <span id="smsOk" hidden>Un SMS vient de partir.</span></p>
     <div id="photos" hidden><p style="margin-bottom:14px">Envoyez-nous quelques photos : on vous donne le prix plus vite.</p><a class="btn" id="wa" target="_blank" rel="noopener">Photos par WhatsApp</a></div></section>
@@ -138,7 +147,7 @@
     var p = PRIX[d.taille];
     if (d.type === 'airbnb') return [p[0], 'par ménage'];
     if (d.type === 'fond') return [p[1], 'une seule fois'];
-    return [p[1], 'la 1re visite, puis ' + p[0] + ' €'];
+    return [p[0], 'par visite · la 1re, à fond : ' + p[1] + ' €'];
   }
   function calcul() {
     d.type = choix.elements.type.value; d.taille = choix.elements.taille.value;
@@ -163,14 +172,32 @@
       $('rTxt').textContent = (d.etat === SALE ? '' : p[1] + ' · ') + new Date(d.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + d.moment.toLowerCase();
     }
     resa.scrollTop = 0;
+    var t = e === 'adresse' ? $('adresse') : document.querySelector('.q[data-e=' + e + '] h2, .q[data-e=' + e + '] .t');
+    if (e !== 'adresse') t.tabIndex = -1;
+    t.focus();
   }
-  function suivant() { var o = ordre(); voir(o[o.indexOf(etape) + 1]); }
+  function suivant() { var o = ordre(), e = o[o.indexOf(etape) + 1]; avancer(e); }
+  // pas = nombre d'écrans ouverts, pour revenir proprement à la page en fermant.
+  var pas = 0;
+  function avancer(e) { pas++; history.pushState({ menage: e, pas: pas }, ''); voir(e); }
   function demain() { var x = new Date(); x.setDate(x.getDate() + 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
 
-  choix.addEventListener('submit', function (ev) { ev.preventDefault(); calcul(); $('date').min = demain(); resa.showModal(); document.body.style.overflow = 'hidden'; voir(ordre()[0]); });
-  resa.addEventListener('close', function () { document.body.style.overflow = ''; });
-  $('fermer').onclick = function () { resa.close(); };
-  $('retour').onclick = function () { var o = ordre(); voir(o[o.indexOf(etape) - 1]); };
+  choix.addEventListener('submit', function (ev) { ev.preventDefault(); calcul(); $('date').min = demain(); resa.showModal(); document.body.style.overflow = 'hidden'; pas = 0; avancer(ordre()[0]); });
+  // Le « retour » du téléphone = question d'avant, puis ferme la réservation.
+  function fermer() { if (resa.open) resa.close(); }
+  resa.addEventListener('close', function () {
+    document.body.style.overflow = '';
+    if (pas) { history.go(-pas); pas = 0; }
+  });
+  window.addEventListener('popstate', function (ev) {
+    if (!resa.open) return;
+    var e = ev.state && ev.state.menage;
+    pas = (ev.state && ev.state.pas) || 0;
+    if (!e || etape === 'fini') return fermer();
+    voir(e);
+  });
+  $('fermer').onclick = fermer;
+  $('retour').onclick = function () { history.back(); };
   resa.addEventListener('click', function (ev) {
     var b = ev.target.closest('.carte'); if (!b) return;
     if (b.dataset.k === 'moment') {
@@ -181,10 +208,33 @@
     d[b.dataset.k] = b.dataset.v; suivant();
   });
   $('date').addEventListener('input', function () { $('errJour').hidden = true; });
+  // Adresse : propositions de la Base Adresse Nationale, et contrôle de la zone.
+  var ZONE = ['06000', '06100', '06200', '06300', '06700', '06800', '06270', '06410', '06600', '06160', '06220', '06400', '06150', '06110'];
+  var minuteur, demande = 0;
+  $('adresse').addEventListener('input', function () {
+    clearTimeout(minuteur); $('errAdr').hidden = true;
+    var q = this.value.trim(), no = ++demande;
+    if (q.length < 5) { $('sugg').textContent = ''; return; }
+    minuteur = setTimeout(function () {
+      fetch('https://api-adresse.data.gouv.fr/search/?limit=3&autocomplete=1&lat=43.65&lon=7.15&q=' + encodeURIComponent(q))
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (no !== demande) return;
+          $('sugg').textContent = '';
+          (j.features || []).forEach(function (x) {
+            var b = document.createElement('button'); b.type = 'button'; b.textContent = x.properties.label;
+            b.onclick = function () { demande++; $('adresse').value = x.properties.label; $('sugg').textContent = ''; $('adrOk').click(); };
+            $('sugg').appendChild(b);
+          });
+        }).catch(function () { /* sans propositions, on tape l'adresse à la main */ });
+    }, 250);
+  });
   $('adrOk').onclick = function () {
     d.adresse = $('adresse').value.trim();
-    $('errAdr').hidden = d.adresse.length > 4;
-    if (d.adresse.length > 4) suivant(); else $('adresse').focus();
+    var cp = (d.adresse.match(/\b\d{5}\b/g) || []).pop(), e = $('errAdr');
+    e.textContent = d.adresse.length < 5 ? 'Indiquez l’adresse et la ville.' : cp && ZONE.indexOf(cp) < 0 ? 'C’est hors de notre zone, de Nice à Cannes. Appelez le 06 63 79 87 56, on regarde.' : '';
+    e.hidden = !e.textContent;
+    if (e.hidden) { demande++; clearTimeout(minuteur); $('sugg').textContent = ''; suivant(); } else $('adresse').focus();
   };
   $('f').addEventListener('keydown', function (ev) {
     if (ev.key !== 'Enter' || ev.target.tagName !== 'INPUT' || etape === 'vous') return;
