@@ -1270,8 +1270,9 @@ Loc'Air trouve le client, un professionnel indépendant fait le ménage.
 - Zone vérifiée par code postal (`ZONE`, `menage.html`) ; le « retour » du
   téléphone revient à la question d'avant. Gains affichés aux intervenants :
   mêmes prix, aussi à changer dans `menage-equipe.html`.
-- À valider : la liste « Ce qu'on nettoie » (visite / à fond), qui apporte
-  les produits, et quand l'intervenant est payé (rien d'écrit sur la page).
+- À valider : la liste « Ce qu'on nettoie » (visite / à fond) et quand l'intervenant est payé (rien d'écrit sur la page).
+- **Produits : apportés par l'intervenant**, compris dans le prix (décidé par
+  le propriétaire le 30/12/2026).
 - Promesses à valider : « Mal fait ? On revient, sans frais » et le ménage
   d'essai. Pas de crédit d'impôt annoncé tant que Loc'Air n'est pas déclaré
   en services à la personne.

@@ -54,7 +54,7 @@ module.exports = async (req, res) => {
     if (!ville || !statut) return res.status(400).json({ ok: false, error: 'Il manque une réponse.' });
     sujet = `Ménage · candidature — ${nom} · ${ville}`;
     titre = 'Un intervenant veut rejoindre l’équipe';
-    consigne = 'À rappeler. Avant un vrai client : numéro SIRET, assurance, puis un ménage d’essai.';
+    consigne = 'À rappeler. Avant un vrai client : numéro SIRET, assurance, ses produits, puis un ménage d’essai.';
     lignes = ligne('Prénom', esc(nom)) + ligne('Ville', esc(ville)) + ligne('Auto-entrepreneur', esc(statut));
     push = { title: `🧹 Candidature ménage — ${nom}`, body: `${ville} · statut : ${statut} · ${tel}` };
     sms = 'Loc\'Air : bien reçu ! On vous appelle pour faire connaissance. 06 63 79 87 56';
