@@ -1250,3 +1250,23 @@ Loc'Air : notification admin « 📝 Devis … » + e-mail à contact@locair.fr.
 Rien n'est enregistré, rien n'est envoyé à l'artisan. Nouveau site = une
 ligne dans `SITES` (nom + adresses du site autorisées), et la page « Vos
 données » du site doit dire que Loc'Air reçoit la demande.
+
+## Ménage (30/12/2026) — PAS ENCORE EN LIGNE
+
+Idée tirée de la vidéo « The Laziest Business You Can Start » (Maid 4 Time) :
+Loc'Air trouve le client, un professionnel indépendant fait le ménage.
+**Prix et promesses proposés par l'agent : ne pas mettre en ligne ni ajouter
+à l'accueil sans l'accord du propriétaire.**
+- `menage.html` (client) : prix affiché tout de suite, réservation un écran =
+  une question. `menage-equipe.html` : candidature des intervenants. Style :
+  `menage.css`. Serveur : `api/menage.js` (email, notification, SMS ; rien
+  n'est payé en ligne ni enregistré).
+- Prix TTC, à changer dans `menage.html` ET `api/menage.js` (`PRIX`) :
+  par visite 49 / 69 / 89 / 119 € (1 à 4 pièces) ; à fond 119 / 169 / 219 /
+  299 €. Régulier : 1re visite à fond, puis prix par visite.
+- Très sale ou encombré : pas de prix en ligne, photos par WhatsApp.
+- Intervenant : 50 % du prix **hors taxes**, SIRET + assurance, ménage
+  d'essai avant le 1er client. Il choisit ses ménages (indépendant).
+- Promesses à valider : « Mal fait ? On revient, sans frais » et le ménage
+  d'essai. Pas de crédit d'impôt annoncé tant que Loc'Air n'est pas déclaré
+  en services à la personne.

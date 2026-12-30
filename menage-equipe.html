@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vous faites des ménages ? On vous trouve les clients | Loc'Air</title>
+<meta name="description" content="Gardez votre liberté : vous choisissez vos ménages, nous trouvons les clients. De Nice à Cannes.">
+<meta name="theme-color" content="#1A5EDB">
+<link rel="canonical" href="https://www.locair.fr/menage-equipe">
+<meta property="og:title" content="Vous faites des ménages ? On vous trouve les clients | Loc'Air">
+<meta property="og:description" content="Gardez votre liberté : vous choisissez vos ménages, nous trouvons les clients. De Nice à Cannes.">
+<meta property="og:url" content="https://www.locair.fr/menage-equipe">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,700;0,9..40,900;1,9..40,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/menage.css">
+</head>
+<body>
+<header class="hd"><div class="wrap">
+  <a class="logo" href="/" aria-label="Loc’Air, accueil">Loc<em>’Air</em></a>
+  <a class="tel" href="tel:+33663798756">06 63 79 87 56</a>
+</div></header>
+
+<main>
+<section class="haut"><div class="wrap">
+  <div><h1>Vous nettoyez. On trouve les clients.</h1><p>La moitié du prix hors taxes est pour vous. Vous acceptez les ménages que vous voulez.</p></div>
+  <form class="choix" id="f" novalidate>
+    <input class="piege" id="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <fieldset><legend>Où travaillez-vous ?</legend><div class="opts "><label class="opt"><input type="radio" name="ville" value="Nice"><span>Nice</span></label><label class="opt"><input type="radio" name="ville" value="Saint-Laurent / Cagnes"><span>Saint-Laurent / Cagnes</span></label><label class="opt"><input type="radio" name="ville" value="Antibes / Juan-les-Pins"><span>Antibes / Juan-les-Pins</span></label><label class="opt"><input type="radio" name="ville" value="Cannes / Le Cannet"><span>Cannes / Le Cannet</span></label></div></fieldset>
+    <fieldset><legend>Vous êtes auto-entrepreneur ?</legend><div class="opts trois"><label class="opt"><input type="radio" name="statut" value="Oui"><span>Oui</span></label><label class="opt"><input type="radio" name="statut" value="En cours"><span>En cours</span></label><label class="opt"><input type="radio" name="statut" value="Non"><span>Non</span></label></div></fieldset>
+    <p><label class="lab" for="nom">Prénom</label><input class="c" id="nom" autocomplete="given-name" maxlength="80"></p>
+    <p style="margin:14px 0 20px"><label class="lab" for="tel">Téléphone</label><input class="c" id="tel" type="tel" autocomplete="tel" maxlength="30"></p>
+    <p class="err" id="err" role="alert" style="margin:0 0 14px;font-size:17px" hidden></p>
+    <button class="btn" id="go">Appelez-moi</button>
+  </form>
+  <div class="choix" id="fini" tabindex="-1" hidden><div class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Bien reçu.</h2><p>On vous appelle pour faire connaissance.</p></div>
+</div></section>
+<section class="bloc"><div class="wrap"><h2>Pour commencer</h2>
+  <ol class="etapes3">
+    <li><b>On se parle</b><span>Quelques minutes au téléphone.</span></li>
+    <li><b>Un ménage d’essai</b><span>Payé normalement.</span></li>
+    <li><b>Vos premiers clients</b><span>Il faut un numéro SIRET et une assurance professionnelle.</span></li>
+  </ol></div></section>
+</main>
+<footer class="pied"><div class="wrap">
+  <span>Loc’Air · 11 avenue Chantal, 06100 Nice</span>
+  <a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a>
+</div></footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, f = $('f'), enCours = false;
+  var u = new URLSearchParams(location.search), source = {};
+  ['gclid', 'utm_source', 'utm_campaign'].forEach(function (k) { if (u.get(k)) source[k] = u.get(k); });
+  function envoyer(corps) {
+    corps.source = source;
+    return fetch('/api/menage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .catch(function () { return {}; });
+  }
+  f.addEventListener('submit', function (ev) {
+    ev.preventDefault(); if (enCours) return;
+    var c = { qui: 'intervenant', ville: f.elements.ville.value, statut: f.elements.statut.value, nom: $('nom').value.trim(), tel: $('tel').value.trim(), site_web: $('site_web').value }, e = $('err');
+    e.textContent = !c.ville ? 'Choisissez votre ville.' : !c.statut ? 'Dites-nous si vous êtes auto-entrepreneur.' : !c.nom ? 'Indiquez votre prénom.' : c.tel.replace(/\D/g, '').length < 9 ? 'Vérifiez votre téléphone.' : '';
+    e.hidden = !e.textContent; if (!e.hidden) return;
+    enCours = true; $('go').disabled = true; $('go').textContent = 'Envoi…';
+    envoyer(c).then(function (r) {
+      enCours = false; $('go').disabled = false; $('go').textContent = 'Appelez-moi';
+      if (!r.ok) { e.textContent = r.error || 'L’envoi n’a pas marché. Appelez le 06 63 79 87 56.'; e.hidden = false; return; }
+      f.hidden = true; $('fini').hidden = false; $('fini').focus();
+    });
+  });
+})();
+</script>
+</body>
+</html>
