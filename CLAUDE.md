@@ -361,6 +361,13 @@ page ET dans `api/nettoyage.js`, fonction `prix`) :
   Conversions : étiquettes à coller dans `CONVERSIONS` (bas de la page) —
   `demande` et `appel` ; vides = rien n'est compté.
 
+## Nettoyage de vitres : abandonné (23/12/2026)
+
+Lancé le 22/12/2026, retiré le 23/12/2026 à la demande du propriétaire (page,
+tuile de l'accueil, écran admin, SMS). Ne plus le proposer nulle part.
+L'ancienne adresse renvoie à l'accueil. Les 3 tables (vides) ont été effacées de
+la base avec son accord écrit. Le code est dans l'historique (PR 1929 à 1933).
+
 ## Page d'accueil « façon Domino's » (04/12/2026)
 
 Validée par le propriétaire (maquette : https://claude.ai/artifact/HcGBzSuRptHi5FHE1Q6Ari).
@@ -980,6 +987,20 @@ ci-dessus.
   ou une plainte pour spam → arrêter tous les envois et prévenir le
   propriétaire. Le mot « STOP » du propriétaire coupe tout.
 
+**Lancement de la verticale A en janvier (décidé le 22/12/2026) :** le
+propriétaire a demandé de lancer les emails aux conciergeries en janvier,
+depuis **l'adresse partenaires** (`partenaires@locair.fr` par Brevo, déjà
+reliée et déjà chaude — voir « Click & Collect — ouvrir un nouveau point
+de retrait ») plutôt que d'ouvrir une adresse de prospection à part. Cette
+adresse sert déjà aux commerçants Click & Collect (relevés, virements,
+signatures) : garder le même rythme d'échauffement (10/jour puis 20, puis
+30 maximum) et les mêmes freins d'urgence que ci-dessus, pour ne pas nuire
+à ces emails-là non plus. La base est prête : 279 conciergeries en statut
+« À contacter » dans la Google Sheet « Loc'Air — Base prospects pro »,
+mais seulement 56 ont un email renseigné (vérifié le 22/12/2026) — les
+autres n'ont qu'un téléphone ou une adresse postale. Rien n'a encore été
+envoyé à ce jour.
+
 ### 4. Trier les réponses (toute la journée)
 
 - **L'agent ne répond jamais lui-même aux prospects.** Il classe chaque
@@ -1219,3 +1240,13 @@ relance saisonnière), pas de nouvelles cibles.
 L'agent prépare, pour le propriétaire : la liste du mois, le brouillon de
 chaque nouveau message et le nombre d'envois prévus. **Rien ne part sans
 sa validation** (règle de la boucle quotidienne).
+
+## Sites créés pour des artisans (23/12/2026)
+
+Le propriétaire revend des sites à des artisans (à part de Loc'Air ; leur
+code n'est pas dans ce dépôt). Quand un visiteur choisit « Envoyer par SMS »
+ou « Envoyer par e-mail » sur la page devis, `api/devis-site.js` prévient
+Loc'Air : notification admin « 📝 Devis … » + e-mail à contact@locair.fr.
+Rien n'est enregistré, rien n'est envoyé à l'artisan. Nouveau site = une
+ligne dans `SITES` (nom + adresses du site autorisées), et la page « Vos
+données » du site doit dire que Loc'Air reçoit la demande.
