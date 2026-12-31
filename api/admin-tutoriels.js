@@ -30,7 +30,7 @@ module.exports = async (req, res) => {
     if (action === 'list') {
       const { data, error } = await supabase
         .from('tutoriel_videos')
-        .select('id, categorie, sous_categorie, titre, storage_path, ordre, actif')
+        .select('id, categorie, sous_categorie, titre, storage_path, thumbnail_url, ordre, actif')
         .order('categorie', { ascending: true })
         .order('ordre', { ascending: true });
       if (error) throw error;
@@ -100,6 +100,7 @@ module.exports = async (req, res) => {
         sous_categorie: (body.sous_categorie || '').trim().slice(0, 100) || null,
         ordre: Math.max(0, parseInt(body.ordre) || 0),
         actif: body.actif !== false,
+        thumbnail_url: (body.thumbnail_url || '').trim().slice(0, 500) || null,
       };
       const id = parseInt(body.id);
       if (id) {
