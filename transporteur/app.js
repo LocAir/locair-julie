@@ -4258,40 +4258,49 @@ async function openTutoLibrary(){
     if(sheet) sheet.innerHTML = `<p class="empty">Impossible de charger les tutoriels — vérifie ta connexion.</p><button class="btn btn-blue btn-block" style="margin-top:10px" onclick="openTutoLibrary()">↻ Réessayer</button><button class="btn btn-grey btn-block" style="margin-top:8px" onclick="closeTutoLibrary()">Fermer</button>`;
   }
 }
+const TUTO_PLAY_ICON = `<svg width="44" height="44" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="22" fill="rgba(255,255,255,.85)"/><polygon points="18,13 34,22 18,31" fill="#1A5EDB"/></svg>`;
+function tutoCardHtml(v, featured){
+  const cls = `tuto-card${featured?' featured':''}${v.deja_vu?' done':''}`;
+  const thumb = v.thumbnail_url
+    ? `<img src="${escHtml(v.thumbnail_url)}" alt="" loading="lazy"><div class="tuto-card-play">${TUTO_PLAY_ICON}</div>`
+    : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#EFF4FD">${TUTO_PLAY_ICON}</div>`;
+  const label = `${escHtml(v.titre)}${v.deja_vu?' ✔':''}`;
+  if(featured){
+    // Titre en superposition sur l'image pour la grande carte
+    return `<div class="${cls}" onclick="openTutoPlayer(${v.id})">
+      <div class="tuto-card-img">${thumb}</div>
+      <div class="tuto-card-label">${label}</div>
+    </div>`;
+  }
+  return `<div class="${cls}" onclick="openTutoPlayer(${v.id})">
+    <div class="tuto-card-img">${thumb}</div>
+    <div class="tuto-card-label">${label}</div>
+  </div>`;
+}
 function renderTutoCategoryList(){
   const sheet = document.getElementById('tuto-sheet');
   if(!sheet) return;
-  sheet.innerHTML = `
-    <h1 style="margin-bottom:4px">🎓 Aide &amp; tutoriels</h1>
-    <p class="sub" style="margin-bottom:14px">Des vidéos courtes pour bien démarrer, à revoir quand tu veux.</p>
-    ${TUTO_CATEGORIES.map(cat => {
-      if(!cat.actif){
-        return `<div class="tuto-cat-row disabled"><span>${cat.label}</span><span style="font-size:12px;color:var(--grey2)">Bientôt</span></div>`;
-      }
-      const videos = (TUTO_LIST_CACHE||[]).filter(v => v.categorie===cat.key && v.disponible).sort((a,b)=>a.ordre-b.ordre);
-      const videoRowHtml = v => `
-        <div class="tuto-video-row">
-          <span>${escHtml(v.titre)}${v.deja_vu?' <span class="done">✔ vue</span>':''}</span>
-          <button class="btn ${v.deja_vu?'btn-grey':'btn-blue'}" onclick="openTutoPlayer(${v.id})">▶️ ${v.deja_vu?'Revoir':'Voir'}</button>
+  const all = (TUTO_LIST_CACHE||[]).filter(v=>v.disponible).sort((a,b)=>a.ordre-b.ordre);
+  const sectionsHtml = TUTO_CATEGORIES.filter(cat=>cat.actif).map(cat=>{
+    const catVideos = all.filter(v=>v.categorie===cat.key);
+    if(!catVideos.length) return '';
+    const renderGroup = (title, videos) => {
+      if(!videos.length) return '';
+      const [first, ...rest] = videos;
+      return `<p class="tuto-section-title">${escHtml(title)}</p>
+        <div class="tuto-grid">
+          ${tutoCardHtml(first, true)}
+          ${rest.map(v=>tutoCardHtml(v, false)).join('')}
         </div>`;
-      // Catégorie "installation" : regroupée par type d'ouverture plutôt
-      // qu'un simple listing plat (seule catégorie où sous_categorie est
-      // renseigné) — les autres catégories gardent l'affichage inchangé.
-      const bodyHtml = cat.sousTypes
-        ? cat.sousTypes.map(t => {
-            const sousVideos = videos.filter(v => v.sous_categorie === t);
-            return `
-              <div class="section-title" style="margin:10px 0 4px 12px;font-size:12px">${t}</div>
-              ${sousVideos.length ? sousVideos.map(videoRowHtml).join('') : `<p class="tuto-empty" style="margin-left:12px">Pas encore de vidéo.</p>`}`;
-          }).join('')
-        : (videos.length ? videos.map(videoRowHtml).join('') : `<p class="tuto-empty">Pas encore de vidéo.</p>`);
-      const nbVideos = cat.sousTypes ? cat.sousTypes.reduce((n,t) => n + videos.filter(v=>v.sous_categorie===t).length, 0) : videos.length;
-      return `
-        <details class="tools-group">
-          <summary><span class="tg-label">${cat.label} · ${nbVideos} vidéo${nbVideos>1?'s':''}</span></summary>
-          <div class="tools-group-body">${bodyHtml}</div>
-        </details>`;
-    }).join('')}
+    };
+    if(cat.sousTypes){
+      return cat.sousTypes.map(t=>renderGroup(t, catVideos.filter(v=>v.sous_categorie===t))).join('');
+    }
+    return renderGroup(cat.label, catVideos);
+  }).join('');
+  sheet.innerHTML = `
+    <h1 style="margin-bottom:14px">Guides visuels</h1>
+    ${sectionsHtml||'<p class="tuto-empty">Aucun guide disponible.</p>'}
     <a class="btn btn-blue btn-block" style="margin-top:14px;text-decoration:none" href="tel:${ADMIN_CONTACT_TEL}">📞 Contacter Aly</a>
     <button class="btn btn-grey btn-block" style="margin-top:8px" onclick="closeTutoLibrary()">Fermer</button>`;
 }
