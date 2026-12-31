@@ -12242,11 +12242,11 @@ function tutoVideoRowHtml(v){
       <div class="row-actions">
         ${v.storage_path?`<button class="btn btn-grey" onclick="viewTutoVideo(${v.id})">▶️ Voir</button>`:''}
         <button class="btn btn-blue" id="tuto-upload-btn-${v.id}" onclick="startTutoUpload(${v.id})">${v.storage_path?'🔄 Remplacer':'📤 Envoyer la vidéo'}</button>
+        <button class="btn btn-grey" id="tuto-thumb-btn-${v.id}" onclick="startTutoThumbnailUpload(${v.id})" title="${v.thumbnail_url?'Changer la miniature':'Ajouter une miniature'}">${v.thumbnail_url?'🖼 Changer':'📸 Miniature'}</button>
         <details class="more-actions" style="margin-left:auto">
           <summary title="Plus d'actions">⋯</summary>
           <div class="more-actions-menu">
             <button onclick="editTutoTitre(${v.id}, '${escHtml(v.titre).replace(/'/g,"\\'")}')">Modifier le titre</button>
-            <button onclick="editTutoThumbnail(${v.id}, '${thumbEscaped}')">🖼 Modifier la miniature</button>
             <button onclick="toggleTutoActif(${v.id}, ${!v.actif})">${v.actif?'Désactiver':'Réactiver'}</button>
             <button class="danger" onclick="deleteTutoVideo(${v.id})">${IC_TRASH} Supprimer</button>
           </div>
@@ -12389,18 +12389,42 @@ function editTutoTitre(id, current){
     }catch(e){ showToast(e.message, 'error'); }
   });
 }
-function editTutoThumbnail(id, current){
-  promptAction({title:'Miniature de la vidéo', label:'URL de l'image (JPG, PNG, WebP…)', placeholder:'https://…', value:current}, async (thumbnail_url) => {
-    const v = TUTO_VIDEOS_CACHE.find(x => x.id===id);
-    try{
-      const r = await fetch(API('admin-tutoriels'), {method:'POST', headers:authHeaders(), body:JSON.stringify({action:'upsert_meta', id, categorie:v.categorie, sous_categorie:v.sous_categorie, ordre:v.ordre, actif:v.actif, titre:v.titre, thumbnail_url:thumbnail_url||null})});
-      const d = await r.json();
-      if(!r.ok) throw new Error(d.error||'Erreur');
-      loadTutoriels();
-      showToast(thumbnail_url?'Miniature enregistrée':'Miniature supprimée', 'success');
-    }catch(e){ showToast(e.message, 'error'); }
-  });
+let TUTO_PENDING_THUMBNAIL = null;
+function startTutoThumbnailUpload(videoId){
+  TUTO_PENDING_THUMBNAIL = videoId;
+  const input = document.getElementById('tuto-thumbnail-input');
+  input.value = '';
+  input.click();
 }
+document.getElementById('tuto-thumbnail-input').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  const videoId = TUTO_PENDING_THUMBNAIL;
+  if(!file || !videoId) return;
+  const btn = document.getElementById(`tuto-thumb-btn-${videoId}`);
+  const originalLabel = btn ? btn.textContent : '';
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ Envoi…'; }
+  showToast('Envoi de la miniature…', 'success');
+  try{
+    const r1 = await fetch(API('admin-tutoriels'), {method:'POST', headers:authHeaders(), body:JSON.stringify({action:'demander_upload_thumbnail', video_id:videoId, content_type:file.type})});
+    const d1 = await r1.json();
+    if(!r1.ok) throw new Error(d1.error||'Erreur');
+    const up = await putFileWithRetry(d1.signedUrl, file, file.type);
+    if(!up.ok){
+      let detail=''; try{ detail=(await up.text()).slice(0,200); }catch(_){}
+      throw new Error(`Échec de l'envoi (${up.status})${detail?' : '+detail:''}`);
+    }
+    const r2 = await fetch(API('admin-tutoriels'), {method:'POST', headers:authHeaders(), body:JSON.stringify({action:'confirmer_thumbnail', video_id:videoId, path:d1.path})});
+    const d2 = await r2.json();
+    if(!r2.ok) throw new Error(d2.error||'Erreur');
+    loadTutoriels();
+    showToast('Miniature enregistrée', 'success');
+  }catch(err){
+    if(btn){ btn.disabled=false; btn.textContent=originalLabel; }
+    showToast(`Envoi échoué : ${err.message}`, 'error');
+  }finally{
+    TUTO_PENDING_THUMBNAIL = null;
+  }
+});
 async function toggleTutoActif(id, actif){
   const v = TUTO_VIDEOS_CACHE.find(x => x.id===id);
   try{
