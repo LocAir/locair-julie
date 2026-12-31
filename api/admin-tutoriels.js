@@ -52,7 +52,7 @@ module.exports = async (req, res) => {
     // Actions d'écriture réservées aux comptes avec accès 'support' —
     // un compte comptabilité ne doit pas pouvoir uploader dans le bucket
     // missions ni supprimer des tutoriels opérationnels.
-    const isWriteAction = ['create_categorie', 'update_categorie', 'upsert_meta', 'demander_upload', 'confirmer_upload', 'delete'].includes(action);
+    const isWriteAction = ['create_categorie', 'update_categorie', 'upsert_meta', 'demander_upload', 'confirmer_upload', 'demander_upload_thumbnail', 'confirmer_thumbnail', 'delete'].includes(action);
     if (isWriteAction && !roleHasAccess(admin.role, 'support')) {
       return res.status(403).json({ error: "Ton compte n'a pas accès à la gestion des tutoriels." });
     }
@@ -146,6 +146,31 @@ module.exports = async (req, res) => {
       const { error } = await supabase.from('tutoriel_videos').update({ storage_path: path }).eq('id', videoId);
       if (error) throw error;
       return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'demander_upload_thumbnail') {
+      const videoId = parseInt(body.video_id);
+      if (!videoId) return res.status(400).json({ error: 'video_id manquant' });
+      const { data: v, error: vErr } = await supabase.from('tutoriel_videos').select('id').eq('id', videoId).maybeSingle();
+      if (vErr) throw vErr;
+      if (!v) return res.status(404).json({ error: 'Vidéo introuvable' });
+      const ext = EXT_BY_TYPE[body.content_type] || 'jpg';
+      const path = `tutoriels/thumbnails/${videoId}-${Date.now()}.${ext}`;
+      const { data, error } = await supabase.storage.from('missions').createSignedUploadUrl(path, { upsert: true });
+      if (error) throw error;
+      return res.status(200).json({ ok: true, path: data.path, signedUrl: data.signedUrl });
+    }
+
+    if (action === 'confirmer_thumbnail') {
+      const videoId = parseInt(body.video_id);
+      const path = (body.path || '').trim();
+      if (!videoId) return res.status(400).json({ error: 'video_id manquant' });
+      if (!path || !path.startsWith('tutoriels/thumbnails/') || path.includes('..')) return res.status(400).json({ error: 'Chemin invalide' });
+      const { data: urlData } = supabase.storage.from('missions').getPublicUrl(path);
+      const thumbnail_url = urlData.publicUrl;
+      const { error } = await supabase.from('tutoriel_videos').update({ thumbnail_url }).eq('id', videoId);
+      if (error) throw error;
+      return res.status(200).json({ ok: true, thumbnail_url });
     }
 
     if (action === 'delete') {
