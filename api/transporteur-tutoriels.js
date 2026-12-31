@@ -26,7 +26,7 @@ module.exports = async (req, res) => {
     if (action === 'list') {
       const { data: videos, error } = await supabase
         .from('tutoriel_videos')
-        .select('id, categorie, sous_categorie, titre, ordre, storage_path, actif')
+        .select('id, categorie, sous_categorie, titre, ordre, storage_path, thumbnail_url, actif')
         .eq('actif', true)
         .order('categorie', { ascending: true })
         .order('ordre', { ascending: true });
@@ -40,6 +40,7 @@ module.exports = async (req, res) => {
       const list = (videos || []).map(v => ({
         id: v.id, categorie: v.categorie, sous_categorie: v.sous_categorie, titre: v.titre,
         ordre: v.ordre, disponible: Boolean(v.storage_path), deja_vu: vuIds.has(v.id),
+        thumbnail_url: v.thumbnail_url || null,
       }));
       return res.status(200).json({ videos: list });
     }
