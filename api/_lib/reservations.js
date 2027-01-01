@@ -321,7 +321,6 @@ async function sendProlongationConfirmation(supabase, { reservationId, email, te
   if (reservationId) {
     const { data: r } = await supabase.from('reservations').select('*').eq('id', reservationId).maybeSingle();
     if (r && r.source_channel === 'click_collect') {
-      const { getPointRetrait } = require('./pointsRetrait');
       const pt = getPointRetrait(r.point_retrait_id || '');
       const dRetour = r.date_fin ? new Date(r.date_fin + 'T12:00:00Z').toLocaleDateString(lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }) : '—';
       cc = { nom: pt ? pt.nom : '', adresse: pt ? pt.adresse : String(r.adresse || '').replace(/^CLICK & COLLECT — /, ''), retour: dRetour };

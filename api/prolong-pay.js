@@ -6,8 +6,6 @@ const { getClientIp, isRateLimited, recordFailedAttempt } = require('./_lib/rate
 const { CGV_VERSION, ACCEPTANCE_TYPES } = require('./_lib/legal');
 const { getEffectiveDateFin } = require('./_lib/reservations');
 const { verifyClientToken } = require('./_lib/auth');
-const { getPointRetrait } = require('./_lib/pointsRetrait');
-const { estClickCollect, preparerProlongationCC, champsLigneCC, refDepuisNumero } = require('./_lib/prolongCC');
 
 // Colonnes lues sur la réservation d'origine. '*' plutôt qu'une liste :
 // une location Click & Collect a besoin de source_channel, point_retrait_id
@@ -22,7 +20,6 @@ function diffDays(startStr, endStr) {
 }
 
 module.exports = async (req, res) => {
-  await require('./_lib/pointsRetrait').chargerPoints(); // points créés dans l'admin
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   require('./_lib/traduireErreurs').traduireErreurs(res, req.body && typeof req.body === 'object' ? req.body.lang : null);
 

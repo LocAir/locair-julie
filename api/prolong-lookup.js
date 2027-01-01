@@ -3,12 +3,9 @@ const { getClientIp, isRateLimited, recordFailedAttempt } = require('./_lib/rate
 const { verifyClientToken } = require('./_lib/auth');
 const { getEffectiveDateFin } = require('./_lib/reservations');
 const { todayParis } = require('./_lib/dates');
-const { refDepuisNumero, coefPrixPaye } = require('./_lib/prolongCC');
 const { getPricingConfig, calcTieredPrice } = require('./_lib/pricing');
-const { facteurCC, REGLES } = require('./_lib/tarifDynamique');
 
 module.exports = async (req, res) => {
-  await require('./_lib/pointsRetrait').chargerPoints(); // points créés dans l'admin
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   require('./_lib/traduireErreurs').traduireErreurs(res, req.body && typeof req.body === 'object' ? req.body.lang : null);
 

@@ -10,8 +10,6 @@ const { generateAndSendDocuments, generateAndSendDocumentsAfterProlongation, gen
 const { computeBareme, getBaremeForCity } = require('./_lib/bareme');
 const { todayParis } = require('./_lib/dates');
 const { sendScenarioEmail } = require('./_lib/emailEngine');
-const { numeroComptoir: numComptoir } = require('./_lib/clickCollect');
-const { getPointRetrait } = require('./_lib/pointsRetrait');
 
 // Offre Privilège (Step 2) : le client vient de payer pour garder son
 // climatiseur actuel. Idempotent (un webhook Stripe peut être redélivré) —
@@ -259,7 +257,6 @@ async function handleChargeRefunded(supabase, charge) {
     // Marquer remboursée seulement si le remboursement couvre la totalité du paiement
     if (remboursementTotal) {
       await supabase.from('reservations').update({ statut: 'remboursee' }).eq('id', resa.id).eq('statut', 'confirmee');
-      await require('./_lib/parrainage').premiereLocationRemboursee(supabase, resa);
 
       const { data: missions } = await supabase
         .from('livraisons').select('id, type, statut, transporteur_id')
@@ -329,7 +326,7 @@ async function handleChargeRefunded(supabase, charge) {
     try {
       let pct = null;
       if (resa.source_channel === 'click_collect') {
-        const pt = require('./_lib/pointsRetrait').getPointRetrait(resa.point_retrait_id || '');
+        const pt = null; // Click & Collect supprimé
         if (pt) pct = pt.commission_pct;
       }
       if (pct == null) {
@@ -386,7 +383,6 @@ async function handleDisputeCreated(supabase, dispute) {
 
 // ── Webhook principal ─────────────────────────────────────────────────────────
 const handler = async (req, res) => {
-  await require('./_lib/pointsRetrait').chargerPoints(); // points créés dans l'admin
   if (req.method !== 'POST') return res.status(405).end();
 
   // Lire le corps brut (nécessaire pour la vérification de signature Stripe)
@@ -833,8 +829,6 @@ const handler = async (req, res) => {
       // pu prendre les mêmes appareils. On ne refuse jamais un client qui a
       // payé : on prévient l'admin pour trouver un appareil à temps.
       try {
-        const { getPointRetrait } = require('./_lib/pointsRetrait');
-        const { tientDansLeStock } = require('./_lib/clickCollect');
         const pt = getPointRetrait(confirmedResa.point_retrait_id || '');
         if (pt && !(await tientDansLeStock(getSupabase(), pt, confirmedResa.date_debut, confirmedResa.date_fin, confirmedResa.id, false))) {
           await pushToAdmin(getSupabase(), { title: `⚠️ Click & Collect — stock dépassé — ${pt.nom}`,
@@ -844,7 +838,6 @@ const handler = async (req, res) => {
       } catch (e) { console.error('[CC stock après paiement]', e.message); }
       await sendConfirmationClickCollect(getSupabase(), confirmedResa, meta, amount);
       // 1re location d'un commerçant parrainé : « à verser » (50 € + 50 €).
-      await require('./_lib/parrainage').premiereLocationParrainee(getSupabase(), confirmedResa);
     } else if (confirmedResa) {
       try {
         await sendScenarioEmail(getSupabase(), { reservationId: confirmedResa.id, scenario: 'confirmation' });

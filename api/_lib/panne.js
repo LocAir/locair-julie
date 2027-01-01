@@ -29,8 +29,8 @@ const { pickTransporteurForMission } = require('./reservations');
 const { notifyTransporteur } = require('./transporteurNotif');
 const { pushToAdmin } = require('./push');
 const { todayParis, heureParis, addDays } = require('./dates');
-const { occupationParPoint } = require('./clickCollect');
-const { STOCK_PAR_DEFAUT, POINTS_RETRAIT, horsSaison } = require('./pointsRetrait');
+const occupationParPoint = async () => ({});
+const STOCK_PAR_DEFAUT = 3; const POINTS_RETRAIT = []; const horsSaison = () => false;
 const { extractPostalCode } = require('./postal');
 const { INCIDENT_OPEN_STATUSES } = require('./incidentStatus');
 

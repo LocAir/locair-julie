@@ -9,17 +9,14 @@
 const crypto = require('crypto');
 const { getSupabase } = require('./_lib/supabase');
 const { getClientIp, isRateLimited, recordFailedAttempt } = require('./_lib/ratelimit');
-const { getPointRetrait } = require('./_lib/pointsRetrait');
 const { declarerPanne, appareilsLibresAuPoint } = require('./_lib/panne');
 const { sendBrevoSms } = require('./_lib/brevo');
 const { todayParis, addDays } = require('./_lib/dates');
-const { numeroComptoir } = require('./_lib/clickCollect');
 
 const T = (lang, fr, en, es) => (lang === 'en' ? en : lang === 'es' ? es : fr);
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif' };
 
 module.exports = async (req, res) => {
-  await require('./_lib/pointsRetrait').chargerPoints(); // points créés dans l'admin
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   res.setHeader('Cache-Control', 'no-store');
   const b = req.body || {};
@@ -38,13 +35,8 @@ module.exports = async (req, res) => {
       return res.status(429).json({ error: T(lang, 'Trop d’essais. Réessayez dans 15 minutes, ou écrivez à Julie sur locair.fr.', 'Too many attempts. Try again in 15 minutes, or chat with Julie on locair.fr.', 'Demasiados intentos. Inténtalo en 15 minutos o escribe a Julie en locair.fr.') });
     }
     let r = null;
-    if (/^\d{4}$/.test(ref)) {
-      // numéro Click & Collect à 4 chiffres : parmi les locations ouvertes, + les 4 chiffres du téléphone
-      const depuis = addDays(todayParis(), -45);
-      const { data: ouvertes } = await supabase.from('reservations').select('*')
-        .eq('source_channel', 'click_collect').is('reservation_origine_id', null)
-        .in('statut', ['confirmee', 'terminee']).gte('date_fin', depuis).order('id', { ascending: false }).limit(3000);
-      r = (ouvertes || []).find((x) => numeroComptoir(x.ref) === ref && String(x.tel || '').replace(/\D/g, '').slice(-4) === tel4) || null;
+    if (false) {
+      // Click & Collect supprimé
     } else {
       const { data: lignes } = await supabase.from('reservations').select('*').eq('ref', ref).order('id', { ascending: true }).limit(1);
       r = lignes && lignes[0];
@@ -64,7 +56,7 @@ module.exports = async (req, res) => {
     // en cours = commencée, et pas encore rendue (Click & Collect, même en
     // retard) ou pas encore finie depuis plus d'un jour (livraison)
     const enCours = r.statut === 'confirmee' && r.date_debut <= jour && (cc ? !r.rendu_at : r.date_fin >= addDays(jour, -1));
-    const point = cc ? getPointRetrait(r.point_retrait_id || '') : null;
+    const point = null; // Click & Collect supprimé
 
     if (action === 'trouver') {
       return res.status(200).json({
